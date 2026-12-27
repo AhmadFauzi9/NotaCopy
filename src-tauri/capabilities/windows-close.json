@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "windows-close",
+  "description": "Menutup jendela utama Windows setelah konfirmasi dan penyimpanan sesi.",
+  "platforms": ["windows"],
+  "windows": ["main"],
+  "permissions": ["core:window:allow-close", "core:window:allow-destroy"]
+}

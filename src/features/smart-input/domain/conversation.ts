@@ -1,0 +1,62 @@
+import type { InvoiceDraftItem } from '../../../domain/invoiceSession'
+import type { ItemProposal, SmartCatalog, SmartIntent } from './types'
+import { normalizeInput } from './normalizer'
+import { parseSmartInput } from './parser'
+import { proposalForItem } from './adapter'
+
+export type ConversationAction = SmartIntent | {type:'total'|'resume'}
+export type ConversationIntent = ConversationAction | {type:'choose';message:string;choices:{label:string;action:ConversationAction}[]}
+export function parseConversation(raw:string,catalog:SmartCatalog,items:InvoiceDraftItem[],focusedId?:string):ConversationIntent {
+  const text=normalizeInput(raw).text
+  if(/^(jadi berapa semuanya|berapa total(?:nya)?|total(?: nota)?|berapa semuanya)\s*\??$/.test(text))return{type:'total'}
+  if(/^lanjutkan nota tadi$/.test(text))return{type:'resume'}
+  const last=items.at(-1)
+  const label=(item:InvoiceDraftItem,index:number)=>`Item ${index+1}: ${catalog.services.find(s=>s.id===item.serviceId)?.name??'Layanan'} ${item.paperSize}`
+  const candidates=focusedId&&items.some(i=>i.id===focusedId)?items.filter(i=>i.id===focusedId):items
+  const target=(create:(item:InvoiceDraftItem,index:number)=>ConversationAction,message='Item yang mana?'):ConversationIntent=>{
+    if(!candidates.length)return{type:'clarify',message:'Belum ada item. Sebutkan layanan terlebih dahulu.'}
+    if(candidates.length===1)return create(candidates[0]!,items.findIndex(i=>i.id===candidates[0]!.id))
+    return{type:'choose',message,choices:candidates.map(item=>({label:label(item,items.indexOf(item)),action:create(item,items.indexOf(item))}))}
+  }
+  const size=catalog.paperSizes.find(p=>p.active&&p.name.toLowerCase()===text.match(/^(?:ganti|ubah(?: ukuran)?|bukan .+ tapi) (.+)$/)?.[1])
+  if(size)return target((_,index)=>({type:'correct',index,patch:{paperSize:size.name}}))
+  const price=text.match(/^(?:harga|tarif) (1|2) sisi(?:nya)? (\d+|otomatis)$/)
+  if(price)return target((_,index)=>({type:'correct',index,patch:price[1]==='1'?{manualSingle:price[2]==='otomatis'?'':price[2]!}:{manualDouble:price[2]==='otomatis'?'':price[2]!}}))
+  if(/^yang (?:2 sisi|dua sisi) hapus$/.test(text)){
+    const matches=items.filter(i=>i.mode==='pages'?i.sidedness==='duplex':Number(i.doubleQuantity)>0)
+    if(!matches.length)return{type:'clarify',message:'Belum ada item dua sisi.'}
+    if(matches.length===1)return{type:'delete',index:items.indexOf(matches[0]!)}
+    return{type:'choose',message:'Hapus item dua sisi yang mana?',choices:matches.map(item=>({label:label(item,items.indexOf(item)),action:{type:'delete',index:items.indexOf(item)}}))}
+  }
+  const changed=text.match(/^(?:yang tadi|jumlah(?:nya)?) (?:jadi|menjadi) (\d+)(?: lembar)?$/)
+  const additional=text.match(/^tambah (\d+) lembar$/)
+  const quantityPatch=(item:InvoiceDraftItem,value:string):Partial<ItemProposal>|null=>{
+    const service=catalog.services.find(s=>s.id===item.serviceId)
+    if(service?.kind==='unit')return{quantity:value}
+    if(item.mode!=='sheets'||(Number(item.quantity)>0&&Number(item.doubleQuantity)>0))return null
+    return Number(item.doubleQuantity)>0?{single:'0',double:value,quantity:value}:{single:value,double:'0',quantity:value}
+  }
+  if(changed)return target((item,index)=>{const patch=quantityPatch(item,changed[1]!);return patch?{type:'correct',index,patch}:{type:'clarify',message:'Untuk halaman/rangkap atau gabungan sisi, buka Edit Item agar jumlah tidak tertukar.'}})
+  if(additional){
+    if(!items.length)return{type:'clarify',message:'Tambahkan ke layanan yang mana? Sebutkan nama layanan.'}
+    const choices:{label:string;action:ConversationAction}[]=[]
+    for(const item of candidates){
+      const index=items.indexOf(item),old=Number(item.doubleQuantity)>0?Number(item.doubleQuantity):Number(item.quantity)
+      const patch=quantityPatch(item,String(old+Number(additional[1])))
+      if(patch)choices.push({label:`Tambah jumlah ${label(item,index)}`,action:{type:'correct',index,patch}})
+      const proposal=proposalForItem(item),newPatch=quantityPatch(item,additional[1]!)
+      if(newPatch)choices.push({label:`Item baru seperti ${label(item,index)}`,action:{type:'items',items:[{...proposal,...newPatch,source:raw,manualSingle:'',manualDouble:'',manualUnit:'',issue:'Periksa item baru sebelum ditambahkan.'}]}})
+    }
+    return choices.length?{type:'choose',message:'Tambah jumlah item yang ada atau buat item baru?',choices}:{type:'clarify',message:'Sebutkan halaman dan rangkap, atau jumlah untuk masing-masing sisi.'}
+  }
+  if(/^sama seperti tadi$/.test(text))return target(item=>({type:'items',items:[{...proposalForItem(item),source:raw,issue:'Tambahkan satu item lagi dengan rincian ini?'}]}),'Samakan dengan item yang mana?')
+  const shorthand=catalog.paperSizes.find(p=>p.active&&text.startsWith(p.name.toLowerCase()+' '))
+  if(shorthand&&last&&/^.+ \d+ lembar$/.test(text))return target(item=>{
+    const proposal=proposalForItem(item),count=text.match(/(\d+) lembar$/)![1]!
+    const template=item.mode==='pages'?{...item,mode:'sheets' as const,quantity:item.sidedness==='single'?'1':'0',doubleQuantity:item.sidedness==='duplex'?'1':'0'}:item
+    const patch=quantityPatch(template,count)
+    if(!patch)return{type:'clarify',message:'Satu sisi, dua sisi, atau gabungan? Sebutkan sisi untuk item baru.'}
+    return{type:'items',items:[{...proposal,...patch,paperSize:shorthand.name,mode:'sheets',source:raw,manualSingle:'',manualDouble:'',manualUnit:'',issue:'Mengikuti layanan dan sisi item sebelumnya. Periksa sebelum menambahkan.'}]}
+  },'Pakai layanan dan sisi dari item yang mana?')
+  return parseSmartInput(raw,catalog)
+}

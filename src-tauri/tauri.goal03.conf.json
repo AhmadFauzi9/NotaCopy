@@ -1,0 +1,13 @@
+{
+  "productName": "NotaCopy Goal 03 QA",
+  "identifier": "id.notacopy.goal03qa",
+  "build": {
+    "beforeDevCommand": "pnpm dev --host 127.0.0.1 --port 5214 --strictPort --bypass-lock",
+    "devUrl": "http://127.0.0.1:5214"
+  },
+  "app": {
+    "security": {
+      "devCsp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost http://127.0.0.1:5214 ws://127.0.0.1:5214"
+    }
+  }
+}

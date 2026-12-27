@@ -1,0 +1,169 @@
+@reference "tailwindcss";
+.navbar-brand { @apply text-base font-bold text-slate-800; }
+.navbar-settings { color:#526b8d; }
+.bottom-nav > .bottom-create { @apply font-semibold text-blue-700; }
+.bottom-create > svg { @apply size-10 rounded-xl bg-blue-600 p-2 text-white; }
+@media(max-width:760px) { .bottom-nav > .bottom-create { gap:1px; } }
+
+@font-face {
+  font-family: 'NotaCopy Icons';
+  src: url('/vendor/fontawesome/fa-solid-900.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}
+.app-icon { display: inline-block; width: 1.25em; text-align: center; font: normal 900 1em/1 'NotaCopy Icons'; flex-shrink: 0; }
+
+/* Pola bersama berbasis Tailwind; bukan salinan CSS per halaman. */
+.ui-disclosure > summary {
+  @apply flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-slate-700;
+}
+.ui-disclosure > summary::-webkit-details-marker { display: none; }
+.ui-disclosure > summary::marker { content: ''; }
+.ui-disclosure > summary:hover { @apply bg-slate-50; }
+.ui-disclosure > summary:focus-visible { @apply outline-2 outline-offset-2 outline-blue-500; }
+.ui-disclosure-chevron { @apply ml-auto text-xs text-slate-400; }
+.ui-disclosure[open] .ui-disclosure-chevron { transform: rotate(180deg); }
+.ui-metric { @apply flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5; }
+.ui-metric-label { @apply flex items-start gap-2 text-sm font-medium leading-5 text-slate-600; }
+.ui-metric-label .app-icon { @apply mt-0.5 text-blue-500; }
+.ui-metric > strong { @apply text-2xl font-bold leading-8 tracking-tight text-slate-900; font-variant-numeric: tabular-nums; }
+.license-page .license-grid { @apply mb-4 grid items-stretch gap-4; }
+.license-page .license-grid > section, .license-page .license-form { @apply space-y-3 rounded-xl p-5; }
+.license-page .license-form { @apply space-y-4; }
+.license-page p { @apply text-sm leading-6 text-slate-600; }
+.license-page h2 { @apply flex items-center gap-2 text-base font-semibold leading-6; }
+.license-page .license-grid strong { @apply inline-flex rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700; }
+.license-page .license-form > .field { @apply max-w-lg; }
+.license-page .license-form > [role="status"] { @apply rounded-lg bg-slate-50 px-3 py-2 text-sm; }
+.report-chart-heading p { @apply mt-1 text-xs leading-5 text-slate-500; }
+.report-chart-empty, .report-services-empty { @apply text-sm leading-6 text-slate-500; }
+
+.license-page .license-grid { @apply grid-cols-1 md:grid-cols-2; }
+.license-page .license-package { @apply flex min-w-0 flex-col items-start gap-3 space-y-0; }
+.license-package-heading { @apply flex w-full items-center gap-2; }
+.license-package-heading .badge { @apply ml-auto; }
+.license-package-icon { @apply grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600; }
+.license-page .license-price { @apply text-2xl font-bold leading-8 text-slate-900; }
+.license-price > span { @apply text-xs font-medium text-slate-500; }
+.license-page .license-package > strong { @apply mt-auto; }
+.license-page .license-comparison { @apply mb-4 space-y-4 overflow-hidden p-5; }
+.license-code-row { @apply flex flex-wrap items-end gap-3; }
+.license-code-row .field { @apply min-w-0 flex-1 basis-60; }
+.license-page .license-comparison table { @apply whitespace-normal; }
+.license-page .license-comparison :is(th,td) { @apply px-3 py-3; }
+.calculator-advanced { @apply overflow-hidden rounded-xl border border-slate-200; }
+.calculator-advanced-content { @apply grid gap-4 border-t border-slate-100 p-4; }
+.calculator-advanced-content .toggle-row { @apply m-0 gap-3 rounded-lg p-3; }
+.calculator-advanced-content .toggle-row strong { @apply text-sm font-semibold; }
+.calculator-advanced-content .toggle-row small { @apply mt-1 text-xs leading-5; }
+.calculator-advanced-content .switch { @apply shrink-0; }
+.calculator-wholesale { @apply flex-wrap; }
+.calculator-wholesale-title { @apply flex flex-wrap items-center gap-2; }
+.calculator-wholesale-link { @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-3 text-xs font-semibold text-blue-700 hover:bg-blue-50; }
+.service-volume-heading:focus-visible { outline: 2px solid #60a5fa; outline-offset: 6px; border-radius: 6px; }
+.calculator-advanced-content .tier-toggle { @apply m-0 min-h-11 justify-self-start rounded-lg border border-slate-200 px-3 text-sm font-medium text-blue-700; }
+.backup-settings select:disabled { @apply cursor-not-allowed bg-slate-50 text-slate-400; }
+.transaction-menu-trigger { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500; }
+.app-action-menu { @apply fixed z-[90] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1 shadow-xl; }
+.app-action-menu button { @apply flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 focus:bg-blue-50 focus:outline-none; }
+.app-action-menu button.danger { @apply text-red-700 hover:bg-red-50 focus:bg-red-50; }
+.app-action-menu hr { @apply mx-2 my-1 border-slate-200; }
+.orders-table .order-status-controls { @apply grid grid-cols-[minmax(0,1fr)_44px] items-center gap-2; min-width: 220px; }
+.orders-table .order-status-controls select { @apply m-0 h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium leading-5 text-slate-700 shadow-xs hover:border-blue-300 disabled:cursor-wait disabled:bg-slate-50 disabled:text-slate-400; }
+.orders-table .order-status-controls select:focus-visible { @apply border-blue-500 outline-2 outline-offset-2 outline-blue-300; }
+.orders-table .order-status-controls .order-pin-button { @apply m-0 rounded-lg; }
+@media (max-width: 760px) {
+  .orders-table .order-status-controls { min-width: 0; width: 100%; }
+}
+.transaction-row { @apply cursor-pointer; }
+.transaction-row:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
+.preview-paper {
+  @apply min-w-0 whitespace-normal;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.preview-paper > * { min-width: 0; max-width: 100%; }
+.payments-summary { @apply my-5 grid grid-cols-1 gap-3 sm:grid-cols-2; }
+.payments-panel { @apply mt-5 min-w-0 overflow-hidden; }
+.payments-panel .panel-heading { @apply flex-wrap gap-3 p-4 sm:p-5; }
+.payments-panel .panel-heading > div { @apply min-w-0 flex-1; }
+.payments-panel h2 { @apply flex items-center gap-2; }
+.payments-panel h2 > svg { @apply shrink-0 text-blue-600; }
+.payments-panel .panel-heading p { @apply text-xs leading-5; }
+.payments-search { @apply border-t border-slate-100 px-4 py-4 sm:px-5; }
+.payments-search .field { @apply max-w-xl; }
+.payments-recap-search { @apply grid gap-3 sm:grid-cols-[minmax(0,1fr)_15rem]; }
+.payments-recap-search .field { @apply m-0 max-w-none; }
+.receivables-grid { @apply m-0 grid min-w-0 list-none gap-3 p-4 sm:p-5 xl:grid-cols-2; }
+.receivable-card h3 { @apply text-sm font-semibold; }
+.receivable-card > header { @apply flex min-w-0 items-start justify-between gap-3; }
+.receivable-card > header > div { @apply min-w-0; }
+.receivable-card h3 { @apply m-0 break-words text-sm font-semibold leading-5 text-slate-800; }
+.receivable-card small { @apply mt-1 block text-xs text-slate-500; }
+.receivable-card dl { @apply m-0 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3; }
+.receivable-card dt, .payment-note-totals dt { @apply text-xs text-slate-500; }
+.receivable-card dd, .payment-note-totals dd { @apply m-0 mt-1 break-words text-sm font-semibold text-slate-800; font-variant-numeric:tabular-nums; }
+.payment-group-dialog { width:min(680px,100%); }
+.payment-dialog-heading { @apply flex min-w-0 items-start justify-between gap-3; }
+.payment-dialog-heading > div { @apply min-w-0; }
+.payment-dialog-heading p { @apply mt-1 break-words text-xs text-slate-500; }
+.payment-group-notes { @apply grid min-w-0 gap-4; }
+.payment-note { @apply grid min-w-0 gap-3 border-b border-slate-100 pb-4; }
+.payment-note > header { @apply flex flex-wrap items-start justify-between gap-2; }
+.payment-note > header > div:first-child { @apply grid min-w-0 gap-1; }
+.payment-note > header strong { @apply break-all text-sm text-slate-800; }
+.payment-note > header small { @apply text-xs text-slate-500; }
+.payment-note-totals { @apply m-0 grid grid-cols-3 gap-2; }
+.payment-note > button { @apply justify-self-start; }
+.payments-page .record-table { table-layout: fixed; white-space: normal; }
+.payments-page .record-table :is(th,td) { @apply px-4 py-3 align-top; overflow-wrap: anywhere; }
+.payments-page .record-table .transaction-identity > strong { @apply block text-sm font-semibold text-slate-700; }
+.payments-page .record-table .transaction-identity > .badge { @apply mt-2; }
+.payments-page .record-table .transaction-money { @apply font-semibold text-slate-700; font-variant-numeric: tabular-nums; }
+.receivables-table th:first-child { width: 46%; }
+.receivables-table th:last-child { width:72px; }
+.receivables-table .receivable-actions { text-align:right; }
+.receivables-table td { vertical-align:middle !important; }
+@media(max-width:760px) {
+ .receivables-table .receivable-card { position:relative; }
+ .receivables-table .transaction-identity { padding-right:44px !important; }
+ .receivables-table td.receivable-actions { position:absolute; top:8px; right:8px; display:block; width:44px; }
+}
+.payment-record-table th:first-child { width: 22%; }
+.payment-record-table th:last-child { width: 28%; }
+.payment-actions-content { @apply grid min-w-0 gap-2; }
+.payment-actions-content > button { @apply w-full px-3 text-xs; white-space: normal; }
+.payments-page .payment-history { @apply m-0 grid min-w-0 gap-1 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs; }
+.payment-history-heading { @apply flex flex-wrap items-center justify-between gap-2; }
+.payment-history-heading > strong { @apply text-sm font-semibold text-slate-700; }
+.payments-page .payment-history small, .payments-muted { @apply text-xs leading-5 text-slate-500; }
+.payments-page .payment-history.is-cancelled { @apply bg-red-50/40; }
+.payments-page .payment-history button { @apply inline-flex min-h-11 items-center justify-self-start gap-1.5 rounded-md px-2 text-xs font-medium text-red-700 no-underline hover:bg-red-50; }
+@media (max-width: 760px) {
+  .payments-panel .table-scroll { overflow: visible; }
+  .payments-page .record-table :is(th,td) { padding: 0; }
+  .payments-page .record-table .transaction-identity { padding-bottom: 10px; }
+  .payment-actions-cell { grid-column: 1 / -1; border-top: 1px solid #edf1f5 !important; padding-top: 12px !important; }
+  .payment-actions-content > button { @apply w-auto justify-self-start px-4 text-sm; }
+}
+@media (max-width: 760px) {
+  .transaction-table .transaction-row { position: relative; }
+  .transaction-table .transaction-identity { padding-right: 48px; }
+  .transaction-table td.transaction-actions { position: absolute; top: 10px; right: 0; display: block; width: 44px; padding: 0; border: 0; }
+  .transaction-table td.transaction-actions::before { display: none; }
+}
+
+.app-message-dialog { display:grid; gap:16px; width:calc(100vw - 32px); max-width:440px; max-height:calc(100dvh - 32px); overflow-y:auto; z-index:150; overflow-wrap:anywhere; }
+.app-message-dialog form { display:grid; gap:16px; min-width:0; }
+.app-message-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+.dialog-overlay:has(+ .app-message-dialog) { z-index:149; }
+
+.service-tier-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.pricing-preview { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); align-items:end; gap:12px; background:#f8fafc; padding:12px; border-radius:8px; margin-top:16px; font-size:12px; }
+
+
+fieldset.service-editor-form { margin:0; border:0; min-width:0; }
+.service-editor-form .field small { color:#64748b; font-size:11px; line-height:1.5; }

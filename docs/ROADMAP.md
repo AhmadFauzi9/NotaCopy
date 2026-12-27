@@ -1,0 +1,140 @@
+# Roadmap NotaCopy
+
+## Acuan progres terkini — 26 Desember 2026
+
+Goal 04 terimplementasi dan pengguna telah menyetujui Goal SI. Smart Chat/Dynamic Form Windows dan Android tersedia; peningkatan workflow v2 selesai dan telah diverifikasi browser/Windows/Android QA. Smart Voice/model tetap ditunda. T08 komputer Windows bersih tetap NOT VERIFIED sebagai release gate; power-loss nyata/penggunaan jangka panjang sesuai bukti aktual. Google Drive Backup tetap rencana Pro, sinkronisasi Drive hanya FUTURE RESEARCH ONLY. Tidak memulai Goal05. Status dan artifact terbaru: WORKFLOW_V2.md, TESTING.md dan PROGRESS.md.
+
+Bagian berikut menyimpan riwayat fase; klaim lama bahwa toolchain belum terpasang atau instalasi USB terblokir telah teratasi dan bukan status terkini.
+
+## Goal 03 - Phase 04/05 hasil implementasi
+
+Windows standalone build, bundled frontend, SQLite native, receipt renderer bersama, preview/PDF/print/reprint dan ukuran F4/A4/A5/A6/Thermal58/Thermal80/Custom telah dikerjakan. Typecheck/lint, 44 unit test, browser E2E, build, cargo fmt/check dan 4 Rust test PASS. Native QA SQLite save/restart serta PDF tujuh ukuran lulus. Job printer dari preview, native dialogs, printer fisik/thermal dan pemasangan pada profil bersih masih perlu checklist manual. Phase 06 tidak dimulai.
+
+## Status aktual - 25 Desember 2026
+
+| Fase | Hasil | Status |
+| --- | --- | --- |
+| 00 Product Planning | Master Prompt, kebutuhan, aturan, keputusan | Baseline dicatat |
+| 01 Frontend & Interactive Prototype | Shell, kalkulator, invoice, transaksi, order, pembayaran, katalog, template, laporan, pengaturan, simulasi backup/lisensi | Selesai sebagai prototype frontend |
+| 02 Workflow Validation | Audit, browser E2E, responsive check, bug fixes | Acceptance browser lulus setelah fix override; persetujuan Goal 02 untuk lanjut diberikan |
+| 03 SQLite & Business Logic | Migration, repository SQLite, provider, transaksi atomik, native Windows | Selesai untuk transaksi, katalog, pelanggan, profil, preferensi, template, nomor nota dan workflow native Windows. Android tetap Phase 07 |
+| 04 Native Desktop Application | Tauri Windows offline, dialog native, executable dan installer internal | Selesai implementasi; validasi bersih dan beberapa dialog perlu uji manual |
+| 05 Printing & Document Engine | Renderer nota bersama, printer Windows, PDF offline | Implementasi selesai; printer fisik dan dialog OS perlu validasi manual |
+| 06 Data Security & Local Backup | Audit, SQLite snapshot, manual/otomatis, riwayat, checksum, restore transaksional, rollback, retensi | Implementasi berjalan; native UI perlu verifikasi |
+| 07 Android Application | Reuse Tauri/React/SQLite; toolchain Android tidak tersedia pada host | Belum dapat dibangun atau diverifikasi |
+| 08 Pro Features & Google Drive Backup | Drive Pro | Belum dimulai |
+| 09 Licensing & Distribution | Lisensi/distribusi | Belum dimulai |
+| 10 Testing & Beta Release | QA beta | Belum dimulai |
+| 11 Commercial Launch | Peluncuran | Belum dimulai |
+
+## Phase 01
+
+| Subfase | Status |
+| --- | --- |
+| 01.0 Fondasi, shell, Dashboard, pnpm | Selesai |
+| 01.1 Audit Customer Research V1.1 | Selesai |
+| 01.2 Calculation Engine dan kalkulator | Selesai; engine independen dan unit test |
+| 01.3 Invoice Builder | Selesai; cepat/terperinci, multi-item, snapshot, draft |
+| 01.4 Transaksi | Selesai sebagai prototype; edit, detail, pin, duplikasi, pembatalan arsip, histori |
+| 01.5 Pesanan, pembayaran, piutang | Selesai sebagai prototype; reminder indikator saat aplikasi terbuka |
+| 01.6 Layanan dan ukuran kertas | Selesai sebagai katalog demo |
+| 01.7 Template nota | Selesai sebagai preview/print browser |
+| 01.8 Laporan dan pengaturan | Selesai sebagai prototype |
+| 01.9 Backup/restore dan lisensi | Simulasi selesai; tidak ada operasi nyata |
+| 01.10 Release readiness frontend | Selesai |
+
+## Phase 02
+
+- Baseline audit, workflow A-I, dan perbaikan bug selesai.
+- Playwright Edge meliputi 12 rute, empat lebar viewport (1440, 1280, 768, 390), invoice cepat/terperinci, payment, order, pelanggan, snapshot, report, simulasi dan reset.
+- Override satu sisi/dua sisi diuji independen di engine, kalkulator, quick/detail invoice, edit draft dan detail transaksi. Hasil terbaru ada di TESTING.md dan PROGRESS.md.
+- Acceptance perangkat Android/printer fisik tidak diklaim; uji browser bukan pengganti uji perangkat.
+
+## Phase 03 - Windows SQLite
+
+Pengguna menyetujui Phase 03 dan bootstrap Tauri minimum untuk SQLite. Windows toolchain sekarang terdeteksi: Rust/Cargo 1.101.0 stable MSVC, Visual Studio Community 2026, Windows SDK 10.0.28000.0 dan WebView2 159.0.4402.78. Migration v1/v2, SQLx transaction commands, SQLite repositories, dan pemilihan repository dari provider berjalan.
+
+Tauri runtime Windows menyimpan pelanggan, profil usaha, preferensi, prefix/sequence nomor nota, template/logo/margin, katalog, draft, snapshot item, pembayaran, dan histori. Native UI diuji dengan database test terpisah sampai menutup dan membuka aplikasi kembali; data customer, katalog, settings, receipt designer, invoice, pelunasan dan laporan tetap tersedia. Test Rust mencakup rollback, snapshot serta nomor final unik yang tidak terpakai ulang. Browser tetap menggunakan mock repository. Pada titik penutupan Phase 03, installer dan printing belum dikerjakan; keduanya diselesaikan di Goal 03 berikut.
+
+Definition of Done Phase 03 untuk Windows telah dipenuhi. Pada saat itu batas terbuka mencakup Android, packaging/installer, printer dan PDF; Goal 03 menyelesaikan installer internal serta implementasi print/PDF dan meninggalkan validasi perangkat/manual yang tercantum di TESTING.md. Backup filesystem produksi, Drive dan lisensi nyata tetap di fase roadmap masing-masing. Database test native memakai application identifier terpisah; tidak ada data demo yang dipindahkan ke database pengguna.
+
+## Goal 03 — Phase 04/05 Windows Native & Printing
+
+- Native app memakai identifier produksi yang tetap (`id.notacopy.app`), nama NotaCopy, icon ICO yang sudah ada, title/window size/minimum size yang telah ditetapkan, resize dan kontrol window bawaan Windows. Frontend production dibundel ke executable; aplikasi tidak memerlukan Vite, Node, XAMPP, backend HTTP, atau internet untuk jalur utama.
+- Dialog open/save berasal dari Tauri dialog plugin dengan izin `allow-open`, `allow-save`, dan pesan konfirmasi. Logo dibaca melalui command terbatas pada file gambar ≤2 MiB; PDF ditulis lewat command validasi PDF ke lokasi yang dipilih pengguna. Tidak ada izin filesystem luas di capability.
+- NSIS installer internal memakai identifier `id.notacopy.internaltest`, sehingga pengujian installer terpisah dari database pengguna. Installer unsigned tersedia pada `src-tauri/target/release/bundle/nsis/NotaCopy Internal Test_0.1.0_x64-setup.exe`. Installer produksi, signing, auto-update dan distribusi tetap Phase 09.
+- Receipt document menjadi sumber data bersama preview, print dan PDF. Isinya selalu berasal dari transaksi dan snapshot tarif yang tersimpan. F4 210×330 mm, A4/A5/A6, Thermal 58/80 mm dan Custom disediakan. Migration v3 menyimpan dimensi custom.
+- PDF dibuat offline dengan `pdfmake` dan font Roboto yang dibundel. Pengujian browser memeriksa magic header, EOF dan MediaBox thermal 80 mm. Native preview dan persistensi template setelah restart diuji di Tauri/WebView2 dengan AppData QA khusus.
+- Windows print dialog dipanggil melalui `window.print()`/WebView2 dan driver terpasang Windows; belum dibuktikan pada printer fisik maupun Microsoft Print to PDF karena daftar printer OS tidak dapat diakses pada sesi ini. Dialog OS native open/save juga memerlukan checklist manual.
+- Quality gate terakhir: typecheck, lint, 44 Vitest, browser E2E, build frontend, Cargo fmt/check/test, dan NSIS build lulus (lihat TESTING.md). Installer berhasil dipasang secara silent ke folder uji; startup klik dari installer pada komputer bersih belum diverifikasi.
+- Panduan teknis dan checklist pemakai: `docs/INSTALLATION_INTERNAL.md` serta `docs/PRINTING.md`.
+
+## UX Simplification V1.3
+
+Pekerjaan UX lintas halaman disetujui pengguna secara terpisah. Navigasi, input nota langsung, dialog pembayaran, kalkulator ke nota, tab transaksi/piutang dan pusat pengaturan telah diimplementasikan. Validasi browser dan UI native SQLite QA tercatat di TESTING.md. Pekerjaan ini tidak memberi persetujuan memulai kembali Goal 03 atau fase selanjutnya.
+
+## Goal 04 - Phase 06/07
+
+Goal 04 aktif. Phase 06 sudah memiliki audit kode, backup manual dan otomatis native, manifest/checksum, riwayat, retensi aman, pemulihan tabel dalam transaksi, backup pengaman, serta uji Rust 10/10. Vitest 47/47, browser E2E, typecheck, lint dan build frontend lulus. Tauri QA UI tidak dapat startup pada sesi ini karena WebView2 `0x800700AA`; native dialog/klik UI belum terverifikasi. Rust integration bukan pengganti uji UI.
+
+Untuk Phase 07, audit PowerShell menemukan Android Studio, Android SDK/NDK, JDK, Gradle, adb, environment SDK dan target Rust Android belum ada; target Rust yang ada hanya `x86_64-pc-windows-msvc`. Tidak ada APK atau runtime Android yang diklaim. `ANDROID.md` berisi instruksi setup resmi dan perintah build setelah pengguna memasang toolchain. Phase 08 belum dimulai. Pending verification Goal 03 tetap release gate.
+
+### Status Android dan boundary storage
+
+`tauri android init --ci --skip-targets-install` dicoba setelah memberi Cargo ke PATH proses, tetapi berhenti pada pemeriksaan Java/JBR. Tidak mengubah sistem atau membuat scaffold. Rust mobile entry point telah ditambahkan, tetapi belum dibangun untuk Android. Tauri Dialog pada Android mengembalikan URI `content://` dan tidak mendukung folder picker; operasi backup/PDF/logo saat ini memakai `std::fs` pada path desktop. Adaptasi SAF masih harus dibuat dan diverifikasi. SDK/JDK/NDK/target Rust tidak tersedia, sehingga APK dan workflow SQLite/perangkat belum diverifikasi.
+
+
+
+### Validasi terbaru Goal 04
+
+Typecheck, lint, 47 unit test, production build, tiga E2E browser terkait, Cargo fmt/check, dan 10 Rust test lulus. Tauri QA berhasil membuat jendela memakai identifier terpisah, tetapi interaksi UI native belum terbukti karena endpoint CDP WebView2 tidak terbuka dan Computer Use pipe tidak tersedia. Android masih terblokir karena toolchain belum terpasang; APK belum ada. Goal 04 tetap aktif dan Phase 08 belum dimulai. Bukti dan batas uji ada di `TESTING.md`.
+
+### Status Goal 04 Android (pembaruan)
+
+Adapter source SAF untuk ekspor/impor backup, simpan PDF, dan baca logo sudah ditambahkan menggunakan URI dokumen `content://` dan `tauri-plugin-fs`. Android tetap belum dapat dibuild atau diuji runtime pada host karena JDK/SDK/NDK/Gradle/adb serta target Rust Android belum tersedia. Langkah berikutnya pada Phase 07 adalah memasang toolchain resmi sesuai panduan `ANDROID.md`, membangun APK internal, lalu memverifikasi SQLite, SAF, lifecycle, dan UX pada emulator/perangkat. Phase 08 belum dimulai.
+## Goal terpisah — Smart Input (rancangan)
+
+Sumber rancangan: [SMART_INPUT.md](SMART_INPUT.md). Status seluruh subfase DIRENCANAKAN, belum mulai implementasi. Goal ini tidak mengganti penomoran Phase 00–11, tidak menghapus release gate Goal 03/04, dan tidak membuka Phase 08 otomatis. Prioritas utama tetap Phase 06/07; penempatan waktu implementasi Smart Input memerlukan persetujuan.
+
+| Subfase | Fokus |
+| --- | --- |
+| SI.01 | Kebutuhan, corpus fiktif dan acceptance |
+| SI.02 | Normalisasi angka, satuan dan kosakata |
+| SI.03 | Parser aturan, multi-item dan ambiguitas |
+| SI.04 | Chat UI dan Dynamic Form |
+| SI.05 | Integrasi katalog, engine dan rekap |
+| SI.06 | Koreksi, undo, konfirmasi dan SQLite |
+| SI.07 | Benchmark STT Tiny/Base multilingual dan kuantisasi |
+| SI.08 | Voice Note, adapter STT dan paket model opsional |
+| SI.09 | Integrasi native Windows/Android dan lifecycle |
+| SI.10 | Regression, usability dan penyerahan |
+
+Whisper.cpp hanya kandidat, bukan perubahan stack yang sudah dipilih. Basic/Pro belum diputuskan. Goal 04 tetap BLOCKED oleh toolchain Android; pekerjaan utama berikutnya adalah setup resmi lalu build/runtime dan penutupan verifikasi UI backup. Catatan PASS terdahulu tidak menutup pending verification.
+
+### Goal 04 — toolchain dan APK Android tersedia
+Toolchain Android telah dipasang dengan persetujuan pengguna dan APK ARM64 QA berhasil dibangun. Hambatan toolchain lama teratasi. Pengujian HP fisik masih menunggu izin instalasi USB (INSTALL_FAILED_USER_RESTRICTED); SQLite/lifecycle/SAF/print runtime belum terverifikasi. Goal 04 belum selesai. Bukti APK dan quality gates terbaru ada di TESTING.md dan PROGRESS.md. Smart Input tetap direncanakan dan Phase 08 belum dimulai.
+
+### Rancangan tambahan: Hapus Transaksi dan Tempat Sampah
+Dokumen TRANSACTION_DELETE.md memuat audit dan usulan additive migration setelah v3, repository/selector aktif, registry nomor, soft delete/restore/purge dan perubahan kompatibilitas backup. Status MENUNGGU PERSETUJUAN; bukan subfase yang otomatis boleh diimplementasikan dan tidak menggantikan checklist Goal04. Setelah persetujuan, tentukan penjadwalan terpisah serta acceptance Windows/Android/mock sebelum coding. Goal04 yang belum terverifikasi tetap dilanjutkan sesuai daftar aktual PROGRESS; tidak memulai goal berikutnya.
+### K01-K05 dan revisi kartu
+
+K01-K05 disetujui. Implementasi lifecycle, migration4, registry, kompatibilitas restore dan menu kebab tersedia; hasil browser/Rust/native QA dicatat di PROGRESS.md dan TESTING.md. Arsip terpisah ditunda.
+
+Goal04 tetap mempertahankan T08 pada komputer bersih dan batas pengujian ketahanan. Tidak memulai goal berikutnya atau menyamakan CDP dengan sentuhan fisik/semua printer.
+
+## Goal SI diizinkan - penomoran prompt terbaru berlaku
+SI.01 arsitektur modular, SI.02 parser, SI.03 Chat UI, SI.04 Dynamic Form, SI.05 integrasi transaksi, SI.06 multi-command/koreksi, SI.07 Voice Note, SI.08 offline STT, SI.09 testing, SI.10 native integration. Tabel rancangan lama memakai urutan berbeda dan dipertahankan sebagai riwayat; implementasi mengikuti prompt Goal SI terbaru.
+
+SI.01-SI.06 sudah diimplementasikan dan diuji browser; native dilaporkan sesudah build. SI.07 recorder sementara teruji browser sintetis, bukan transkripsi. SI.08 ditunda sesuai pilihan pengguna: tanpa unduhan source/model atau benchmark palsu. SI.09-SI.10 dilanjutkan untuk Smart Chat secara mandiri. Goal04 terimplementasi dengan T08 release gate dan batas ketahanan tetap; tidak memulai Goal05. Rincian: SMART_INPUT_IMPLEMENTATION.md, TESTING.md dan PROGRESS.md.
+### Penyerahan Smart Chat — 26 Desember 2026
+SI.01–SI.06 selesai untuk cakupan terdokumentasi; browser, executable Windows QA dan ARM64 Android QA lulus workflow Smart Chat, Dynamic Form, draft, final-save dan persistensi sesi setelah restart. SI.07 recorder PARTIAL; SI.08 STT ditunda pengguna; SI.09–SI.10 Chat/build PASS tetapi pengujian suara belum selesai. Goal SI penuh belum ditutup dan Goal 05 tidak dimulai. Matriks akhir, lokasi artifact, ukuran APK dan bukti: [SMART_INPUT_IMPLEMENTATION.md](SMART_INPUT_IMPLEMENTATION.md), TESTING.md dan PROGRESS.md. T08 Windows bersih dan pengujian ketahanan nyata tetap NOT VERIFIED.
+## Workflow Simplification & Smart Chat Enhancement v2 - scope aktif disetujui
+Navigasi, checkout, status pekerjaan baru yang telah disetujui, form riwayat, konteks percakapan, typo layanan, handoff kalkulator serta pengujian Windows/Android QA dilanjutkan dalam Goal SI saat ini. Bukan pembukaan Goal05. Bukti aktual dan batas: WORKFLOW_V2.md, TESTING.md, PROGRESS.md.
+
+Google Drive Backup tetap fitur Pro yang direncanakan; belum dinyatakan selesai dan berbeda dari sinkronisasi. Cloud Sync dengan server berbayar pengembang dikeluarkan dari roadmap aktif. Sinkronisasi PC-HP melalui Drive pengguna berstatus **FUTURE RESEARCH ONLY**: evaluasi OAuth/izin minimal, kuota/harga/ketentuan API dan kapasitas akun gratis, perubahan per-record bukan overwrite database, ID/nomor nota lintas perangkat, konflik, pembayaran ganda, K01-K05/registry, backup terpisah, keamanan/enkripsi, offline/retry, akun terputus dan kapasitas penuh. Tidak membuat schema/backend/dependency/OAuth/API untuk riset ini sekarang; tidak menjanjikan biaya nol.
+
+Smart Voice/STT dan model tetap ditunda pengguna. T08 komputer Windows bersih, power-loss nyata dan penggunaan jangka panjang tetap mengikuti status aktual, bukan otomatis PASS karena build berhasil.
+
+
+### Workflow v2.1 - perbaikan sebelum kelanjutan roadmap
+Conversation-first, form opsional, kesiapan tarif/Rp0 eksplisit, layanan baru/sekali-pakai, rentang grosir eksplisit dan preview, migration005 + kompatibilitas backup, QA Windows/ARM64. Persetujuan rentang diterima27Des2026. Tidak membuka SmartVoice, sinkronisasi atau Goal05.

@@ -1,0 +1,20 @@
+/* Container halaman bersama. Panel tertanam dan bar tindakan nota tetap
+   mengatur ruang internalnya sendiri melalui selector yang lebih spesifik. */
+.dashboard,
+.page-content {
+  width: 100%;
+  max-width: 1440px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 24px;
+}
+
+/* Tabel yang lebih lebar menggulir di panelnya, bukan melebarkan halaman. */
+.dashboard-columns > .panel { min-width: 0; }
+
+@media (max-width: 760px) {
+  .dashboard,
+  .page-content {
+    padding: 16px 12px 92px;
+  }
+}

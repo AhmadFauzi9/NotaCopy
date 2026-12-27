@@ -1,0 +1,27 @@
+/* Satu keluarga font untuk UI. Renderer nota memiliki font cetak tersendiri. */
+:root {
+  --ui-text-small: 12px;
+  --ui-text-body: 14px;
+}
+
+body { font-family: var(--font-sans); font-size: var(--ui-text-body); line-height: 1.5; }
+button, input, select, textarea { font-family: var(--font-sans); }
+.order-status-controls select { min-height: 44px; }
+h1, h2, h3, h4, table { font-family: inherit; }
+summary, label, p { font-family: inherit; }
+summary { font-size: var(--ui-text-body); line-height: 1.5; }
+h1 { font-size: 28px; line-height: 1.25; }
+h2 { font-size: 16px; line-height: 1.4; }
+h3, h4 { font-size: 14px; line-height: 1.4; }
+th, td { font-size: 13px; line-height: 1.5; }
+.badge { font-size: 11px; line-height: 1.35; }
+.customer-name, .breadcrumb, .nav-item, .page-heading p,
+.settings-help, .settings-mode-note, .settings-save-feedback,
+.report-chart-empty, .report-services-empty, .checkout-shortcut {
+  font-size: var(--ui-text-small);
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  h1 { font-size: 24px; }
+}

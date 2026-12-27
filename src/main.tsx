@@ -1,0 +1,18 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import './styles/typography.css'
+import './styles/transaction-list.css'
+import './styles/ui-patterns.css'
+import './styles/settings-responsive.css'
+import './styles/smart-input.css'
+import './styles/controls.css'
+import App from './App.tsx'
+import { AppDialogHost } from './components/ui/AppDialogHost'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+    <AppDialogHost />
+  </StrictMode>,
+)

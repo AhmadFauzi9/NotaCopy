@@ -1,0 +1,1 @@
+﻿{"productName":"NotaCopy UX QA","identifier":"id.notacopy.goal03qa","build":{"beforeDevCommand":"","devUrl":"http://127.0.0.1:5233"},"app":{"security":{"devCsp":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost http://127.0.0.1:5233"}}}

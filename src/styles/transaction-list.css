@@ -1,0 +1,29 @@
+:is(.transaction-table, .orders-table, .record-table) .invoice-link { font-size: 13px; }
+:is(.transaction-table, .orders-table, .record-table) .row-actions { gap: 6px; flex-wrap: wrap; }
+:is(.transaction-table, .orders-table, .record-table) .row-actions button { width: 36px; height: 36px; flex: 0 0 36px; }
+:is(.transaction-table, .orders-table, .record-table) .action-priority[aria-pressed="true"] { color: #92400e; background: #fff3d9; }
+
+@media (max-width: 760px) {
+  :is(.transaction-manager, .orders-manager) .transaction-table-scroll { overflow: visible; }
+  :is(.transaction-table, .orders-table, .record-table) { display: block; width: 100%; min-width: 0; white-space: normal; }
+  :is(.transaction-table, .orders-table, .record-table) thead { display: none; }
+  :is(.transaction-table, .orders-table, .record-table) tbody { display: grid; gap: 12px; padding: 12px; }
+  :is(.transaction-table, .orders-table, .record-table) tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+  :is(.transaction-table, .orders-table, .record-table) td { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  :is(.transaction-table, .orders-table, .record-table) td[data-label]::before { content: attr(data-label); color: #738096; font-size: 11px; font-weight: 500; }
+  :is(.transaction-table, .orders-table, .record-table) .transaction-identity, :is(.transaction-table, .orders-table, .record-table) .transaction-actions { grid-column: 1 / -1; }
+  :is(.transaction-table, .orders-table, .record-table) .transaction-identity { gap: 3px; border-bottom: 1px solid #edf1f5; padding-bottom: 10px; }
+  :is(.transaction-table, .orders-table, .record-table) .invoice-link { text-align: left; font-size: 14px; min-height: 32px; width: fit-content; }
+  :is(.transaction-table, .orders-table, .record-table) .customer-name { margin: 0; font-size: 13px; }
+  :is(.transaction-table, .orders-table, .record-table) .badge { justify-self: start; max-width: 100%; white-space: normal; }
+  :is(.transaction-table, .orders-table, .record-table) .transaction-money { font-weight: 650; color: #243b5b; font-variant-numeric: tabular-nums; }
+  :is(.transaction-table, .orders-table, .record-table) .transaction-money::before { font-weight: 500; }
+  :is(.transaction-table, .orders-table, .record-table) .transaction-actions { padding-top: 10px; border-top: 1px solid #edf1f5; }
+  :is(.transaction-table, .orders-table, .record-table) .row-actions { gap: 8px; }
+  :is(.transaction-table, .orders-table, .record-table) .row-actions button { width: 44px; height: 44px; flex-basis: 44px; }
+  .transaction-manager .manager-foot { align-items: flex-start; gap: 8px; flex-wrap: wrap; line-height: 1.5; }
+}
+
+.orders-table .order-status-controls { flex-direction: row; align-items: center; gap: 8px; }
+.orders-table .order-status-controls select { min-width: 0; flex: 1; }
+.orders-table .transaction-identity strong { color: #47658d; }

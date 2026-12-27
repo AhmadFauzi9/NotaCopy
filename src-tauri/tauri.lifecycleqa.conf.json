@@ -1,0 +1,5 @@
+{
+  "identifier": "id.notacopy.lifecycleqa",
+  "productName": "NotaCopy Lifecycle QA",
+  "bundle": { "active": true, "targets": ["nsis"], "windows": { "nsis": { "installMode": "currentUser" } } }
+}

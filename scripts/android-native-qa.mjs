@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import fs from 'node:fs/promises'
+
+const browser = await chromium.connectOverCDP(process.env.NOTACOPY_CDP || 'http://127.0.0.1:9244')
+const page = browser.contexts()[0].pages()[0]
+const visit = async route => { await page.goto(`http://tauri.localhost${route}`); await page.locator('main').first().waitFor() }
+try {
+  assert.ok(await page.evaluate(() => !!window.__TAURI_INTERNALS__), 'Pengujian wajib runtime Tauri')
+  const scope = await page.evaluate(() => window.__TAURI_INTERNALS__.invoke('plugin:path|resolve_directory', { directory: 13 }))
+  assert.match(scope, /\/id\.notacopy\.app\.goal04qa(?:\/|$)/, 'Pengujian mutasi hanya boleh memakai database Android QA')
+  await visit('/pengaturan/profil')
+  await page.getByLabel('Nama usaha', { exact: true }).fill('NotaCopy QA Android')
+  await page.getByLabel('Prefix nomor nota').fill('AQA')
+  await page.getByRole('button', { name: 'Simpan perubahan', exact: true }).press('Enter')
+  await page.getByText('Profil usaha tersimpan.', { exact: true }).waitFor()
+  await visit('/layanan')
+  if (await page.locator('.service-list-row').filter({ hasText: 'AQA-COPY' }).count()) await page.locator('.service-list-row').filter({ hasText: 'AQA-COPY' }).click(); else await page.getByRole('button', { name: 'Tambah', exact: true }).click()
+  await page.getByLabel('Nama layanan', { exact: true }).fill('Fotokopi Android QA')
+  await page.getByLabel('Kode layanan', { exact: true }).fill('AQA-COPY')
+  await page.getByLabel('Jenis layanan').selectOption('copy')
+  await page.getByLabel('Tarif satu sisi atau dasar', { exact: true }).fill('250')
+  await page.getByLabel('Tarif dua sisi (Rp)', { exact: true }).fill('350')
+  await page.getByText('Tampilkan sebagai layanan favorit', { exact: true }).locator('..').getByRole('checkbox').check()
+  await visit('/buat-nota')
+  await page.locator('.service-choice').filter({ hasText: 'AQA-COPY' }).first().click()
+  await page.getByLabel('Lembar satu sisi item 1').fill('3')
+  await page.getByLabel('Lembar dua sisi item 1').fill('2')
+  await page.getByRole('button', { name: 'Ubah Harga', exact: true }).first().click()
+  await page.getByLabel('Tarif manual satu sisi item 1').fill('777')
+  await page.getByLabel('Tarif manual dua sisi item 1').fill('888')
+  await page.getByRole('button', { name: 'Bayar / Simpan', exact: true }).last().press('Enter')
+  await page.getByLabel('Nama pelanggan', { exact: true }).fill('Pembeli QA Android')
+  await page.getByLabel('Nama pelanggan', { exact: true }).press('Enter')
+  await page.getByRole('radio',{name:'DP / Sebagian',exact:true}).evaluate(e=>e.click())
+  await page.getByLabel('Pembayaran diterima', { exact: true }).fill('1000')
+  assert.match(await page.locator('.invoice-summary').innerText(), /4\.107/)
+  assert.match(await page.locator('.invoice-summary').innerText(), /3\.107/)
+  await page.getByRole('button', { name: 'Simpan tanpa Cetak', exact: true }).press('Enter')
+  await page.waitForURL('**/transaksi')
+  await visit('/transaksi')
+  assert.match(await page.locator('main').first().innerText(), /Pembeli QA Android/)
+  await fs.mkdir('docs/testing/android', { recursive: true })
+  await page.screenshot({ path: 'docs/testing/android/native-invoice.png', fullPage: true })
+  console.log('PASS native Android UI: SQLite profile/catalog, independent override, anonymous-name invoice, DP and receivables totals')
+} finally { await browser.close() }

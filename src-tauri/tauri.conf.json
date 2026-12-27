@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "NotaCopy",
+  "version": "0.1.0",
+  "identifier": "id.notacopy.app",
+  "build": {
+    "beforeDevCommand": "pnpm dev --host 127.0.0.1 --port 5175 --strictPort --bypass-lock",
+    "devUrl": "http://127.0.0.1:5175",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "title": "NotaCopy", "width": 1280, "height": 800, "minWidth": 900, "minHeight": 600 }],
+    "security": {
+      "csp": "default-src 'self'; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost",
+      "devCsp": "default-src 'self'; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost http://127.0.0.1:5175 ws://127.0.0.1:5175"
+    }
+  },
+  "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.ico"] },
+  "plugins": { "sql": { "preload": ["sqlite:notacopy.db"] } }
+}

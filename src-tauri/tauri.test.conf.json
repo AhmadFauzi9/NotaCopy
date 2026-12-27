@@ -1,0 +1,15 @@
+﻿{
+  "identifier": "id.notacopy.goal02test06",
+  "build": {
+    "beforeDevCommand": "pnpm dev --host 127.0.0.1 --port 5194 --strictPort --bypass-lock",
+    "devUrl": "http://127.0.0.1:5194"
+  },
+  "app": {
+    "security": {
+      "devCsp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost http://127.0.0.1:5194 ws://127.0.0.1:5194"
+    }
+  }
+}
+
+
+
