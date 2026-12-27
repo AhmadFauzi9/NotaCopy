@@ -1,3 +1,4 @@
+import { fixedServicePaper } from '../../../domain/servicePaper'
 import { itemCalculation } from '../../../domain/invoiceCalculation'
 import { needsDuplexRate, needsFreeConfirmation, zeroPriceKey } from '../../../domain/pricingReadiness'
 import { proposalToItem, serviceNeedsPaper } from './adapter'
@@ -11,6 +12,8 @@ const positive=(v:string)=>/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Num
 export function nextFollowUp(p:ItemProposal,catalog:SmartCatalog):FollowUp|null {
   const service=p.customService??catalog.services.find(s=>s.active&&s.id===p.serviceId)
   if(!service)return{slot:'service',question:'Pilih layanan yang dimaksud.',replies:catalog.services.filter(s=>s.active&&(!p.candidates.length||p.candidates.includes(s.id))).map(s=>catalog.services.filter(other=>other.active&&other.name===s.name).length>1?`${s.name} ${s.code}`:s.name)}
+  const fixed=!p.customService&&fixedServicePaper(service)
+  if(fixed&&p.paperSize&&p.paperSize!==fixed)return{slot:'paper',question:`${service.name} memakai ukuran ${fixed}. Pilih layanan lain jika membutuhkan ${p.paperSize}.`,replies:[fixed,'Batal']}
   if(serviceNeedsPaper(service)&&!catalog.paperSizes.some(paper=>paper.active&&paper.name===p.paperSize))return{slot:'paper',question:'Pakai ukuran kertas apa?',replies:catalog.paperSizes.filter(p=>p.active).map(p=>p.name)}
   if(service.kind==='unit'&&!positive(p.quantity))return{slot:'quantity',question:`Mau berapa ${service.unit}?`,replies:[]}
   if(service.kind!=='unit'){

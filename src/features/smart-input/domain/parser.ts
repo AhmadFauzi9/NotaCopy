@@ -1,3 +1,4 @@
+import { fixedServicePaper } from '../../../domain/servicePaper'
 import { normalizeInput } from './normalizer'
 import { oneEditApart } from './aliases'
 import type { ItemProposal, SmartCatalog, SmartIntent } from './types'
@@ -98,6 +99,8 @@ export function parseItem(source: string, catalog: SmartCatalog): ItemProposal {
   }
   remaining = remaining.replace(/\b(?:fotokopi|print|hitam|putih|warna|lembar|halaman|rangkap|sisi|dan|tambah|buah|buku|satuan|dokumen|untuk|sebanyak|dengan|jilid|scan|laminasi)\b|\d+|[,;]/g, '').trim()
   if (remaining) p.issue = 'Ada bagian pesan yang belum dikenali. Periksa seluruh isian sebelum menggunakan item.'
+  const selected=catalog.services.find(s=>s.id===p.serviceId)
+  if(selected&&!p.paperSize)p.paperSize=fixedServicePaper(selected)??''
   return p
 }
 

@@ -11,6 +11,14 @@ import { notifyDialog } from '../../platform/appDialog'
 
 type ChartRow = { label: string; amount: number; detail?: string }
 
+const BAR_COLORS = [
+  'bg-blue-500',
+  'bg-emerald-500',
+  'bg-amber-500',
+  'bg-violet-500',
+  'bg-sky-500',
+]
+
 function SoftBarChart({ title, description, rows, formatValue }: {
   title: string
   description: string
@@ -21,12 +29,24 @@ function SoftBarChart({ title, description, rows, formatValue }: {
 
   return <section className="panel report-chart-card">
     <div className="report-chart-heading"><div><h2>{title}</h2><p>{description}</p></div></div>
-    {maximum === 0 ? <div className="report-chart-empty">Belum ada data pada periode ini.</div> : <div className="report-bars" role="img" aria-label={`${title}. ${rows.map(row => `${row.label}: ${formatValue(row.amount)}`).join('; ')}`}>
-      {rows.map(row => <div className="report-bar-row" key={row.label}>
-        <div className="report-bar-label"><strong>{row.label}</strong>{row.detail && <span>{row.detail}</span>}</div>
-        <div className="report-bar-track"><div className="report-bar-fill" style={{ width: `${Math.max(row.amount > 0 ? 3 : 0, maximum ? (row.amount / maximum) * 100 : 0)}%` }} /></div>
-        <strong className="report-bar-value">{formatValue(row.amount)}</strong>
-      </div>)}
+    {maximum === 0 ? <div className="report-chart-empty">Belum ada data pada periode ini.</div> : <div className="grid gap-3.5" role="img" aria-label={`${title}. ${rows.map(row => `${row.label}: ${formatValue(row.amount)}`).join('; ')}`}>
+      {rows.map((row, index) => {
+        const pct = maximum ? Math.round((row.amount / maximum) * 100) : 0
+        const barWidth = Math.max(row.amount > 0 ? 4 : 0, pct)
+        const colorClass = BAR_COLORS[index % BAR_COLORS.length]
+        return <div className="grid gap-1.5" key={row.label}>
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-2 min-w-0">
+              <strong className="text-[13px] font-semibold text-slate-700 truncate">{row.label}</strong>
+              {row.detail && <span className="text-[11px] text-slate-400 shrink-0">{row.detail}</span>}
+            </div>
+            <strong className="text-[13px] font-bold text-[#1e3a5f] shrink-0 tabular-nums">{formatValue(row.amount)}</strong>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className={`h-full rounded-full transition-all ${colorClass}`} style={{ width: `${barWidth}%` }} />
+          </div>
+        </div>
+      })}
     </div>}
   </section>
 }

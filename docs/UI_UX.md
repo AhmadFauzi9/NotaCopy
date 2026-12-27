@@ -273,3 +273,7 @@ Baris form mengikuti lebar panel melalui container query: ukuran kertas >=480px 
 Preview dan panel riwayat/tindakan berjajar bila lebar isi dialog minimal580px. Di bawahnya ditumpuk; nota tetap memakai ukuran kertas sendiri, tidak diregangkan untuk mengisi whitespace. Panel tindakan tidak ikut dicetak.
 
 Posisi akhir detail nota: saat dua kolom, tindakan/riwayat di kiri dan nota di kanan (27 Desember 2026).
+
+
+### Paket layanan: kertas read-only - 27 Desember 2026
+Di input transaksi, layanan terdaftar menampilkan ukuran sebagai informasi terkunci, bukan dropdown. Perubahan ukuran dilakukan di Daftar Layanan; memilih layanan lain mengikuti ukuran layanan itu. Berlaku untuk Kalkulator, Input Manual/cepat dan Dynamic Form. Item custom sekali pakai mempertahankan pengaturan tersendiri. Ukuran snapshot lama tidak diganti saat form dibuka.

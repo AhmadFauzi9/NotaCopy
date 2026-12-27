@@ -1,3 +1,4 @@
+import { fixedServicePaper } from '../../../domain/servicePaper'
 import { fresh, itemCalculation } from '../../../domain/invoiceCalculation'
 import type { InvoiceDraftItem } from '../../../domain/invoiceSession'
 import type { ItemProposal, SmartCatalog } from './types'
@@ -8,6 +9,9 @@ export const serviceNeedsPaper = (service: Service) => service.kind !== 'unit' |
 export function proposalToItem(p: ItemProposal, catalog: SmartCatalog): InvoiceDraftItem {
   const service = p.customService?.id === p.serviceId ? p.customService : catalog.services.find(s => s.id === p.serviceId && s.active)
   if (!service) throw new Error('Pilih layanan aktif.')
+  const fixed=!p.customService&&fixedServicePaper(service)
+  if(fixed&&p.paperSize&&p.paperSize!==fixed)throw new Error(`${service.name} memakai ukuran ${fixed}. Pilih layanan lain untuk ukuran ${p.paperSize}.`)
+  if(fixed&&!p.paperSize)p={...p,paperSize:fixed}
   if (p.issue) throw new Error(p.issue)
   if (p.unconfirmedCopies) throw new Error('Konfirmasi jumlah rangkap terlebih dahulu.')
   for (const field of ['quantity','single','double','pages','copies','manualSingle','manualDouble','manualUnit'] as const) {

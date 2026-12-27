@@ -1,3 +1,5 @@
+import { ServicePaperField } from '../../../components/ui/service-paper-field'
+import { servicePaper } from '../../../domain/servicePaper'
 import { usePaperLabel } from '../../../components/ui/use-paper-label'
 import { ChoiceSelect } from '../../../components/ui/choice-select'
 import { needsDuplexRate, needsFreeConfirmation, zeroPriceKey } from '../../../domain/pricingReadiness'
@@ -16,11 +18,11 @@ import { PricingSetupNotice } from './PricingSetupNotice'
 type NumericKey = 'single' | 'double' | 'pages' | 'copies' | 'quantity' | 'manualSingle' | 'manualDouble' | 'manualUnit'
 const integer = (value: string, min: number) => value.trim() !== '' && Number.isSafeInteger(Number(value)) && Number(value) >= min
 export function DynamicForm({ proposal, catalog, onApply, onCancel }: { proposal: ItemProposal; catalog: SmartCatalog; onApply: (item: InvoiceDraftItem, proposal: ItemProposal) => void; onCancel: () => void }) {
-  const [form, setForm] = useState(proposal)
+  const [form, setForm] = useState(()=>{const registered=catalog.services.find(s=>s.id===proposal.serviceId);return registered&&!proposal.customService&&!proposal.paperSize?{...proposal,paperSize:servicePaper(registered,catalog.paperSizes)}:proposal})
   const paperLabel=usePaperLabel()
   const [editing, setEditing] = useState<string[]>([])
   const [visited, setVisited] = useState<string[]>([])
-  const patch = (change: Partial<ItemProposal>, key: string) => { setForm(current => ({ ...current, ...change, issue: undefined, ...(change.copies!==undefined||change.mode!==undefined?{unconfirmedCopies:undefined}:{}) })); setEditing(current => [...new Set([...current,key])]) }
+  const patch = (change: Partial<ItemProposal>, key: string) => { if(change.serviceId){const next=catalog.services.find(s=>s.id===change.serviceId);if(next)change={...change,customService:undefined,paperSize:servicePaper(next,catalog.paperSizes)}} setForm(current => ({ ...current, ...change, issue: undefined, ...(change.copies!==undefined||change.mode!==undefined?{unconfirmedCopies:undefined}:{}) })); setEditing(current => [...new Set([...current,key])]) }
   const service = form.customService ?? catalog.services.find(s => s.id === form.serviceId && s.active)
   const hasPaper = catalog.paperSizes.some(p => p.active && p.name === form.paperSize)
   const show = (key: string, known: boolean) => !known || editing.includes(key)
@@ -34,7 +36,8 @@ export function DynamicForm({ proposal, catalog, onApply, onCancel }: { proposal
     return show(key,valid)
   }
   const showService = known('service','Layanan',service?.name ?? '',!!service)
-  const showPaper = !!service && serviceNeedsPaper(service) && known('paper','Ukuran kertas',form.paperSize,hasPaper)
+  const lockedPaper=!!service&&!form.customService
+  const showPaper = !!service && serviceNeedsPaper(service) && (lockedPaper||known('paper','Ukuran kertas',form.paperSize,hasPaper))
   const showMode = !!service && service.kind !== 'unit' && known('mode','Perhitungan',form.mode === 'pages' ? 'Halaman × rangkap' : 'Jumlah lembar',true)
   const showSide = !!service && service.kind !== 'unit' && known('side','Sisi cetak',form.side === 'single' ? 'Satu sisi' : form.side === 'duplex' ? 'Dua sisi' : 'Gabungan',!!form.side && !(form.mode === 'pages' && form.side === 'mixed'))
   const fields: { key: NumericKey; label: string; min: number; optional?: boolean }[] = service?.kind === 'unit'
@@ -48,7 +51,7 @@ export function DynamicForm({ proposal, catalog, onApply, onCancel }: { proposal
     <h3>{proposal.issue ? 'Periksa isian' : 'Lengkapi layanan'}</h3>
     {summaries.length > 0 && <div className="smart-known-fields" aria-label="Informasi yang sudah dikenali">{summaries.map(summary => <button type="button" key={summary.key} aria-label={`Ubah ${summary.label.toLowerCase()}`} onClick={() => setEditing(current => [...current,summary.key])}><span><small>{summary.label}</small>{summary.value}</span><Pencil size={13} aria-hidden="true"/></button>)}</div>}
     {showService && <label className="field"><span>Layanan</span><ChoiceSelect label="Layanan" value={form.serviceId} onValueChange={value=>patch({serviceId:value},'service')} options={[{value:'',label:'Pilih layanan'},...(form.customService?[{value:form.serviceId,label:form.customService.name+' (sekali saja)'}]:[]),...catalog.services.filter(s=>s.active).map(s=>({value:s.id,label:s.name,description:s.code}))]}/></label>}
-    {showPaper && <label className="field"><span>Ukuran kertas</span><ChoiceSelect label="Ukuran kertas" value={form.paperSize} onValueChange={value=>patch({paperSize:value},'paper')} options={[{value:'',label:'Pilih ukuran kertas'},...catalog.paperSizes.filter(p=>p.active).map(p=>({value:p.name,label:paperLabel(p.name),description:p.default?'Pilihan utama':undefined}))]}/></label>}
+    {showPaper && (lockedPaper?<ServicePaperField paper={form.paperSize}/>:<label className="field"><span>Ukuran kertas</span><ChoiceSelect label="Ukuran kertas" value={form.paperSize} onValueChange={value=>patch({paperSize:value},'paper')} options={[{value:'',label:'Pilih ukuran kertas'},...catalog.paperSizes.filter(p=>p.active).map(p=>({value:p.name,label:paperLabel(p.name),description:p.default?'Pilihan utama':undefined}))]}/></label>)}
     {showMode && <fieldset className="smart-radio-group"><legend>Perhitungan</legend>{[['sheets','Jumlah lembar'],['pages','Halaman × rangkap']].map(([value,label]) => <label key={value}><input type="radio" name="smart-mode" checked={form.mode === value} onChange={() => patch({ mode:value as 'sheets' | 'pages', ...(value === 'pages' && form.side === 'mixed' ? { side:'' as const } : {}) },'mode')}/>{label}</label>)}</fieldset>}
     {showSide && <fieldset className="smart-radio-group"><legend>Sisi cetak</legend>{[['single','Satu sisi'],['duplex','Dua sisi'],...(form.mode === 'sheets' ? [['mixed','Gabungan']] : [])].map(([value,label]) => <label key={value}><input type="radio" name="smart-side" checked={form.side === value} onChange={() => patch({ side:value as ItemProposal['side'], ...(value === 'single' ? { single:form.single || form.quantity,double:'0' } : value === 'duplex' ? { single:'0',double:form.double || form.quantity } : {}) },'side')}/>{label}</label>)}</fieldset>}
     {visibleFields.length > 0 && <div className="smart-fields">{visibleFields.map(numeric)}</div>}

@@ -10,3 +10,9 @@ export function servicePaper(service:Service,papers:PaperSize[],preferred?:strin
  const available=servicePapers(service,papers)
  return available.find(p=>p.name===preferred)?.name??available.find(p=>p.default)?.name??available[0]?.name??''
 }
+
+/** Paket satu ukuran tidak boleh ditukar ke tarif ukuran lain saat input. */
+export function fixedServicePaper(service:Service) {
+ const configured=Object.keys(service.paperPricing??{})
+ return configured.length===1?configured[0]:undefined
+}

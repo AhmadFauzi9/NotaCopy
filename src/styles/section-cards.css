@@ -14,13 +14,17 @@
 .report-chart-card,
 .report-services-table,
 .filter-panel,
-.settings-navigation,
+.settings-nav-group,
 .settings-form-section,
 .service-list-panel,
 .paper-settings-panel,
 .backup-setting-section,
 .backup-status-card,
-.receipt-preview-workspace {
+.receipt-preview-workspace,
+.ui-metric,
+.calculator-advanced,
+.invoice-checkout-launch,
+.dialog-content {
   background: #fff;
   border: 1px solid var(--section-card-border);
   border-radius: var(--section-card-radius);

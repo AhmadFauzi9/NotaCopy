@@ -151,7 +151,7 @@
 }
 @container service-workspace (max-width:1050px) {
  .service-management-workspace { grid-template-columns:minmax(0,1fr); }
- .service-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); max-height:180px; gap:4px; }
+ .service-list { display:grid; grid-template-columns:minmax(0,1fr); max-height:184px; gap:6px; overflow-y:auto; }
 }
 @container service-editor (max-width:620px) {
  .service-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -185,8 +185,8 @@
  .settings-service-page .service-rate-heading { margin-bottom:8px; }
  .settings-service-page .service-rate-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
  .settings-service-page .service-rate-paper { grid-column:1/-1; }
- .settings-service-page .service-list { display:flex; gap:6px; max-height:none; overflow-x:auto; }
- .settings-service-page .service-list-row { flex:0 0 170px; padding:7px; }
+ .settings-service-page .service-list { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; max-height:184px; overflow-y:auto; overflow-x:hidden; }
+ .settings-service-page .service-list-row { width:100%; padding:9px 10px; }
  .settings-service-page .service-search { margin-top:8px; }
  .settings-service-page .service-filter-tabs { margin:8px 0; }
  .settings-service-page .pricing-preview { grid-template-columns:repeat(2,minmax(0,1fr)); padding:8px; gap:8px; margin-top:10px; }

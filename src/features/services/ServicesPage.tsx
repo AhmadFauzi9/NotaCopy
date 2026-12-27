@@ -5,7 +5,8 @@ import { ChoiceSelect } from '../../components/ui/choice-select'
 import { FieldFeedback } from '../../components/ui/field-feedback'
 import { NumberInput } from '../../components/ui/number-input'
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { FilePlus2, Plus, Search, Star, Trash2 } from 'lucide-react'
+import { ServiceIcon } from '../../components/ui/service-icon'
+import { ChevronLeft, ChevronRight, FilePlus2, Plus, Search, Star, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/button'
 import { validateTiers } from '../../domain/calculationEngine'
 import { itemCalculation, fresh, serviceForPaper } from '../../domain/invoiceCalculation'
@@ -108,9 +109,35 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
   const servicesPanel = <div className="service-management-workspace">
     <aside className="service-list-panel">
       <div className="service-list-heading"><div><h3>Daftar layanan</h3><p>{services.length} layanan</p></div><Button variant="outline" disabled={creating} onClick={()=>void addService()}><FilePlus2 size={15}/>{creating?'Menambah...':'Tambah'}</Button></div>
-      <label className="service-search"><Search size={16}/><input aria-label="Cari layanan" placeholder="Cari nama atau kode" value={query} onChange={event => setQuery(event.target.value)}/></label>
-      <div className="service-filter-tabs" role="group" aria-label="Filter status layanan">{(['Semua', 'Aktif', 'Nonaktif'] as const).map(item => <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>
-      <div className="service-list" role="list">{activeServices.map(service => <button disabled={creating} className={`service-list-row ${selectedService?.id === service.id ? 'selected' : ''}`} type="button" key={service.id} onClick={async () => { if(service.id!==selectedId&&!await discardRangeDraft())return;setSelectedId(service.id);setError('');setTierMessage('') }}><span className="service-list-mark">{service.favorite || favoriteServiceIds.includes(service.id) ? <Star size={15} fill="currentColor"/> : service.name.slice(0, 1).toLocaleUpperCase('id-ID')}</span><span className="service-list-copy"><strong>{service.name}</strong><small>{service.code} · {service.unit}</small></span><span className={`badge ${service.active ? 'green' : 'gray'}`}>{service.active ? 'Aktif' : 'Nonaktif'}</span></button>)}</div>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 my-2.5">
+        <label className="service-search w-full sm:w-[300px] shrink-0 !mt-0"><Search size={16}/><input aria-label="Cari layanan" placeholder="Cari nama atau kode" value={query} onChange={event => setQuery(event.target.value)}/></label>
+        <div className="service-filter-tabs !my-0 flex-1" role="group" aria-label="Filter status layanan">{(['Semua', 'Aktif', 'Nonaktif'] as const).map(item => <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>
+      </div>
+      <div className="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          aria-label="Geser daftar layanan ke kiri"
+          onClick={() => {
+            const el = document.querySelector('.service-list')
+            if (el) el.scrollBy({ left: -(window.innerWidth <= 640 ? el.clientWidth + 10 : 200), behavior: 'smooth' })
+          }}
+          className="flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+        >
+          <ChevronLeft size={16} />
+        </button>
+        <div className="service-list flex-1 min-w-0" role="list">{activeServices.map(service => <button disabled={creating} className={`service-list-row ${selectedService?.id === service.id ? 'selected' : ''}`} type="button" key={service.id} onClick={async () => { if(service.id!==selectedId&&!await discardRangeDraft())return;setSelectedId(service.id);setError('');setTierMessage('') }}><span className="service-list-mark"><ServiceIcon service={service}/></span><span className="service-list-copy"><strong>{service.name}</strong><small>{service.code} · {service.unit}</small></span><span className={`badge ${service.active ? 'green' : 'gray'}`}>{service.active ? 'Aktif' : 'Nonaktif'}</span></button>)}</div>
+        <button
+          type="button"
+          aria-label="Geser daftar layanan ke kanan"
+          onClick={() => {
+            const el = document.querySelector('.service-list')
+            if (el) el.scrollBy({ left: window.innerWidth <= 640 ? el.clientWidth + 10 : 200, behavior: 'smooth' })
+          }}
+          className="flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
       {!activeServices.length && <div className="service-list-empty">Tidak ada layanan yang cocok.</div>}
     </aside>
     {selectedService ? <section className="service-editor-panel">
@@ -162,7 +189,7 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
     </section> : <div className="service-editor-empty">Pilih layanan untuk mengatur tarif.</div>}
   </div>
 
-  const paperPanel = <section className="paper-settings-panel"><div className="paper-settings-heading"><div><h3>Ukuran kertas</h3><p>Atur ukuran yang tersedia dan pilihan utama untuk transaksi.</p></div><Button variant="outline" onClick={addPaper}>Tambah ukuran</Button></div><div className="paper-format-preference"><label className="field"><span>Format ukuran kertas</span><ChoiceSelect label="Format ukuran kertas" value={settings.preferences.paperDimensionUnit??'mm'} onValueChange={value=>{void updateSettings({...settings,preferences:{...settings.preferences,paperDimensionUnit:value as 'mm'|'cm'}})}} options={[{value:'mm',label:'Milimeter (mm)',description:'Contoh: '+paperDimensionsLabel('A4','mm')},{value:'cm',label:'Sentimeter (cm)',description:'Contoh: '+paperDimensionsLabel('A4','cm')}]}/></label><p className="settings-help">Berlaku untuk tampilan pilihan ukuran di seluruh aplikasi. Ukuran kertas dan tarif tetap sama.</p></div><div className="paper-settings-list">{paperSizes.map(item => <article className="paper-settings-row" key={item.id}><span className="paper-size-icon"><FilePlus2 size={17}/></span><strong>{item.name}{paperDimensionsLabel(item.name,settings.preferences.paperDimensionUnit??'mm')&&<small className="paper-size-dimensions">{paperDimensionsLabel(item.name,settings.preferences.paperDimensionUnit??'mm')}</small>}</strong><label><input type="checkbox" checked={item.active} onChange={event => updatePaperSizes(paperSizes.map(paperItem => paperItem.id === item.id ? { ...paperItem, active: event.target.checked } : paperItem))}/> Aktif</label><label><input type="checkbox" checked={item.favorite} onChange={event => updatePaperSizes(paperSizes.map(paperItem => paperItem.id === item.id ? { ...paperItem, favorite: event.target.checked } : paperItem))}/> Favorit</label><label><input type="radio" name="default-paper" checked={item.default} onChange={() => updatePaperSizes(paperSizes.map(paperItem => ({ ...paperItem, default: paperItem.id === item.id })))}/> Pilihan utama</label></article>)}</div></section>
+  const paperPanel = <section className="paper-settings-panel"><div className="paper-settings-heading"><div><h3>Ukuran kertas</h3><p>Atur ukuran yang tersedia dan pilihan utama untuk transaksi.</p></div><Button variant="outline" onClick={addPaper}>Tambah ukuran</Button></div><div className="paper-format-preference"><label className="field"><span>Format ukuran kertas</span><ChoiceSelect label="Format ukuran kertas" value={settings.preferences.paperDimensionUnit??'mm'} onValueChange={value=>{void updateSettings({...settings,preferences:{...settings.preferences,paperDimensionUnit:value as 'mm'|'cm'}})}} options={[{value:'mm',label:'Milimeter (mm)',description:'Contoh: '+paperDimensionsLabel('A4','mm')},{value:'cm',label:'Sentimeter (cm)',description:'Contoh: '+paperDimensionsLabel('A4','cm')}]}/></label><p className="settings-help">Berlaku untuk tampilan pilihan ukuran di seluruh aplikasi. Ukuran kertas dan tarif tetap sama.</p></div><div className="paper-settings-list">{paperSizes.map(item => <article className="paper-settings-row" key={item.id}><span className="paper-size-icon"><FilePlus2 size={17}/></span><strong>{item.name}{paperDimensionsLabel(item.name,settings.preferences.paperDimensionUnit??'mm')&&<small className="paper-size-dimensions">{paperDimensionsLabel(item.name,settings.preferences.paperDimensionUnit??'mm')}</small>}</strong><label><input type="checkbox" checked={item.active} onChange={event => updatePaperSizes(paperSizes.map(paperItem => paperItem.id === item.id ? { ...paperItem, active: event.target.checked } : paperItem))}/> Aktif</label><button type="button" className="icon-button" aria-label={`Favorit ${item.name}`} aria-pressed={item.favorite} title="Favorit" onClick={() => updatePaperSizes(paperSizes.map(paperItem => paperItem.id === item.id ? { ...paperItem, favorite: !paperItem.favorite } : paperItem))}><Star size={17} fill={item.favorite ? '#f59e0b' : 'none'} color={item.favorite ? '#f59e0b' : '#94a3b8'} /></button><label><input type="radio" name="default-paper" checked={item.default} onChange={() => updatePaperSizes(paperSizes.map(paperItem => ({ ...paperItem, default: paperItem.id === item.id })))}/> Utama</label></article>)}</div></section>
 
   return <div className={`settings-service-page ${focus === 'all' ? 'standalone-services-page' : ''}`}>
     {focus === 'all' && <div className="page-heading"><div><div className="eyebrow">{native ? 'LAYANAN & HARGA' : 'MODE DEMO'}</div><h1>Daftar layanan</h1><p>Atur layanan, ukuran kertas, dan tarif. Nota lama tetap memakai harga saat dibuat.</p></div></div>}

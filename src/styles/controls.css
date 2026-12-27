@@ -6,7 +6,7 @@
   --control-padding-y:6px;
   --control-font-size:13px;
   --control-gap:6px;
-  --control-radius:8px;
+  --control-radius:10px;
 }
 
 :is(button,a).nc-button.nc-button-compact,
@@ -146,3 +146,7 @@
 @media(pointer:coarse),(max-width:1023px) { .app-action-menu button { min-height:44px; font-size:13px; } }
 
 .invoice-composer .service-picker > .panel-heading { padding-right:0; }
+
+.service-paper-value { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; min-height:42px; padding:9px 11px; border:1px solid #dfe5ed; border-radius:7px; background:#f8fafc; color:#53677f; font-size:13px; line-height:20px; }
+.service-paper-value > span { min-width:0; overflow-wrap:anywhere; }
+.service-paper-value > svg { flex:none; color:#94a3b8; }

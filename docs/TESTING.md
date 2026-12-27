@@ -1012,3 +1012,7 @@ calculator-number-smoke.mjs PASS 399/1440: kalkulator menuju nota baru tanpa tra
 
 ### Audit responsif menyeluruh - 27 Desember 2026
 Lihat HASIL_UJI_RESPONSIF_WEB.md:210 kombinasi rute/lebar PASS hasil akhir, serta interaksi form9lebar, layanan, checkout dan rekap Smart Input. Bukti JSON audit-final dan screenshot di docs/testing/responsive-all/. Tidak mengklaim semua kondisi data/native/keyboard fisik sudah diuji.
+
+
+### Kunci kertas paket layanan - 27 Desember 2026
+servicePaperLock.test.ts: empat pengujian domain PASS; total239/29file. service-paper-lock-smoke.mjs PASS399/768/1440: ukuran A4/B4 mengikuti layanan meski default B5 JIS, tidak ada selector/pensil ukuran pada item terdaftar, ganti layanan mengganti ukuran, Smart correction ke ukuran berbeda ditolak tanpa item ganda. Screenshot docs/testing/service-paper-lock/. Typecheck/lint/frontend build PASS. Pengujian memakai fixture browser, bukan database usaha.

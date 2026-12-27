@@ -1,5 +1,5 @@
-/* Mencegah horizontal overflow di seluruh viewport. */
-html, body { overflow-x: hidden; }
+/* Mencegah horizontal overflow di seluruh viewport tanpa mematahkan sticky navbar. */
+html, body { overflow-x: clip; }
 
 @media (max-width: 640px) {
   .dashboard-columns .table-scroll {
@@ -29,6 +29,59 @@ html, body { overflow-x: hidden; }
   }
   .dashboard-columns .amount {
     white-space: nowrap;
+  }
+  .orders-manager,
+  .transaction-manager {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .orders-manager .table-scroll,
+  .transaction-manager .table-scroll {
+    padding: 0;
+    overflow: visible;
+  }
+  .orders-table tbody,
+  .transaction-table tbody {
+    padding: 0;
+    gap: 10px;
+  }
+  .orders-table tbody tr {
+    position: relative;
+    padding: 14px;
+    gap: 10px;
+  }
+  .orders-table td.transaction-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .orders-table td.transaction-actions::before {
+    display: none;
+  }
+  .orders-table .order-status-controls {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+  }
+  .orders-table .order-status-controls > *:not(.order-pin-button) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .orders-table .order-status-controls select {
+    width: 100%;
+    min-height: 38px;
+    height: 38px;
+  }
+  .orders-table .order-status-controls .order-pin-button {
+    position: static;
+    flex: 0 0 38px;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
   }
 }
 
@@ -97,4 +150,259 @@ html, body { overflow-x: hidden; }
 @media print {
  .invoice-detail-tools { display:none!important; }
  .invoice-detail-content { display:block!important; }
+}
+
+/* Padatkan padding seluruh dialog/pilihan form option di semua layar. */
+.choice-select-dialog { padding: 14px !important; }
+.choice-select-heading { margin-bottom: 8px !important; }
+.choice-select-options { gap: 6px !important; }
+.choice-select-options [role="option"] { padding: 8px 12px !important; min-height: 38px !important; }
+
+/* Focus/active konsisten pada semua form input dan wrapper pencarian. */
+:is(.field input,.field select,.field textarea,.tier-row input,.choice-select-trigger):focus,
+:is(.field input,.field select,.field textarea,.tier-row input,.choice-select-trigger):focus-visible {
+ outline: none;
+ border-color: #7aa5e8;
+ box-shadow: 0 0 0 3px #d8e7ff;
+}
+:is(.service-search-control,.service-search,.manager-search,.period-select):focus-within {
+ border-color: #7aa5e8;
+ box-shadow: 0 0 0 3px #d8e7ff;
+}
+:is(.service-search-control,.service-search,.manager-search) input:focus,
+.period-select .choice-select-trigger:focus,
+.period-select .choice-select-trigger:focus-visible {
+ outline: none !important;
+ border-color: transparent !important;
+ box-shadow: none !important;
+}
+
+/* Samakan tinggi form option dan tombol pin di semua ukuran layar. */
+.order-status-controls :is(.choice-select-trigger, select, .order-pin-button) {
+ height: 38px !important;
+ min-height: 38px !important;
+}
+.order-status-controls .order-pin-button {
+ width: 38px !important;
+ min-width: 38px !important;
+}
+
+/* Padatkan dan selaraskan warna & layout menu Laporan dengan halaman lain. */
+.reports-page .filter-panel { width: fit-content; max-width: 100%; padding: 10px 14px; }
+.reports-page .filter-panel > .field { min-width: 200px; flex: 0 1 auto; }
+.reports-page .report-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0; align-items: stretch; }
+.reports-page .ui-metric { padding: 14px 16px; gap: 8px; height: 100%; justify-content: space-between; }
+.reports-page .ui-metric-label { font-size: 12px; line-height: 1.35; color: #64748b; }
+.reports-page .ui-metric > strong { font-size: 20px; line-height: 1.25; color: #1e3a5f !important; font-weight: 700; }
+.reports-page .report-visuals { gap: 12px; margin-bottom: 12px; align-items: stretch; }
+.reports-page .report-chart-card { height: 100%; display: flex; flex-direction: column; }
+.reports-page .report-chart-card,
+.reports-page .report-services-table { padding: 16px; }
+.reports-page .report-chart-heading h2,
+.reports-page .report-services-table > h2 { color: #1e3a5f !important; font-size: 15px; font-weight: 650; }
+.reports-page .report-chart-heading p { margin: 2px 0 14px; font-size: 12px; color: #64748b; }
+.reports-page .report-bars { gap: 12px; }
+.reports-page .report-bar-row { grid-template-columns: minmax(90px, .8fr) minmax(60px, 1fr) auto; gap: 10px; }
+.reports-page .report-bar-track { height: 8px; background: #f1f5f9; }
+.reports-page .report-bar-label strong { color: #334155 !important; font-size: 12px; font-weight: 600; }
+.reports-page .report-bar-label span { color: #7b8798; font-size: 11px; }
+.reports-page .report-bar-value { color: #1e3a5f !important; font-size: 12px; font-weight: 650; }
+.reports-page .report-services-table th { color: #64748b; font-size: 11px; }
+.reports-page .report-services-table td { color: #334155; font-size: 12px; }
+@media (max-width: 820px) {
+ .reports-page .report-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+ .reports-page .ui-metric > strong { font-size: 18px; }
+ .reports-page .report-chart-card,
+ .reports-page .report-services-table { padding: 14px; }
+ .reports-page .report-services-table table { white-space: normal; }
+ .reports-page .report-services-table :is(th, td) { padding: 8px 6px; font-size: 12px; }
+}
+
+/* Daftar layanan di atas pengaturan layanan dengan tampilan card horizontal. */
+.service-management-workspace {
+ grid-template-columns: minmax(0, 1fr) !important;
+}
+.service-list,
+.settings-service-page .service-list {
+ display: flex !important;
+ flex-direction: row !important;
+ flex-wrap: nowrap !important;
+ gap: 10px !important;
+ max-height: none !important;
+ overflow-x: auto !important;
+ overflow-y: hidden !important;
+ scroll-snap-type: x mandatory;
+ scrollbar-width: none;
+ padding-bottom: 0;
+}
+.service-list::-webkit-scrollbar,
+.settings-service-page .service-list::-webkit-scrollbar {
+ display: none;
+}
+.service-list-row,
+.settings-service-page .service-list-row {
+ position: relative !important;
+ flex: 0 0 190px !important;
+ width: 190px !important;
+ scroll-snap-align: start;
+ flex-direction: column !important;
+ align-items: flex-start !important;
+ gap: 6px !important;
+ padding: 10px 12px !important;
+ border: 1px solid #e2e8f0 !important;
+ border-radius: 10px !important;
+}
+@media (max-width: 640px) {
+ .service-list-row,
+ .settings-service-page .service-list-row {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+ }
+}
+
+/* Pastikan sticky sidebar Pengaturan berhenti tepat di bawah topbar (58px + 16px). */
+@media (min-width: 901px) {
+ .settings-navigation {
+  top: 74px !important;
+  max-height: calc(100dvh - 136px) !important;
+  overflow-y: auto;
+ }
+}
+
+/* Rapikan dan presisikan form input file (logo usaha, dll). */
+.field input[type="file"] {
+ padding: 5px 10px;
+ line-height: 30px;
+ cursor: pointer;
+}
+.field input[type="file"]::file-selector-button {
+ height: 30px;
+ padding: 0 12px;
+ margin-right: 10px;
+ border: 1px solid #d5dee9;
+ border-radius: 6px;
+ background: #f8fafc;
+ color: #334155;
+ font: inherit;
+ font-size: 12px;
+ font-weight: 600;
+ cursor: pointer;
+ transition: background .15s, border-color .15s;
+}
+.field input[type="file"]::file-selector-button:hover {
+ background: #eef4ff;
+ border-color: #9ab7e3;
+ color: #1d5bc0;
+}
+
+/* Tampilan item dropdown desktop yang rapat, bersih, dan menempel dengan trigger. */
+.choice-select-popover {
+ margin-top: 0 !important;
+ gap: 2px !important;
+}
+.choice-select-popover [role="option"] {
+ border: 0 !important;
+ border-radius: 6px !important;
+ padding: 6px 10px !important;
+ min-height: 32px !important;
+ font-size: 13px !important;
+ white-space: nowrap;
+ background: transparent;
+}
+.choice-select-popover [role="option"]:hover {
+ background: #f1f5f9 !important;
+}
+.choice-select-popover [role="option"][aria-selected="true"] {
+ background: #eef5ff !important;
+ color: #1d5bc0 !important;
+}
+
+/* Kurangi jarak antara header "Cari dan filter nota" dengan baris filter di bawahnya. */
+.advanced-filters > summary {
+ padding: 10px 14px !important;
+}
+.advanced-filters .manager-filters {
+ padding: 8px 14px 14px !important;
+}
+
+/* Seimbangkan padding kiri-kanan tabel Transaksi dan Pesanan di desktop. */
+@media (min-width: 1024px) {
+ :is(.transaction-table, .orders-table) :is(th, td):first-child {
+  padding-left: 20px !important;
+ }
+ :is(.transaction-table, .orders-table) :is(th, td):last-child {
+  padding-right: 20px !important;
+ }
+}
+
+/* Perbagus layout dan tampilan modal Detail Transaksi (.invoice-detail). */
+@media screen {
+ .invoice-detail {
+  padding: 20px !important;
+  row-gap: 10px !important;
+  border-radius: 14px !important;
+ }
+ .invoice-detail > h2 {
+  font-size: 18px !important;
+  color: #1e3a5f;
+  margin-bottom: 0;
+ }
+ .invoice-detail > p {
+  font-size: 12px !important;
+  color: #64748b;
+ }
+ .invoice-detail-tools {
+  gap: 8px !important;
+  border-right: 0 !important;
+  padding-right: 0 !important;
+ }
+ .invoice-detail-tools > h3 {
+  font-size: 12px !important;
+  font-weight: 650;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-top: 4px !important;
+ }
+ .invoice-detail-tools .history-event {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #93c5fd !important;
+  border-radius: 8px;
+  padding: 8px 10px !important;
+  font-size: 12px !important;
+  color: #334155;
+ }
+ .invoice-detail-tools .invoice-actions {
+  gap: 6px !important;
+  margin-top: 4px !important;
+ }
+ .invoice-detail-tools .invoice-actions button {
+  min-height: 36px !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+ }
+ .invoice-detail .invoice-detail-preview {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+ }
+ .invoice-detail-preview > .receipt-print-root {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+ }
+}
+.service-list-row .badge,
+.settings-service-page .service-list-row .badge {
+ position: absolute !important;
+ top: 10px !important;
+ right: 10px !important;
+}
+.service-list-row.selected {
+ border-color: #2563eb !important;
+ background: #f4f8ff !important;
 }
