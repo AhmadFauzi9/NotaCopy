@@ -25,15 +25,15 @@ try{
   assert.match(text,/Tarif satu sisi lebih tinggi dari rentang sebelumnya\./)
   assert.match(text,/Tarif dua sisi lebih tinggi dari rentang sebelumnya\./)
   const mobile=width<=760
-  if(mobile){
+  {
    assert.equal(await warning.count(),1)
    const merged=page.locator('.pricing-mobile-feedback-row')
-   assert.equal(await merged.locator('td').getAttribute('colspan'),'4')
-   const table=await page.locator('.pricing-table').boundingBox(),cell=await merged.locator('td').boundingBox()
+   assert.equal(await merged.locator('td:visible').getAttribute('colspan'),mobile?'4':'5')
+   const table=await page.locator('.pricing-table').boundingBox(),cell=await merged.locator('td:visible').boundingBox()
    assert.ok(Math.abs(table.width-cell.width)<2)
    const after=await rows.last().locator('td:visible').evaluateAll(ns=>ns.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,width:r.width}}))
-   after.forEach((c,i)=>{assert.ok(Math.abs(c.x-before[i].x)<1);assert.ok(Math.abs(c.width-before[i].width)<1)})
-  }else assert.equal(await warning.count(),2)
+   after.forEach((c,i)=>{assert.ok(Math.abs((c.x-after[0].x)-(before[i].x-before[0].x))<1);assert.ok(Math.abs(c.width-before[i].width)<1)})
+  }
   const save=page.getByRole('button',{name:'Simpan rentang harga',exact:true})
   assert.ok(await save.isEnabled())
   await save.click();await page.getByText('Rentang harga tersimpan.',{exact:true}).waitFor()

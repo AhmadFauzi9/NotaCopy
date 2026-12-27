@@ -10,5 +10,6 @@ Baca Master_Prompt.md dan docs/PROGRESS.md sebelum bekerja. Ikuti stack React/Vi
 - Perbarui PROGRESS.md setiap subfase; catat asumsi, bug, batas dan hasil aktual.
 - Jalankan pnpm run typecheck, pnpm run lint, pnpm test, pnpm run build; jangan abaikan kegagalan.
 - Package manager proyek adalah pnpm 12.23.0. Gunakan pnpm-lock.yaml; jangan membuat package-lock.json. Pada PowerShell gunakan pnpm.cmd jika execution policy memblokir pnpm.ps1.
+- Sesuai instruksi pengguna: kerjakan dan tinjau perubahan melalui web/browser terlebih dahulu, termasuk layar desktop dan ponsel. Jangan build atau pasang EXE/APK sebelum tampilan/perilaku web disetujui atau pengguna secara eksplisit meminta build.
 
 

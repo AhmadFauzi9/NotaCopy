@@ -31,6 +31,6 @@ export interface PriceSnapshot {
 export type Discount = { type: 'amount'; value: number } | { type: 'percent'; value: number }
 
 export interface BusinessProfile { name: string; address: string; whatsapp: string; logoDataUrl?: string }
-export interface AppPreferences { invoicePrefix: string; appearance: 'Terang' | 'Gelap'; printerPreference: 'Dialog cetak Windows' | 'Dialog cetak browser' | 'Printer native belum tersedia' }
+export interface AppPreferences { paperDimensionUnit?: 'mm' | 'cm'; invoicePrefix: string; appearance: 'Terang' | 'Gelap'; printerPreference: 'Dialog cetak Windows' | 'Dialog cetak browser' | 'Printer native belum tersedia' }
 export interface ReceiptTemplateSettings { paperFormat: string; customWidthMm?: number; customHeightMm?: number; margins: { top: number; right: number; bottom: number; left: number }; header: string; footer: string; showCustomer: boolean; showNote: boolean }
 export interface AppSettings { businessProfile: BusinessProfile; preferences: AppPreferences; receiptTemplate: ReceiptTemplateSettings }

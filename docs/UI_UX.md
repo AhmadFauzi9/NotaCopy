@@ -190,3 +190,86 @@ Catatan Tempat Sampah memakai panel info biru lembut, ikon, padding dan jarak se
 
 ## Ukuran kertas lengkap ? 27 Desember 2026
 Ditambahkan 24 preset bersama: A3/A4/A5/A6, F4, Letter/Legal/Executive/Statement/Tabloid/Ledger/Folio/Quarto/10 x 14, B4/B5 ISO serta JIS, Amplop DL/C3/C4/C5/C6/#10. Dimensi mm terlihat pada master. Acuan ukuran Microsoft: https://learn.microsoft.com/en-us/dotnet/api/system.drawing.printing.paperkind ; F4 tetap210x330mm sesuai keputusan existing, berbeda dari Folio215,9x330,2mm. Preset shared dipakai repository katalog mock/SQLite dan ukuran desain nota/preview/PDF; Custom dan Thermal tetap ada. Pelengkapan saat load tidak menulis database: hanya menambah nama yang belum ada, tanpa menimpa ID/aktif/nonaktif/favorit/default/custom/tarif pengguna. Perubahan berikutnya disimpan lewat mekanisme master existing. Tidak mengisi tarif baru, mengganti engine atau schema. Parser mencocokkan nama ukuran terpanjang dan tidak mengambil angka nama ukuran sebagai kuantitas; normalizer tidak menjumlahkan angka akhir nama ukuran dengan kata satu/dua sisi. Ambiguitas ukuran berbeda tetap meminta klarifikasi. Unit228/26file, typecheck/lint/frontend build PASS. Browser320/399/1024/1440 PASS master/dimensi/opsi kalkulator/ukuran desain nota dan lebar Letter aktual pada preview, tanpa overflow. Satu run harness awal gagal karena encoding simbol kali pada skrip PowerShell; assertion diperbaiki, bukan perubahan dimensi. Bukti scripts/paper-sizes-expanded-smoke.mjs dan docs/testing/paper-sizes-expanded/. Build Windows/Android QA berjalan; status final dicatat sesudah hasil aktual.
+
+Pengguna mengonfirmasi arti mode lembar manual: jumlah lembar fisik,3bolak-balik=3xtarifduasisi. Kalkulator sekarang satu kolom Jumlah rangkap dengan helperlembarfisik dan radio satu/bolak-balik; mode pages dan engine tidak diubah. Handoff quantity/doubleQuantity disesuaikan berdasarkan radio, sehingga jumlah/sisi/ukuran/tarif tetap cocok nota. Browser399/1440 ulang PASS termasuk jumlah3 manualduplex6000 pada tarif1000/2000 dan handoff/draft tanpa itemganda. Lint warning dependensi paperSizes composer diperbaiki; typecheck/lint231unit/buildfrontend PASS. Panduan rinci U01-U08 beserta fixture terpisah dan totalpasti di PANDUAN_UJI_PAKET_LAYANAN.md. BuildWindows/Android berjalan.
+
+Grosir 27 Desember2026: sakelaroff menyembunyikan tabel,aksirentang,simulator; data tier tetap utuh. Warning/error perrentang memakai baris penuh termasukHapus pada desktop danponsel. Tampilan input dan validasi tetap. Rancangan Kalkulator satuform belumditerapkan; lihat RANCANGAN_KALKULATOR_SATU_FORM.md.
+
+
+## Kalkulator satu form ? preview web 27 Desember 2026
+Pengguna menyetujui satu tampilan dengan jumlah dan halaman opsional selalu terlihat, serta mengganti istilah lembar fisik menjadi lembar. Kalkulator copy/print kini tanpa tab mode: halaman kosong menghitung lembar dan radio sisi, halaman diisi menghitung halaman x jumlahrangkap dan radio sisi. Label jumlah berubah sesuai konteks tanpa mengubah angkanya; ringkasan menjelaskan masukan. Engine existing tetap menghitung halaman ganjil/tiers/override/diskon, item handoff menyesuaikan mode sumber. Unit tetap satu kolom jumlah. Ponsel menampilkan form sebelum hasil; desktop berdampingan. Browser320/399/1024/1440 PASS copy3lembar duplex1050,3halaman1rangkap600,2rangkap1200 (tarif250/350), ganti/kosongkan halaman mempertahankan jumlah, halaman0 tidak dihitung, print sheets/pages, unit dan kedua handoff tanpa overflow. Screenshot dan result docs/testing/calculator-one-form/,skripcalculator-one-form-smoke.mjs. Typecheck/lint231unit27file/frontendbuild PASS. Preview http://127.0.0.1:5233/kalkulator berjalan; buka tab otomatis gagal karena nativepipeCUAunavailable, bukan gagalnya previewHTTP200/browserE2E. Tidak build/pasang EXE/APK, tidak mengubahdata native ataupushGitHub. Instruksi pengguna webdahulu sampaifix dicatat diAGENTS.md; artifactnative sebelumnya tetap versi lama dan tidak diklaim memuat previewini.
+
+
+## Kalkulator ponsel: tombol menuju hasil ? 27 Desember 2026
+Hasil tetap di bawah form pada viewport<=900px. Tombol Lihat hasil perhitungan ditempatkan setelah isian/pengaturan lanjutan, mengarahkan scroll dan fokus ke panel Hasil perhitungan tanpa berpindah route atau menyimpan transaksi. Scroll memperhitungkan header tetap dan prefers-reduced-motion; tombol disabled ketika hasil invalid. Desktop tetap berdampingan dan tombol mobile disembunyikan. Browser320/399/768/1440 PASS urutan/fokus/hasil terlihat tidak tertutupheader/invaliddisabled/desktop, bukti docs/testing/calculator-mobile-result/. Typecheck/lint/unit/buildfrontend dicatat sesuai run final. Tidak build/pasangEXE/APK,tidakpush,engine/master/data native tidak berubah. Preview http://127.0.0.1:5233/kalkulator.
+
+
+## Kalkulator: hapus kontrol tarif manual ? 27 Desember 2026
+Sesuai permintaan pengguna, sakelar Ubah tarif manual dan seluruh kolom/reset override di Kalkulator dihapus. Input engine kini hanya tarif layanan/grosir; handoff membuat override kosong. Diskon dan pengaturan harga grosir tetap ada. Override pada editor nota/SmartInput dan calculation engine tidak diubah. Web dahulu: tidak build/pasang EXE/APK ataupushGitHub. Typecheck/lint231unit/frontendbuild PASS, browser320/399/1024/1440 memeriksa sakelar/kolom hilang, perhitungan/hand offexisting serta uji scrollhasilponsel tetaplulus. Preview http://127.0.0.1:5233/kalkulator.
+
+
+## Kartu layanan: tampilkan tarif dua sisi ? 27 Desember 2026
+Pada Buat Nota, kartu layanan favorit dan Lihat semua layanan memakai renderer harga bersama. Fotokopi/Print menampilkan label Satu sisi dan Dua sisi perlembar; layanan satuan tetap satu harga sesuai satuannya. Kedua tarif dihitung oleh engine existing untuk satu lembar pada ukuran layanan, termasuktierawal jika berlaku; tidak mengubah harga/master/paket/snapshot. Kode/ukuran dan shortcut tetap terlihat, pemisah karakter rusak diperbaiki. Browser320/399/1440 PASS favorit/nonfavoritcopy fixture,kartujilidsatuprice,klikmenambahsatuitemdan nooverflow. Screenshot/result docs/testing/service-card-two-prices/,scriptservice-card-two-prices-smoke.mjs. Typecheck/lint231unit/frontendbuild PASS. Preview http://127.0.0.1:5233/buat-nota. Websaja,tanpabuildEXE/APK/push,keputusanlayananmultikertas sebelumnya tetapmenunggu dan tidakdiubah dalamtaskini.
+
+
+## Dimensi pada pilihan ukuran dan preferensi mm/cm ? 27 Desember 2026
+Webpreview: ditambahkan AppPreferences.paperDimensionUnit opsional (defaultmm), formatterdomain dan hookUIshared. Label ukuran standar menjadi nama+dimensi sesuai mm/cm, tanpa mengganti value/nama kertas atau ukuran cetak/perhitungan. Cakupan Kalkulator (termasuk ukuran tunggal), BuatNota cepat/editor, Pengaturan Layanan, DesainNota, DynamicForm dan quickreplyukuran SmartInput; templateprototypelegacy juga disesuaikan. Thermal menampilkan lebar saja; Customdesain memakai dimensiinput; mastercustomtanpadimensi diberi keterangan ukuranbelumditentukan. Pengaturan > Ukurankertas memiliki Format ukuran kertas mm/cm; master dimensinya mengikuti. Preferensiwebbertahansaatreload melalui MockSettingsRepository (hanya kunci format, datademolain tetap scopeexisting). UI tidak mengaksesstorage. Nilaiinvalidstorage diabaikan, kegagalan tulis tetapdilaporkan.
+Unit235/28file PASS termasuk konversi/identitasdimensi/customthermal/persistensirepobaru/storagefailure. Browser320/399/1440 PASS formatcm/reload/master/Kalkulator/Layanan/editornota/DynamicForm/DesainNotaThermal/mmkembali, valueA4/Letter tetapnamaasli dan nooverflow. Bukti docs/testing/paper-dimension-unit/,scripts/paper-dimension-unit-smoke.mjs. Harness disesuaikan labeloptionyangmemuatdescription, textmasteryangmemuatdimensi, dan selectorselectukuran bukanlastselectdiskon; assertionfungsi/value tidakdilemahkan. Typecheck/lint/frontendbuild mengikuti runakhir. Tidak ada perubahanengine/schema/migration/tarif/snapshot/nativeDB. NativeJSONserializerbelumditambahfieldbaru karena tahapwebpreview; wiringpersistensinativeharusdiselesaikansetelahpersetujuanwebdansebelumbuildnativeberikutnya. EXE/APK tidakdibuild/dipasang,pushGitHubtidakdilakukan.
+
+
+### Shortcut keyboard - 27 Desember 2026
+Fitur shortcut Alt+angka dan Ctrl/Command+Enter dihapus sesuai permintaan pengguna. Pilih layanan, simpan dan kirim memakai tombol biasa. Petunjuk shortcut tidak ditampilkan. Navigasi standar Tab/panah/Escape pada kontrol tetap tersedia.
+
+
+### Pilihan layanan ponsel sesuai referensi - 27 Desember 2026
+Pada layar <=760 px, layanan utama tampil dalam kartu geser mendatar dengan ikon dan penanda Terpilih. Kode serta ukuran tampil sebagai badge berlabel. Ringkasan layanan terpilih dan tarif satu/dua sisi berada di bawah kartu; tarif memakai renderer/engine yang sama dengan desktop. Semua layanan tetap dapat dibuka, pencarian dan klik tambah item mempertahankan perilakunya. Desktop tetap menampilkan tarif di kartu.
+
+
+### Card per bagian utama - 27 Desember 2026
+Setiap bagian utama dengan fungsi berbeda memiliki card sendiri, dengan latar putih, border tipis dan jarak 16 px di desktop / 12 px di ponsel. Judul halaman dan label kolom tetap berada pada hierarkinya; tidak diubah menjadi card tambahan. Wrapper pengaturan transparan agar tidak ada card besar yang menyatukan beberapa judul.
+- Buat Nota: Pilih Layanan dan Item Nota menjadi dua card. Smart Input: Percakapan, Item Nota (desktop / panel rekap ponsel), dan ringkasan pembayaran terpisah.
+- Layanan: Informasi Layanan, Tarif Layanan, Harga Grosir, dan Simulasi Tarif Grosir masing-masing card; daftar layanan tetap terpisah.
+- Pelanggan: form tambah/ubah dan daftar pelanggan terpisah. Profil: Identitas Usaha dan Nomor Nota mempertahankan card masing-masing; Desain Nota mempertahankan konfigurasi dan preview terpisah. Cadangan: lokasi, jadwal dan riwayat tetap masing-masing card.
+- Dashboard, Kalkulator, Laporan, Pembayaran/Piutang dan Lisensi yang sudah terpisah dipertahankan. Tabel, dialog dan isi percakapan tetap mengikuti fungsi aslinya.
+
+
+### Detail referensi kartu layanan ponsel - 27 Desember 2026
+Badge di kartu menampilkan nilai kode dan ukuran saja. Ringkasan di bawah menampilkan Nama (Kode), Ukuran: ..., serta tarif satu/dua sisi dengan label di atas nominal. Carousel memiliki tombol panah lingkaran sesuai arah yang masih dapat digeser, selain swipe. Desktop tidak berubah.
+
+
+### Koreksi susunan referensi ponsel - 27 Desember 2026
+Identitas dan dua tarif dalam ringkasan layanan harus sejajar dalam satu baris (identitas kiri, tarif kanan), dengan garis pemisah vertikal. Badge mengikuti judul kartu dengan gap 5 px, tanpa spacer otomatis atau tinggi kartu paksa. Pada layar sangat kecil, teks dalam kolom dapat membungkus agar tidak overflow.
+
+
+### Ringkasan pembayaran sesuai referensi - 27 Desember 2026
+Dialog Bayar/Simpan menggunakan header Kembali ke item, latar lembut, card Pelanggan dengan pencarian, card opsi Diskon/Catatan/Tenggat dan chip, radio pembayaran berjajar, serta opsi pekerjaan dengan ikon. Total berada dalam card nota dengan separator putus-putus dan nominal biru. Simpan & Cetak penuh di atas; Preview dan Simpan tanpa Cetak berjajar di bawah. Nominal dan pilihan mengikuti state/engine existing. Indikator pelanggan mencerminkan pelanggan master yang dipilih; aksinya tetap membuka dialog simpan pelanggan existing, bukan otomatis menyimpan nama.
+
+
+### Opsi checkout terpisah - 27 Desember 2026
+Diskon, Catatan dan Tenggat masing-masing tombol pembuka. Satu bagian aktif pada satu waktu; klik ulang menutupnya. Menutup bagian tidak menghapus nilai maupun diskon yang sudah diterapkan.
+
+
+### Pilih Layanan desktop - 27 Desember 2026
+Desain kartu referensi kini berlaku juga pada desktop: ikon, penanda Terpilih, badge kode/ukuran, dan ringkasan identitas plus dua tarif di bawah. Desktop menampilkan empat kartu proporsional dengan ukuran minimum; konten dapat digeser ketika tidak muat. Harga tetap bersumber dari renderer existing.
+
+
+### Koreksi akhir Pilih Layanan desktop - 27 Desember 2026
+Pada desktop/tablet >760 px, rincian tarif satu/dua sisi berada langsung di tiap kartu layanan. Ringkasan terpisah di bawah tidak ditampilkan. Ponsel tetap menggunakan ringkasan bawah sesuai referensi sebelumnya.
+
+
+### Breakpoint tablet - 27 Desember 2026
+Layout ponsel/tablet digunakan hingga lebar1023px: hamburger, navigasi bawah, bar bayar bawah, dan ringkasan tarif di bawah kartu layanan. Mulai1024px menggunakan sidebar desktop dan tarif di kanan dalam kartu. Smart Input desktop berdampingan juga mulai1024px. Responsif otomatis tanpa pengaturan mode tambahan.
+
+
+### Deretan layanan menyatu - 27 Desember 2026
+Semua layanan aktif berada dalam satu carousel, layanan favorit di awal. Layanan berikutnya langsung memakai ruang kanan yang tersedia, bukan baris lain. Panah/swipe menangani kelebihan lebar. Tidak ada batas enam maupun disclosure layanan lain; pencarian dan badge jumlah mencakup semua layanan aktif.
+
+
+### Pengisian ruang responsif tanpa redesign - 27 Desember 2026
+Baris form mengikuti lebar panel melalui container query: ukuran kertas >=480px dan tindakan pelanggan >=420px sebaris; filter tanggal berbagi baris ketika muat. DesainNota <=700px pada panel memakai satu kolom agar tidak overflow. Kartu layanan, harga, badge dan warna yang sudah disepakati tetap. Area scroll memang dipertahankan untuk carousel/tabel/preview yang memerlukannya.
+
+
+### Detail nota responsif - 27 Desember 2026
+Preview dan panel riwayat/tindakan berjajar bila lebar isi dialog minimal580px. Di bawahnya ditumpuk; nota tetap memakai ukuran kertas sendiri, tidak diregangkan untuk mengisi whitespace. Panel tindakan tidak ikut dicetak.
+
+Posisi akhir detail nota: saat dua kolom, tindakan/riwayat di kiri dan nota di kanan (27 Desember 2026).

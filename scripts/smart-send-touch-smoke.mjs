@@ -22,9 +22,11 @@ try {
   await page.getByRole('button',{name:'Batalkan usulan',exact:true}).tap()
   await input.fill('jadi berapa semuanya?')
   await input.press('Control+Enter')
+  assert.equal(await input.inputValue(),'jadi berapa semuanya?')
+  await page.getByRole('button',{name:'Kirim',exact:true}).tap()
   await page.getByText('Total nota sementara',{exact:false}).waitFor()
   assert.equal(await page.locator('.smart-message.user').count(),2)
   assert.deepEqual(errors,[])
-  await fs.writeFile(`${folder}/browser-touch-result.json`,JSON.stringify({touchSingleTap:true,focusRetained:true,oneMessagePerTap:true,ctrlEnter:true,realAndroidIme:false},null,2))
-  console.log('PASS touch composer: satu ketukan, fokus dipertahankan, Ctrl+Enter; IME fisik diuji terpisah')
+  await fs.writeFile(`${folder}/browser-touch-result.json`,JSON.stringify({touchSingleTap:true,focusRetained:true,oneMessagePerTap:true,ctrlEnterDoesNotSend:true,realAndroidIme:false},null,2))
+  console.log('PASS touch composer: satu ketukan, fokus dipertahankan, tanpa shortcut; IME fisik diuji terpisah')
 } finally {await browser.close()}

@@ -1,0 +1,29 @@
+/* Desain pilihan layanan yang sama pada desktop, dengan ruang lebih lega. */
+@media(min-width:1024px) {
+ .service-picker { position:relative; }
+ .invoice-composer .service-picker > .panel-heading { padding-right:0; }
+ .service-picker > .panel-heading h2 { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+ .mobile-service-count { display:inline-flex; padding:3px 8px; border:1px solid #e2e8f0; border-radius:14px; background:#f8fafc; color:#64748b; font-size:11px; font-weight:400; }
+ .app-shell .service-carousel .service-card-grid { display:flex; gap:10px; padding:2px 1px 5px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:none; }
+ .service-carousel .service-card-grid::-webkit-scrollbar { display:none; }
+ .app-shell .service-choice { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:34px auto auto; align-items:center; align-content:start; flex:0 0 calc((100% - 30px)/4); min-width:174px; min-height:0; padding:12px; gap:6px; scroll-snap-align:start; }
+ .app-shell .service-choice > strong { grid-column:1; grid-row:2; font-size:13px; text-align:left; }
+ .app-shell .service-choice > .mobile-service-icon { grid-column:1; grid-row:1; }
+ .app-shell .service-choice .service-card-meta { grid-column:1; grid-row:3; justify-content:flex-start; gap:5px; margin:0; font-size:10px; line-height:1.35; }
+ .app-shell .service-choice .service-card-meta > span { display:inline-flex; padding:2px 6px; border:1px solid #dce5ee; border-radius:5px; background:#f1f5f9; color:#64748b; }
+ .app-shell .service-choice .service-meta-label { display:none; }
+ .app-shell .service-choice .service-card-prices { display:flex; flex-direction:column; grid-column:2; grid-row:2 / 4; align-self:center; gap:6px; margin:0 0 0 5px; padding:4px 0 4px 7px; border-left:1px solid #e2e8f0; font-size:10px; line-height:1.4; color:#53677f; }
+ .app-shell .service-choice .service-card-prices b { color:#245bb5; font-weight:600; }
+ .mobile-service-icon { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex:none; border-radius:8px; background:#f1f5f9; color:#64748b; }
+ .service-choice.selected .mobile-service-icon { background:#2563eb; color:#fff; }
+ .mobile-service-selected { position:absolute; right:10px; top:19px; display:inline-flex; flex-direction:row-reverse; align-items:center; gap:4px; font-size:11px; color:#2563eb; }
+ .service-carousel-nav { position:absolute; top:50%; transform:translateY(-50%); display:flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border:1px solid #dfe5ed; border-radius:50%; background:#fff; color:#64748b; box-shadow:0 2px 5px #20324a14; z-index:1; cursor:pointer; }
+ .service-carousel-prev { left:-9px; }
+ .service-carousel-next { right:-9px; }
+ .service-carousel-nav:disabled { visibility:hidden; pointer-events:none; }
+ .service-carousel-nav:hover:not(:disabled) { color:#2563eb; border-color:#93b4f5; background:#eff6ff; }
+ .service-carousel-nav:focus-visible { outline:2px solid #60a5fa; outline-offset:2px; }
+ .service-picker .all-services { margin:0; padding:0; border:0; }
+ .service-picker .all-services > summary { position:absolute; right:0; top:0; padding:4px 0; font-size:12px; color:#2563eb; }
+ .mobile-service-summary { display:none; }
+}

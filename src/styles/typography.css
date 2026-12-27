@@ -17,11 +17,11 @@ th, td { font-size: 13px; line-height: 1.5; }
 .badge { font-size: 11px; line-height: 1.35; }
 .customer-name, .breadcrumb, .nav-item, .page-heading p,
 .settings-help, .settings-mode-note, .settings-save-feedback,
-.report-chart-empty, .report-services-empty, .checkout-shortcut {
+.report-chart-empty, .report-services-empty {
   font-size: var(--ui-text-small);
   line-height: 1.5;
 }
 
-@media (max-width: 760px) {
+@media (max-width:1023px) {
   h1 { font-size: 24px; }
 }

@@ -36,3 +36,6 @@ Artifact NSIS internal setelah penguatan scope file berukuran 4.520.047 byte den
 
 ### Installer terbaru untuk T08
 NotaCopy Lifecycle QA_0.1.0_x64-setup.exe ada di src-tauri/target/release/bundle/nsis, identifier id.notacopy.lifecycleqa. Ukuran3818359byte, SHA-256 A32178D6CFA3305A0FCA1CCD27890C4FC05BE0FB2A231F80F6AD1D1462066CF7. Silentinstall exit0 pada folder workspace lifecycle-installer-qa; bukan bukti komputerbersih. ExecutableQAfinal sudah diuji native/CDP dan restart. T08 tetap NOT VERIFIED; langkah di PENDING_CONFIRMATIONS.md. Installer internal unsigned, tidak menggantikan distribusi produksi atau memakaiDBusaha.
+
+## Peringatan paket QA (27 Desember 2026)
+Installer/EXE final saat ini NotSigned; APKQA valid v2 dengan sertifikat AndroidDebug. WindowsSmartScreen belummengenalpenerbit dan Androidmenampilkanpersetujuansumbertakdikenal sesuai laporan pengguna. PemindaianDefenderlokal ketigaartifact0deteksi saatrun,bukanjaminanuniversal. Kunci/sertifikat produksi tidakdiganti dan proteksi tidakdimatikan. Lihat HASIL_UJI_DAN_SISA_MANUAL.md untuk hasil,checksum dan tindaklanjut; T08 tetapbelumdiuji.

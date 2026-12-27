@@ -1,0 +1,83 @@
+/* Satu card untuk satu bagian utama; selaras di seluruh aplikasi. */
+:root {
+  --section-card-gap: 12px;
+  --section-card-border: #e2e8f0;
+  --section-card-radius: 12px;
+  --section-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.panel,
+.stat-card,
+.order-summary-card,
+.calc-form,
+.calc-result,
+.report-chart-card,
+.report-services-table,
+.filter-panel,
+.settings-navigation,
+.settings-form-section,
+.service-list-panel,
+.paper-settings-panel,
+.backup-setting-section,
+.backup-status-card,
+.receipt-preview-workspace {
+  background: #fff;
+  border: 1px solid var(--section-card-border);
+  border-radius: var(--section-card-radius);
+  box-shadow: var(--section-card-shadow);
+}
+
+.invoice-builder-grid > .invoice-input-stack {
+  display:grid; gap:var(--section-card-gap); min-width:0;
+  padding:0; background:transparent; border:0; border-radius:0;
+}
+.invoice-input-stack > :is(.invoice-composer,.invoice-items-list) {
+  min-width:0; border:1px solid var(--section-card-border);
+  border-radius:var(--section-card-radius); background:#fff;
+}
+.invoice-input-stack > .invoice-composer { border-bottom:1px solid var(--section-card-border); }
+.smart-page .invoice-input-stack.smart-workspace { gap:12px; }
+.smart-workspace > .invoice-composer { overflow:hidden; }
+.smart-workspace > .smart-checkout-bar {
+  border:1px solid var(--section-card-border); border-radius:var(--section-card-radius);
+}
+
+/* Navigasi pengaturan terpisah dari card isinya. */
+.settings-page .settings-content-panel { background:transparent; border:0; border-radius:0; overflow:visible; }
+.settings-content-panel > .settings-content-heading {
+  background:#fff; border:1px solid var(--section-card-border);
+  border-radius:var(--section-card-radius); margin-bottom:var(--section-card-gap);
+}
+.settings-page .settings-content-panel .settings-content-body { padding:0; }
+.settings-form-stack,.service-editor-form,.settings-customer-panel { gap:var(--section-card-gap); }
+.settings-service-page .service-editor-panel { padding:0; border:0; background:transparent; border-radius:0; }
+.settings-service-page .service-editor-heading { padding:0 0 12px; border:0; }
+.settings-service-page .service-editor-form { display:grid; padding:0; }
+
+.settings-service-page .service-form-section,
+.settings-customer-form,.settings-customer-directory,
+.backup-settings .backup-history-section {
+  padding:16px; border:1px solid var(--section-card-border);
+  border-radius:var(--section-card-radius); background:#fff; min-width:0;
+}
+.settings-service-page .service-form-section:last-child { padding-bottom:16px; border-bottom:1px solid var(--section-card-border); }
+.settings-service-page .service-volume-heading { margin:0 0 12px; padding:0; border:0; background:transparent; }
+.settings-service-page .service-preview-section .pricing-preview { padding:0; border:0; margin:0; background:transparent; }
+.service-preview-section .pricing-preview > h4 { grid-column:1/-1; margin:0; }
+.settings-customer-form > h3 { grid-column:1/-1; }
+.settings-customer-form > h3,.settings-customer-directory > h3 { margin:0; font-size:14px; color:#203752; }
+.settings-customer-panel { padding-top:0; }
+.backup-setting-section,.backup-status-card { background:#fff; }
+.backup-settings .backup-history-section { margin-top:var(--section-card-gap); }
+.settings-about { padding:16px; background:#fff; border:1px solid var(--section-card-border); border-radius:var(--section-card-radius); }
+
+@media(min-width:1000px) {
+  .smart-workspace.invoice-input-stack > .invoice-items-list { border:1px solid var(--section-card-border); }
+}
+@media(max-width:1023px) {
+  :root { --section-card-gap:10px; }
+  .settings-service-page .service-form-section,
+  .settings-customer-form,.settings-customer-directory,
+  .backup-settings .backup-history-section { padding:12px; }
+  .settings-service-page .service-form-section:last-child { padding-bottom:12px; }
+}

@@ -33,9 +33,25 @@ export function paperDimensions(name:string): [number,number] | undefined {
   return paper?[paper.width,paper.height]:undefined
 }
 
-export function paperDimensionsLabel(name:string) {
+export type PaperDimensionUnit = 'mm' | 'cm'
+
+export function paperDimensionsLabel(name:string,unit:PaperDimensionUnit='mm') {
   const dimensions=paperDimensions(name)
-  return dimensions?dimensions.map(value=>value.toLocaleString('id-ID',{maximumFractionDigits:3})).join(' × ')+' mm':undefined
+  return dimensions?formatPaperDimensions(dimensions,unit):undefined
+}
+
+export function formatPaperDimensions(dimensions:readonly number[],unit:PaperDimensionUnit='mm') {
+  return dimensions.map(value=>(unit==='cm'?value/10:value).toLocaleString('id-ID',{maximumFractionDigits:4})).join(' × ')+' '+unit
+}
+
+/** Libellé uniquement : le nom stocké et les dimensions de calcul ne changent pas. */
+export function paperOptionLabel(name:string,unit:PaperDimensionUnit='mm',custom?:readonly [number,number]) {
+  const dimensions=paperDimensionsLabel(name,unit)
+  if(dimensions)return `${name} — ${dimensions}`
+  const thermal=name.match(/^(?:Thermal )?(58|80) mm$/)
+  if(thermal)return `${name} — lebar ${formatPaperDimensions([Number(thermal[1])],unit)}`
+  if(name==='Custom'&&custom)return `${name} — ${formatPaperDimensions(custom,unit)}`
+  return name==='Custom'?`${name} — sesuai pengaturan`:`${name} — ukuran belum ditentukan`
 }
 
 /** Tambahkan hanya ukuran yang belum ada, tanpa mengubah konfigurasi/ID pengguna. */

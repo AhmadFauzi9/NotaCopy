@@ -18,7 +18,7 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
     const anchor = trigger.current.getBoundingClientRect()
     const element = panel.current
     element.style.maxHeight = `${Math.max(100, bottom - top - 16)}px`
-    element.style.width = `${Math.min(260, width - 16)}px`
+    element.style.width = `${Math.min(element.offsetWidth, width - 16)}px`
     element.style.left = `${Math.max(left + 8, Math.min(anchor.right - element.offsetWidth, left + width - element.offsetWidth - 8))}px`
     element.style.top = `${Math.max(top + 8, Math.min(anchor.bottom + 4, bottom - element.offsetHeight))}px`
     element.querySelector<HTMLButtonElement>('[role=menuitem]')?.focus({ preventScroll: true })

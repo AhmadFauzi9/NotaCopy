@@ -52,7 +52,7 @@
 .app-action-menu button { min-height:var(--control-height); padding:var(--control-padding-y) var(--control-padding-x); gap:var(--control-gap); font-size:var(--control-font-size); line-height:20px; }
 .app-action-menu button > svg { width:16px; height:16px; flex-shrink:0; }
 
-@media (pointer:coarse), (max-width:760px) {
+@media (pointer:coarse), (max-width:1023px) {
   :root { --control-height:44px; --control-padding-x:10px; --control-padding-y:4px; }
   .app-shell .service-choice { min-height:56px; }
 }
@@ -69,3 +69,80 @@
   line-height:18px;
 }
 .app-shell .smart-input-panel :is(.smart-quick-replies,.smart-form-actions,.smart-radio-group) { gap:8px; }
+
+/* Tampilan referensi ponsel; desktop mempertahankan kartu dan tarifnya. */
+.mobile-service-icon,.mobile-service-selected,.mobile-service-summary,.mobile-service-count { display:none; }
+@media (max-width:1023px) {
+  .service-picker { position:relative; min-width:0; }
+  .service-picker > .panel-heading { padding-right:110px; }
+  .service-picker > .panel-heading h2 { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+  .mobile-service-count { display:inline-flex; padding:2px 6px; border:1px solid #e2e8f0; border-radius:12px; font-size:10px; font-weight:400; color:#64748b; background:#f8fafc; }
+  .app-shell .service-card-grid { display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding:2px 1px 7px; }
+  .app-shell .service-choice { position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; flex:0 0 154px; min-height:0; padding:9px; gap:5px; scroll-snap-align:start; }
+  .app-shell .service-choice > strong { font-size:12px; text-align:left; }
+  .app-shell .service-choice .service-card-meta { justify-content:flex-start; gap:4px; font-size:9px; line-height:1.35; margin-top:0; }
+  .app-shell .service-card-meta > span { display:inline-flex; padding:2px 5px; border-radius:5px; border:1px solid #dce5ee; color:#64748b; background:#f1f5f9; }
+  .app-shell .service-choice .service-card-prices { display:none; }
+  .mobile-service-icon { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; flex:none; border-radius:8px; background:#f1f5f9; color:#64748b; }
+  .service-choice.selected .mobile-service-icon { background:#2563eb; color:white; }
+  .mobile-service-selected { display:inline-flex; align-items:center; gap:3px; position:absolute; top:13px; right:8px; color:#2563eb; font-size:10px; }
+  .service-picker .all-services { margin-top:0; padding-bottom:0; border-bottom:0; }
+  .service-picker .all-services > summary { position:absolute; right:0; top:0; padding:4px 0; font-size:10px; color:#2563eb; }
+  .mobile-service-summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); align-items:center; gap:8px; padding:9px; margin-top:5px; border:1px solid #cbdcf2; border-radius:9px; background:#eff6ff; }
+  .mobile-service-summary-title { display:flex; align-items:center; gap:6px; min-width:0; }
+  .mobile-service-summary-title > div { min-width:0; }
+  .mobile-service-summary-title strong { display:block; font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
+  .mobile-service-summary-title .mobile-service-icon { width:24px; height:28px; background:#dbeafe; }
+  .mobile-service-summary-title .mobile-service-icon svg { width:16px; height:16px; }
+  .mobile-service-summary .service-card-meta { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; font-size:9px; }
+  .mobile-service-summary .service-card-prices { display:flex; flex-wrap:wrap; gap:5px 12px; font-size:11px; color:#53677f; }
+  .mobile-service-summary .service-card-prices b { color:#245bb5; }
+}
+
+.invoice-title { display:flex; align-items:center; gap:8px; }
+.app-shell .invoice-title .invoice-info { color:#64748b; background:transparent; }
+.app-shell .invoice-title .invoice-info:hover { color:#2563eb; background:#eff6ff; }
+
+.service-picker { min-width:0; }
+.invoice-composer .service-picker > .panel-heading { padding:0; border:0; margin:0 0 14px; }
+@media(max-width:1023px) { .invoice-composer .service-picker > .panel-heading { padding-right:110px; } }
+
+@media(max-width:1023px) { .invoice-builder-grid > .invoice-items,.invoice-composer { min-width:0; } .service-picker { max-width:100%; } }
+
+.service-carousel { min-width:0; position:relative; }
+.service-carousel-nav { display:none; }
+@media(max-width:1023px) {
+  .app-shell .service-carousel .service-card-grid { scrollbar-width:none; padding-bottom:3px; }
+  .service-carousel .service-card-grid::-webkit-scrollbar { display:none; }
+  .app-shell .service-choice .service-meta-label { display:none; }
+  .service-carousel-nav { display:flex; position:absolute; top:50%; transform:translateY(-50%); align-items:center; justify-content:center; width:34px; height:34px; padding:0; border:1px solid #dfe5ed; border-radius:50%; background:#fff; color:#64748b; box-shadow:0 2px 5px #20324a14; z-index:1; cursor:pointer; }
+  .service-carousel-prev { left:-9px; }
+  .service-carousel-next { right:-9px; }
+  .service-carousel-nav:disabled { visibility:hidden; pointer-events:none; }
+  .service-carousel-nav:hover:not(:disabled) { color:#2563eb; border-color:#93b4f5; background:#eff6ff; }
+  .service-carousel-nav:focus-visible { outline:2px solid #60a5fa; outline-offset:2px; }
+  .mobile-service-summary-title .mobile-summary-paper { display:block; margin-top:3px; color:#64748b; font-size:9px; }
+}
+
+@media(max-width:1023px) {
+ .mobile-service-summary .service-card-prices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0; padding-left:8px; border-left:1px solid #d7e3f2; font-size:8px; line-height:1.4; }
+ .mobile-service-summary .service-card-prices > span { min-width:0; }
+ .mobile-service-summary .service-card-prices > span:only-child { grid-column:1/-1; }
+ .mobile-service-summary .service-price-side { display:block; margin-bottom:3px; color:#64748b; font-size:9px; }
+ .mobile-service-summary .service-price-value b { font-size:11px; white-space:nowrap; }
+ .mobile-service-selected { flex-direction:row-reverse; }
+}
+
+.service-color-glyph { position:relative; display:inline-flex; }
+.service-color-glyph .service-glyph-detail { position:absolute; right:-4px; bottom:-3px; border-radius:50%; background:#fff; color:#9333ea; width:11px; height:11px; }
+.service-choice.selected .service-color-glyph .service-glyph-detail { background:#2563eb; color:#fff; }
+.mobile-service-summary .service-color-glyph .service-glyph-detail { width:10px; height:10px; background:#dbeafe; }
+
+/* Lebar menu tindakan mengikuti isi, bukan lebar tetap 260 px. */
+.app-action-menu { width:max-content; min-width:min(176px,calc(100vw - 16px)); max-width:calc(100vw - 16px); border-radius:10px; }
+.app-action-menu button { min-height:32px; padding:6px 10px; gap:8px; font-size:12px; line-height:18px; }
+.app-action-menu button > span { min-width:0; overflow-wrap:anywhere; }
+.app-action-menu hr { margin:3px 6px; }
+@media(pointer:coarse),(max-width:1023px) { .app-action-menu button { min-height:44px; font-size:13px; } }
+
+.invoice-composer .service-picker > .panel-heading { padding-right:0; }

@@ -1,0 +1,100 @@
+/* Mencegah horizontal overflow di seluruh viewport. */
+html, body { overflow-x: hidden; }
+
+@media (max-width: 640px) {
+  .dashboard-columns .table-scroll {
+    overflow-x: visible;
+  }
+  .dashboard-columns table {
+    width: 100%;
+    white-space: normal;
+  }
+  .dashboard-columns th,
+  .dashboard-columns td {
+    padding: 10px 8px;
+  }
+  .dashboard-columns th:first-child,
+  .dashboard-columns td:first-child {
+    padding-left: 12px;
+  }
+  .dashboard-columns th:last-child,
+  .dashboard-columns td:last-child {
+    width: 36px;
+    padding: 8px 6px 8px 2px;
+    text-align: right;
+  }
+  .dashboard-columns .icon-button {
+    width: 32px;
+    height: 32px;
+  }
+  .dashboard-columns .amount {
+    white-space: nowrap;
+  }
+}
+
+/* Mengikuti ruang panel, tanpa mengubah desain card yang telah disetujui. */
+.paper-settings-panel { container: paper-panel / inline-size; }
+.settings-customer-directory { container: customer-directory / inline-size; }
+.receipt-designer-page { container: receipt-designer / inline-size; }
+@container receipt-designer (max-width:700px) {
+ .receipt-designer-workspace { grid-template-columns:minmax(0,1fr); }
+ .receipt-preview-workspace { position:static; }
+}
+.paper-format-preference { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+.paper-format-preference > .field { flex:1 1 200px; min-width:0; }
+.paper-format-preference > .settings-help { flex:1 1 220px; min-width:0; margin:0; }
+
+@container paper-panel (min-width:480px) {
+ .paper-settings-row { grid-template-columns:30px minmax(0,1fr) auto auto auto; gap:10px; }
+ .paper-settings-row label { grid-column:auto; }
+}
+@container customer-directory (min-width:420px) {
+ .customer-setting-row > div { flex:1 1 140px; }
+ .customer-setting-row > button { flex:none; }
+}
+
+/* Filter tidak mewarisi lebar minimum satu halaman. */
+.reports-page .filter-panel > .field { min-width:0; }
+.service-management-workspace,.calc-layout,.receipt-designer-workspace,
+.settings-form-grid,.service-form-grid,.service-rate-fields { min-width:0; }
+:is(.calc-layout,.receipt-designer-workspace,.settings-form-grid,.service-form-grid,.service-rate-fields) > * { min-width:0; }
+
+@media(max-width:1023px) {
+ .reports-page .filter-panel > .field { width:auto; }
+ /* Kartu riwayat menggunakan kolom tambahan saat benar-benar muat. */
+ :is(.transaction-table,.orders-table,.record-table) tbody {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+  align-items:start;
+ }
+}
+
+@media screen {
+ .invoice-detail { width:min(760px,100%); container: invoice-detail / inline-size; }
+ .invoice-detail-content { display:grid; gap:16px; min-width:0; align-items:start; }
+ .invoice-detail .invoice-detail-preview { min-width:0; overflow:auto; display:grid; justify-items:center; }
+ .invoice-detail-preview > .receipt-print-root { min-height:0!important; max-width:100%; }
+ .invoice-detail-tools { display:grid; gap:10px; min-width:0; }
+ .invoice-detail-tools > h3 { margin:0; font-size:13px; }
+ .invoice-detail-tools > p { margin:0; font-size:11px; color:#68778d; line-height:1.6; }
+ .invoice-detail-tools .invoice-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:0; }
+ .invoice-detail-tools .invoice-actions button { min-width:0; width:100%; white-space:normal; }
+ @container invoice-detail (min-width:580px) {
+  .invoice-detail-content { grid-template-columns:220px minmax(0,1fr); }
+  .invoice-detail-preview { grid-column:2; grid-row:1; }
+  .invoice-detail-tools { grid-column:1; grid-row:1; border-right:1px solid #e2e8f0; padding-right:16px; }
+  .invoice-detail-tools .invoice-actions { grid-template-columns:minmax(0,1fr); }
+ }
+}
+@media screen and (min-width:680px) {
+ /* Identitas transaksi memakai kolom kiri, bukan ruang kosong di atas nota. */
+ .invoice-detail { grid-template-columns:220px minmax(0,1fr); column-gap:16px; align-items:start; }
+ .invoice-detail > h2 { grid-column:1; grid-row:1; padding-right:0; }
+ .invoice-detail > p { grid-column:1; grid-row:2; }
+ .invoice-detail .invoice-detail-content { display:contents; }
+ .invoice-detail .invoice-detail-preview { grid-column:2; grid-row:1 / span 3; }
+ .invoice-detail .invoice-detail-tools { grid-column:1; grid-row:3; }
+}
+@media print {
+ .invoice-detail-tools { display:none!important; }
+ .invoice-detail-content { display:block!important; }
+}

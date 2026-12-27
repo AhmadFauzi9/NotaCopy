@@ -1,3 +1,4 @@
+import { usePaperLabel } from '../../components/ui/use-paper-label'
 import { standardPaperSizes } from '../../domain/paperSizes'
 import { AppSelect } from '../../components/ui/app-select'
 import { FieldFeedback } from '../../components/ui/field-feedback'
@@ -108,6 +109,7 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
   const [validateMargins, setValidateMargins] = useState(false)
   const marginOptions = useRef<HTMLDetailsElement>(null)
   const template = draft.receiptTemplate
+  const paperLabel=usePaperLabel()
   const updateTemplate = (patch: Partial<ReceiptTemplateSettings>) => {
     setDraft(current => ({ ...current, receiptTemplate: { ...current.receiptTemplate, ...patch } }))
     onDirtyChange?.(true)
@@ -165,7 +167,7 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
       <div className="receipt-config-controls">
         {native ? <Button variant="outline" onClick={() => void chooseLogo()}>Pilih logo dari file</Button> : <label className="field"><span>Logo usaha (maksimal 2 MB)</span><input type="file" accept="image/*" onChange={event => uploadLogo(event.target.files?.[0])}/></label>}
         {draft.businessProfile.logoDataUrl && <Button variant="outline" onClick={() => updateLogo(undefined)}>Hapus logo</Button>}
-        <label className="field"><span>Ukuran nota</span><AppSelect value={template.paperFormat} onChange={event => updateTemplate({ paperFormat: event.target.value })}>{[...standardPaperSizes.map(paper=>paper.name), 'Thermal 58 mm', 'Thermal 80 mm', 'Custom'].map(size => <option key={size}>{size}</option>)}</AppSelect></label>
+        <label className="field"><span>Ukuran nota</span><AppSelect value={template.paperFormat} onChange={event => updateTemplate({ paperFormat: event.target.value })}>{[...standardPaperSizes.map(paper=>paper.name), 'Thermal 58 mm', 'Thermal 80 mm', 'Custom'].map(size => <option key={size} value={size}>{paperLabel(size,size==='Custom'?[template.customWidthMm??210,template.customHeightMm??330]:undefined)}</option>)}</AppSelect></label>
         {template.paperFormat === 'Custom' && <div className="calc-two-fields"><label className="field"><span>Lebar custom (mm)</span><NumberInput min="30" max="500" step="1" value={template.customWidthMm ?? 210} onChange={event => updateTemplate({ customWidthMm: Number(event.target.value) })}/></label><label className="field"><span>Tinggi custom (mm)</span><NumberInput min="50" max="2000" step="1" value={template.customHeightMm ?? 330} onChange={event => updateTemplate({ customHeightMm: Number(event.target.value) })}/></label></div>}
         <label className="field"><span>Header nota</span><textarea rows={2} value={template.header} onChange={event => updateTemplate({ header: event.target.value })}/></label>
         <label className="field"><span>Footer nota</span><textarea rows={2} value={template.footer} onChange={event => updateTemplate({ footer: event.target.value })}/></label>

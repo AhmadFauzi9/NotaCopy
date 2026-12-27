@@ -13,6 +13,31 @@
 .receipt-config-controls .field textarea:focus { outline:3px solid #d8e7ff; outline-offset:0; border-color:#7aa5e8; }
 .settings-page { container: settings-page / inline-size; }
 .paper-size-dimensions { display:block; margin-top:3px; color:#68768a; font-size:11px; line-height:1.4; font-weight:400; }
+.paper-format-preference { margin-top:16px; padding:12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; }
+.paper-format-preference > .field { max-width:320px; }
+.paper-format-preference .settings-help { margin:8px 0 0; line-height:1.5; }
+.calculator-unified-input { display:grid; gap:12px; min-width:0; }
+.calculator-unified-input .calc-two-fields { align-items:start; }
+.calculator-unified-input .field > span { min-height:18px; }
+.calculator-unified-input .field small { font-weight:400; }
+.calculator-quantity-help { margin:-4px 0 0; color:#64748b; font-size:12px; line-height:1.5; }
+.calculator-input-summary { margin:0; padding:10px 12px; border:1px solid #dbeafe; border-radius:8px; background:#eff6ff; color:#36577d; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+@media(max-width:480px) { .calculator-unified-input .calc-two-fields { grid-template-columns:1fr; gap:12px; } }
+@media(max-width:1023px) { .calculator-page .calc-form { order:0; } .calculator-page .calc-result { order:1; } }
+.calculator-show-result { display:none; }
+.service-choice .service-card-prices { display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:5px; color:#53677f; font-size:11px; line-height:1.5; text-align:left; }
+.service-card-prices > span { white-space:normal; }
+.service-card-prices b { font-weight:600; }
+.service-choice .service-card-meta { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; text-align:left; }
+.service-card-meta > span { white-space:normal; }
+.calculator-page .calc-result { scroll-margin-top:92px; }
+@media(max-width:1023px) {
+ .calculator-show-result { display:block; width:100%; min-height:44px; padding:10px 14px; border:1px solid #2563eb; border-radius:8px; background:#2563eb; color:#fff; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+ .calculator-show-result:hover { background:#1d4ed8; }
+ .calculator-show-result:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+ .calculator-show-result:disabled { opacity:.5; cursor:not-allowed; }
+ .calculator-page .calc-result:focus { outline:2px solid #93c5fd; outline-offset:2px; }
+}
 .settings-content-panel { container: settings-content / inline-size; }
 .settings-service-page { container: service-workspace / inline-size; }
 .service-editor-panel { container: service-editor / inline-size; }
@@ -100,7 +125,14 @@
 .pricing-table td:last-child { text-align:center; }
 .pricing-table .pricing-delete svg { width:16px; height:16px; flex:none; }
 .pricing-table td::before { display:none; }
-.pricing-table .pricing-mobile-feedback-row { display:none; }
+.pricing-table .pricing-mobile-feedback-row { display:table-row; }
+.pricing-table .pricing-feedback-mobile-cell { display:none; }
+.pricing-table .pricing-mobile-feedback-row > td { width:auto; padding:6px 8px; text-align:left; white-space:normal; }
+.pricing-table .pricing-mobile-feedback-row .field-feedback { margin:0; padding:7px 9px; font-size:12px; }
+.pricing-table .pricing-mobile-feedback-row .field-feedback + .field-feedback { margin-top:6px; }
+.pricing-table .pricing-mobile-feedback-row .field-feedback svg { display:block; }
+.pricing-table .pricing-mobile-feedback-row .field-feedback > span { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.pricing-row-message { display:block; }
 .service-tier-actions { gap:8px; }
 .service-tier-actions button { min-width:0; white-space:normal; }
 .pricing-table :is(.pricing-mobile-range,.pricing-mobile-label), .pricing-mobile-label, .pricing-add-icon { display:none; }
@@ -136,7 +168,7 @@
  .settings-workspace { display:block; }
  .settings-navigation { max-height:none; }
 }
-@media(max-width:760px) {
+@media(max-width:1023px) {
  .settings-content-panel:has(.settings-service-page) .settings-content-heading { padding:10px 12px; }
  .settings-content-panel:has(.settings-service-page) .settings-content-heading p { display:none; }
  .settings-content-panel:has(.settings-service-page) .settings-content-body { padding:8px; }
@@ -190,6 +222,8 @@
  .settings-service-page .pricing-table-unit .pricing-mobile-range { width:40%; }
  .settings-service-page .pricing-table .pricing-field-feedback { display:none; }
  .settings-service-page .pricing-table .pricing-mobile-feedback-row { display:table-row; }
+ .settings-service-page .pricing-table .pricing-mobile-feedback-row > .pricing-feedback-desktop-cell { display:none; }
+ .settings-service-page .pricing-table .pricing-mobile-feedback-row > .pricing-feedback-mobile-cell { display:table-cell; }
  .settings-service-page .pricing-table .pricing-mobile-feedback-row > td { width:auto; padding:6px; text-align:left; white-space:normal; }
  .settings-service-page .pricing-table .pricing-mobile-feedback-row .field-feedback { margin:0; padding:7px 9px; font-size:12px; }
  .settings-service-page .pricing-table .pricing-mobile-feedback-row .field-feedback svg { display:block; }
@@ -211,10 +245,13 @@
 .reports-page .report-chart-heading p { margin:4px 0 10px; }
 .reports-page .report-chart-empty { padding:14px 10px; }
 .reports-page .report-services-empty { margin-top:10px; padding:12px; }
-@media(max-width:760px) {
+@media(max-width:1023px) {
  .reports-page .report-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
  .reports-page .ui-metric { padding:10px; }
  .reports-page .filter-panel > .field { width:100%; flex:1 1 180px; }
  .reports-page .filter-panel > .field:has(input[type="date"]) { flex:1 1 120px; }
  .reports-page .page-heading { align-items:start; }
 }
+
+/* Dimensi tetap sekunder pada pilihan aktif, terpilih, dan saat fokus. */
+.choice-select-trigger .paper-option-dimensions, .choice-select-options .paper-option-dimensions { color:#64748b; font-weight:400; }

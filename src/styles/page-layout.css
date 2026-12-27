@@ -6,15 +6,15 @@
   max-width: 1440px;
   min-width: 0;
   margin-inline: auto;
-  padding: 24px;
+  padding: 18px 22px;
 }
 
 /* Tabel yang lebih lebar menggulir di panelnya, bukan melebarkan halaman. */
 .dashboard-columns > .panel { min-width: 0; }
 
-@media (max-width: 760px) {
+@media (max-width:1023px) {
   .dashboard,
   .page-content {
-    padding: 16px 12px 92px;
+    padding: 12px 12px 84px;
   }
 }

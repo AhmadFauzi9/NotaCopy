@@ -3,7 +3,7 @@
 .navbar-settings { color:#526b8d; }
 .bottom-nav > .bottom-create { @apply font-semibold text-blue-700; }
 .bottom-create > svg { @apply size-10 rounded-xl bg-blue-600 p-2 text-white; }
-@media(max-width:760px) { .bottom-nav > .bottom-create { gap:1px; } }
+@media(max-width:1023px) { .bottom-nav > .bottom-create { gap:1px; } }
 
 @font-face {
   font-family: 'NotaCopy Icons';
@@ -73,7 +73,7 @@
 .orders-table .order-status-controls select { @apply m-0 h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium leading-5 text-slate-700 shadow-xs hover:border-blue-300 disabled:cursor-wait disabled:bg-slate-50 disabled:text-slate-400; }
 .orders-table .order-status-controls select:focus-visible { @apply border-blue-500 outline-2 outline-offset-2 outline-blue-300; }
 .orders-table .order-status-controls .order-pin-button { @apply m-0 rounded-lg; }
-@media (max-width: 760px) {
+@media (max-width:1023px) {
   .orders-table .order-status-controls { min-width: 0; width: 100%; }
 }
 .transaction-row { @apply cursor-pointer; }
@@ -127,7 +127,7 @@
 .receivables-table th:last-child { width:72px; }
 .receivables-table .receivable-actions { text-align:right; }
 .receivables-table td { vertical-align:middle !important; }
-@media(max-width:760px) {
+@media(max-width:1023px) {
  .receivables-table .receivable-card { position:relative; }
  .receivables-table .transaction-identity { padding-right:44px !important; }
  .receivables-table td.receivable-actions { position:absolute; top:8px; right:8px; display:block; width:44px; }
@@ -142,14 +142,14 @@
 .payments-page .payment-history small, .payments-muted { @apply text-xs leading-5 text-slate-500; }
 .payments-page .payment-history.is-cancelled { @apply bg-red-50/40; }
 .payments-page .payment-history button { @apply inline-flex min-h-11 items-center justify-self-start gap-1.5 rounded-md px-2 text-xs font-medium text-red-700 no-underline hover:bg-red-50; }
-@media (max-width: 760px) {
+@media (max-width:1023px) {
   .payments-panel .table-scroll { overflow: visible; }
   .payments-page .record-table :is(th,td) { padding: 0; }
   .payments-page .record-table .transaction-identity { padding-bottom: 10px; }
   .payment-actions-cell { grid-column: 1 / -1; border-top: 1px solid #edf1f5 !important; padding-top: 12px !important; }
   .payment-actions-content > button { @apply w-auto justify-self-start px-4 text-sm; }
 }
-@media (max-width: 760px) {
+@media (max-width:1023px) {
   .transaction-table .transaction-row { position: relative; }
   .transaction-table .transaction-identity { padding-right: 48px; }
   .transaction-table td.transaction-actions { position: absolute; top: 10px; right: 0; display: block; width: 44px; padding: 0; border: 0; }
