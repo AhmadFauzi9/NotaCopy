@@ -298,3 +298,6 @@ Diskon persen menampilkan Diskon(5%) diikuti potongan Rupiah aktual; nominal men
 
 ### Nama pelanggan wajib - 28 Desember 2026
 Nota/draft perlu nama pelanggan sebelum simpan/cetak/preview. Jika kosong, peringatan di bawah kolom nama dan fokus diarahkan ke sana. Mengetik nama tanpa menyimpan ke daftar pelanggan diperbolehkan. Jalur draft membuka checkout dan menawarkan Simpan Draft setelah nama diisi. Nama dapat diisi lewat chat atas nama Budi. Nota lama tetap dapat dibaca; penyimpanan ulang melalui editor meminta nama, sedangkan tindakan status/pembayaran historis tidak terhalang.
+
+### Riwayat pembayaran dari detail - 28 Desember 2026
+Riwayat dibuka sebagai dialog pada halaman Transaksi yang sedang digunakan. Tutup/X kembali ke detailnota asal; Tutupdetail kembali daftar dengan tab/filter/pencarian tetap. Pembayaran&piutang tetap dapat dibuka melalui Transaksi -> tabPembayaran&piutang. Tidak mengubah desain modal atau alur nominal pembayaran.

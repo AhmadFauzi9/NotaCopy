@@ -8,7 +8,7 @@ import { ActionMenu, type ActionMenuItem } from '../../components/ui/action-menu
 import { NumberInput } from '../../components/ui/number-input'
 import { Button } from '../../components/ui/button'
 import { useDemo } from '../../state/demo-context'
-import { debt } from '../../domain/calculations'
+import { debt, paid, paymentStatus } from '../../domain/calculations'
 import { isFinancialTransaction } from '../../domain/transactionLifecycle'
 import type { Payment, Transaction } from '../../domain/models'
 import { rupiah } from '../../lib/format'
@@ -17,10 +17,10 @@ import { ReceiptView } from '../receipt/ReceiptView'
 import { groupPaymentTransactions, type PaymentGroup } from './paymentGroups'
 import { PaymentGroupDialog, type PaymentPanelMode } from './PaymentGroupDialog'
 
-export function PaymentsPage({ afterHeading }: { afterHeading?: ReactNode } = {}) {
+export function PaymentsPage({ afterHeading, transactionId, onClose }: { afterHeading?: ReactNode; transactionId?:string; onClose?:()=>void } = {}) {
  const { transactions, customers, settings, save, error, reportError } = useDemo()
  const location=useLocation()
- const requestedId=(location.state as {transactionId?:string}|null)?.transactionId
+ const requestedId=transactionId??(location.state as {transactionId?:string}|null)?.transactionId
  const groups=useMemo(()=>groupPaymentTransactions(transactions,customers),[transactions,customers])
  const [search,setSearch]=useState(requestedId??'')
  const [view,setView]=useState<'unpaid'|'all'>(requestedId?'all':'unpaid')
@@ -45,6 +45,9 @@ export function PaymentsPage({ afterHeading }: { afterHeading?: ReactNode } = {}
  const filtered=groups.filter(g=>(view==='all'||g.amount>0)&&(!query||g.name.toLocaleLowerCase('id-ID').includes(query)||g.transactions.some(t=>(t.id+' '+(t.customer??'')).toLocaleLowerCase('id-ID').includes(query))))
  const outstanding=groups.reduce((sum,g)=>sum+g.amount,0)
  const unpaidCount=groups.reduce((sum,g)=>sum+g.invoiceCount,0)
+ const financialTransactions=transactions.filter(isFinancialTransaction)
+ const receivedTotal=financialTransactions.reduce((sum,t)=>sum+paid(t),0)
+ const paidCount=financialTransactions.filter(t=>paymentStatus(t)==='Lunas').length
  const openAdd=(t:Transaction)=>{if(!isFinancialTransaction(t)||debt(t)<=0)return;setTargetId(t.id);setAmount(String(debt(t)))}
  const openCancel=(t:Transaction,p:Payment)=>setCancelIds({transactionId:t.id,paymentId:p.id})
  const openPanel=(g:PaymentGroup,mode:PaymentPanelMode)=>{
@@ -83,11 +86,13 @@ export function PaymentsPage({ afterHeading }: { afterHeading?: ReactNode } = {}
    if(ok)setCancelIds(null)
   }finally{saving.current=false;setBusy(false)}
  }
- return <main className="page-content payments-page">
+ const Container=onClose?'div':'main'
+ return <Container className={onClose?undefined:'page-content payments-page'}>
+  {!onClose&&<>
   <div className="page-heading"><div><div className="eyebrow">KEUANGAN TRANSAKSI</div><h1>Pembayaran &amp; Piutang</h1><p>Catat pembayaran dan pantau sisa tagihan pelanggan.</p></div></div>
   {afterHeading}
   {error&&!target&&!cancelIds&&<p className="form-error" role="alert">{error}</p>}
-  <div className="payments-summary"><MetricCard label="Total piutang" value={rupiah(outstanding)} icon="debt"/><MetricCard label="Nota belum lunas" value={unpaidCount} icon="receipt"/></div>
+  <div className="payments-summary"><MetricCard label="Total piutang" value={rupiah(outstanding)} icon="debt" tone="orange" caption="Sisa tagihan seluruh nota"/><MetricCard label="Nota belum lunas" value={unpaidCount} icon="receipt" tone="blue" caption="Menunggu pelunasan pelanggan"/><MetricCard label="Pembayaran diterima" value={rupiah(receivedTotal)} icon="payment" tone="green" caption="Total pembayaran masuk"/><MetricCard label="Nota lunas" value={paidCount} icon="check" tone="violet" caption="Tagihan sudah terbayar"/></div>
   <section className="panel payments-panel" aria-labelledby="receivables-heading">
    <div className="panel-heading"><div><h2 id="receivables-heading"><Users size={18} aria-hidden="true"/>Rekap piutang</h2><p>Pilih menu tiga titik untuk detail dan pembayaran.</p></div><span className="count-badge">{filtered.length} rekap</span></div>
    <div className="payments-search payments-recap-search"><label className="field"><span>Cari pelanggan atau nomor nota</span><div className="service-search-control"><Search size={17} aria-hidden="true"/><input placeholder="Nama pelanggan atau nomor nota" value={search} onChange={e=>setSearch(e.target.value)}/></div></label><label className="field"><span>Tampilkan</span><AppSelect aria-label="Tampilkan" value={view} onChange={e=>setView(e.target.value as typeof view)}><option value="unpaid">Belum lunas</option><option value="all">Semua nota dan riwayat</option></AppSelect></label></div>
@@ -97,20 +102,40 @@ export function PaymentsPage({ afterHeading }: { afterHeading?: ReactNode } = {}
     <td className="receivable-actions"><ActionMenu label={'Tindakan piutang '+g.name} items={menuItems(g)}/></td>
    </tr>)}</tbody></table></div>:<div className="empty-state"><Wallet size={28} aria-hidden="true"/><h3>{query?'Rekap tidak ditemukan':view==='unpaid'?'Tidak ada piutang':'Belum ada nota'}</h3><p>{query?'Coba nama pelanggan atau nomor nota lain.':view==='unpaid'?'Pilih Semua nota dan riwayat untuk melihat pembayaran sebelumnya.':'Nota akan muncul setelah disimpan.'}</p></div>}
   </section>
-  {selectedGroup&&panel&&!target&&!cancelIds&&!detail&&<PaymentGroupDialog group={selectedGroup} mode={panel.mode} onClose={()=>setPanel(null)} onDetail={t=>setDetailId(t.id)} onAdd={openAdd} onCancel={openCancel}/>}
+  </>}
+  {selectedGroup&&panel&&!target&&!cancelIds&&!detail&&<PaymentGroupDialog group={selectedGroup} mode={panel.mode} onClose={()=>{setPanel(null);onClose?.()}} onDetail={t=>setDetailId(t.id)} onAdd={openAdd} onCancel={openCancel}/>}
   {detail&&<div className="preview-overlay"><section className="receipt-preview-modal" role="dialog" aria-modal="true" aria-label="Detail nota"><div className="receipt-preview-body"><ReceiptView document={createReceiptDocument(detail,settings)}/></div><div className="invoice-actions"><Button variant="outline" onClick={()=>setDetailId(null)}>Tutup detail</Button><Button variant="outline" onClick={()=>{setDetailId(null);const g=groups.find(g=>g.transactions.some(t=>t.id===detail.id));if(g)setPanel({key:g.key,mode:'history'})}}>Riwayat pembayaran</Button></div></section></div>}
-  {target&&<div className="preview-overlay"><section className="preview-paper" role="dialog" aria-modal="true" aria-label="Catat pembayaran">
-   <h2>Catat pembayaran</h2><p>{target.id} / Sisa {rupiah(debt(target))}</p>
-   <label className="field"><span>Jumlah (Rupiah)</span><NumberInput min="1" max={debt(target)} step="1" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
-   <label className="field"><span>Tanggal pembayaran</span><input type="date" value={paymentDate} onChange={e=>setPaymentDate(e.target.value)}/></label>
-   <label className="field"><span>Metode</span><AppSelect value={method} onChange={e=>setMethod(e.target.value as Payment['method'])}><option>Tunai</option><option>Transfer</option></AppSelect></label>
-   {error&&<p role="alert" className="form-error">{error}</p>}
-   <div className="invoice-actions"><Button variant="outline" disabled={busy} onClick={()=>setTargetId(null)}>Batal</Button><Button disabled={busy||!validPayment} onClick={()=>void addPayment()}>{busy?'Menyimpan...':'Simpan pembayaran'}</Button></div>
+  {target&&<div className="preview-overlay"><section className="w-full max-w-[420px] rounded-2xl bg-white shadow-2xl overflow-hidden grid" role="dialog" aria-modal="true" aria-label="Catat pembayaran">
+   <header className="px-5 pt-4 pb-3 border-b border-slate-100">
+    <h2 className="text-lg font-bold text-[#1e3a5f]">Catat pembayaran</h2>
+    <p className="mt-0.5 text-xs text-slate-500">{target.id} · Sisa tagihan {rupiah(debt(target))}</p>
+   </header>
+   <div className="p-5 grid gap-3">
+    <label className="field"><span>Jumlah (Rupiah)</span><NumberInput min="1" max={debt(target)} step="1" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
+    <div className="grid grid-cols-2 gap-2.5">
+     <label className="field"><span>Tanggal</span><input type="date" value={paymentDate} onChange={e=>setPaymentDate(e.target.value)}/></label>
+     <label className="field"><span>Metode</span><AppSelect value={method} onChange={e=>setMethod(e.target.value as Payment['method'])}><option>Tunai</option><option>Transfer</option></AppSelect></label>
+    </div>
+    {error&&<p role="alert" className="form-error text-xs">{error}</p>}
+   </div>
+   <footer className="px-5 py-3.5 border-t border-slate-100 bg-white grid grid-cols-2 gap-2">
+    <Button variant="outline" disabled={busy} onClick={()=>setTargetId(null)}>Batal</Button>
+    <Button disabled={busy||!validPayment} onClick={()=>void addPayment()}>{busy?'Menyimpan...':'Simpan'}</Button>
+   </footer>
   </section></div>}
-  {cancelTransaction&&cancelPaymentRecord&&<div className="preview-overlay"><section className="preview-paper" role="dialog" aria-modal="true" aria-label="Batalkan pembayaran">
-   <h2>Batalkan pembayaran?</h2><p><strong>{cancelTransaction.id}</strong> / {rupiah(cancelPaymentRecord.amount)} / {cancelPaymentRecord.method}</p><p>Pembayaran tetap tersimpan dalam riwayat dengan tanda dibatalkan. Sisa tagihan dihitung ulang.</p>
-   {error&&<p role="alert" className="form-error">{error}</p>}
-   <div className="invoice-actions"><Button variant="outline" disabled={busy} onClick={()=>setCancelIds(null)}>Kembali</Button><Button disabled={busy} onClick={()=>void cancelPayment()}>{busy?'Menyimpan...':'Konfirmasi pembatalan'}</Button></div>
+  {cancelTransaction&&cancelPaymentRecord&&<div className="preview-overlay"><section className="w-full max-w-[420px] rounded-2xl bg-white shadow-2xl overflow-hidden grid" role="dialog" aria-modal="true" aria-label="Batalkan pembayaran">
+   <header className="px-5 pt-4 pb-3 border-b border-slate-100">
+    <h2 className="text-lg font-bold text-[#1e3a5f]">Batalkan pembayaran?</h2>
+    <p className="mt-0.5 text-xs text-slate-500">{cancelTransaction.id} · {rupiah(cancelPaymentRecord.amount)} · {cancelPaymentRecord.method}</p>
+   </header>
+   <div className="p-5 grid gap-2 text-xs text-slate-600 leading-relaxed">
+    <p>Pembayaran tetap tersimpan dalam riwayat dengan tanda dibatalkan. Sisa tagihan akan dihitung ulang.</p>
+    {error&&<p role="alert" className="form-error">{error}</p>}
+   </div>
+   <footer className="px-5 py-3.5 border-t border-slate-100 bg-white grid grid-cols-2 gap-2">
+    <Button variant="outline" disabled={busy} onClick={()=>setCancelIds(null)}>Kembali</Button>
+    <Button disabled={busy} onClick={()=>void cancelPayment()}>{busy?'Menyimpan...':'Konfirmasi'}</Button>
+   </footer>
   </section></div>}
- </main>
+ </Container>
 }

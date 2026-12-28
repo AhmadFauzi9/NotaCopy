@@ -2,8 +2,10 @@ import { confirmDialog } from '../../platform/appDialog'
 import { useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
-import { ArrowLeft, Building2, BriefcaseBusiness, FileText, HardDrive, Info, KeyRound, MonitorCog, Printer, ReceiptText, Users } from 'lucide-react'
+import { ArrowLeft, Building2, BriefcaseBusiness, FileText, GraduationCap, HardDrive, Info, KeyRound, Landmark, MonitorCog, Pencil, Printer, ReceiptText, UserPlus, UserRound, Users, UserX } from 'lucide-react'
+import { AppSelect } from '../../components/ui/app-select'
 import { Button } from '../../components/ui/button'
+import type { Customer } from '../../domain/models'
 import { ServicesPage } from '../services/ServicesPage'
 import { useDemo } from '../../state/demo-context'
 import { BackupPage } from './BackupPage'
@@ -40,6 +42,7 @@ export function SettingsPage() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | null>(() => allCategories.find(category => category.id === searchParams.get('bagian'))?.id ?? (window.matchMedia('(min-width: 901px)').matches ? 'profile' : null))
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [name, setName] = useState('')
+  const [kind, setKind] = useState<Customer['kind']>('Pelanggan')
   const [id, setId] = useState('')
   const [customerMessage, setCustomerMessage] = useState('')
   const { customers, saveCustomer, deactivateCustomer } = useDemo()
@@ -53,6 +56,14 @@ export function SettingsPage() {
     setSearchParams(next ? { bagian:next } : {}, { replace:true })
   }
 
+  const customerIcon = (kind: string) => {
+    const normalized = kind.toLowerCase()
+    if (normalized.includes('sekolah') || normalized.includes('kampus')) return <GraduationCap size={17} aria-hidden="true"/>
+    if (normalized.includes('kantor')) return <Building2 size={17} aria-hidden="true"/>
+    if (normalized.includes('instansi') || normalized.includes('dinas')) return <Landmark size={17} aria-hidden="true"/>
+    return <UserRound size={17} aria-hidden="true"/>
+  }
+
   const content = (category: CategoryId) => {
     if (category === 'profile') return <ProfileSettingsPage embedded onDirtyChange={setHasUnsavedChanges}/>
     if (category === 'services') return <ServicesPage onDirtyChange={setHasUnsavedChanges} focus="services" initialServiceId={searchParams.get('layanan') ?? undefined} initialPaper={searchParams.get('kertas') ?? undefined} focusWholesale={location.hash === '#harga-grosir'}/>
@@ -62,13 +73,14 @@ export function SettingsPage() {
     if (category === 'backup') return <BackupPage/>
     if (category === 'license') return <LicensePage/>
     if (category === 'about') return <section className="settings-about"><h3>NotaCopy</h3><p>Versi 0.1.0 · Nota untuk usaha fotokopi dan print.</p><span className="badge blue">Aplikasi offline</span></section>
+    const activeCustomers = customers.filter(customer => customer.active)
     return <section className="settings-customer-panel">
-      <div className="settings-customer-form"><h3>Pelanggan baru / ubah pelanggan</h3><label className="field"><span>Nama pelanggan</span><input value={name} onChange={event => setName(event.target.value)} placeholder="Contoh: Toko Sinar"/></label>
-        <div className="settings-customer-actions"><Button disabled={!name.trim()} onClick={async () => { if (await saveCustomer({ id: id || crypto.randomUUID(), name: name.trim(), kind: customers.find(customer => customer.id === id)?.kind ?? 'Pelanggan', phone: customers.find(customer => customer.id === id)?.phone, active: true })) { setName(''); setId(''); setCustomerMessage('Pelanggan tersimpan.') } }}><Users size={15}/>Simpan pelanggan</Button>{id && <Button variant="outline" onClick={() => { setId(''); setName('') }}>Batal ubah</Button>}</div>
+      <div className="settings-customer-form"><h3 className="flex items-center gap-2"><UserPlus size={16} className="text-blue-600 shrink-0" aria-hidden="true"/>Pelanggan baru / ubah pelanggan</h3><label className="field"><span>Nama pelanggan</span><input value={name} onChange={event => setName(event.target.value)} placeholder="Contoh: Toko Sinar"/></label><label className="field"><span>Jenis pelanggan</span><AppSelect value={kind} onChange={event => setKind(event.target.value as Customer['kind'])}><option value="Pelanggan">Perorangan</option><option value="Sekolah">Sekolah</option><option value="Kantor">Kantor</option><option value="Instansi">Instansi</option></AppSelect></label>
+        <div className="settings-customer-actions"><Button disabled={!name.trim()} onClick={async () => { if (await saveCustomer({ id: id || crypto.randomUUID(), name: name.trim(), kind, phone: customers.find(customer => customer.id === id)?.phone, active: true })) { setName(''); setKind('Pelanggan'); setId(''); setCustomerMessage('Pelanggan tersimpan.') } }}><Users size={15}/>Simpan pelanggan</Button>{id && <Button variant="outline" onClick={() => { setId(''); setName(''); setKind('Pelanggan') }}>Batal ubah</Button>}</div>
       </div>
       {customerMessage && <p role="status" className="settings-success">{customerMessage}</p>}
-      <div className="settings-customer-directory"><h3>Daftar pelanggan</h3><div className="settings-customer-list">{customers.filter(customer => customer.active).map(customer => <article className="customer-setting-row" key={customer.id}><div><strong>{customer.name}</strong><small>{customer.kind}{customer.phone ? ` · ${customer.phone}` : ''}</small></div><Button variant="outline" className="action-edit" onClick={() => { setId(customer.id); setName(customer.name) }}>Ubah</Button><Button variant="outline" className="action-danger" onClick={async () => { if (await confirmDialog('Nonaktifkan pelanggan?', 'Histori transaksi tetap tersimpan.', 'Nonaktifkan')) void deactivateCustomer(customer.id) }}>Nonaktifkan</Button></article>)}</div>
-      {!customers.some(customer => customer.active) && <p className="settings-empty">Belum ada pelanggan tersimpan. Nama pelanggan tetap opsional saat membuat nota.</p>}</div>
+      <div className="settings-customer-directory"><div className="settings-customer-directory-head"><h3 className="flex items-center gap-2"><Users size={16} className="text-blue-600 shrink-0" aria-hidden="true"/>Daftar pelanggan</h3><span className="count-badge">{activeCustomers.length} aktif</span></div><div className="settings-customer-list">{activeCustomers.map(customer => <article className="customer-setting-row" key={customer.id}><span className="customer-setting-icon">{customerIcon(customer.kind)}</span><div className="customer-setting-copy"><strong>{customer.name}</strong><small>{customer.kind === 'Pelanggan' ? 'Perorangan' : customer.kind}{customer.phone ? ` · ${customer.phone}` : ''}</small></div><div className="customer-setting-actions"><Button variant="outline" size="compact" className="action-edit gap-1.5" aria-label={`Ubah ${customer.name}`} title="Ubah pelanggan" onClick={() => { setId(customer.id); setName(customer.name); setKind(customer.kind) }}><Pencil size={14} aria-hidden="true"/><span className="customer-action-label">Ubah</span></Button><Button variant="outline" size="compact" className="action-danger gap-1.5" aria-label={`Nonaktifkan ${customer.name}`} title="Nonaktifkan pelanggan" onClick={async () => { if (await confirmDialog('Nonaktifkan pelanggan?', 'Histori transaksi tetap tersimpan.', 'Nonaktifkan')) void deactivateCustomer(customer.id) }}><UserX size={14} aria-hidden="true"/><span className="customer-action-label">Nonaktifkan</span></Button></div></article>)}</div>
+      {!activeCustomers.length && <p className="settings-empty">Belum ada pelanggan tersimpan. Nama pelanggan tetap opsional saat membuat nota.</p>}</div>
     </section>
   }
 

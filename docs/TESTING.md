@@ -1047,3 +1047,6 @@ required-customer-smoke.mjs PASS399/768/1440 mode draft/final: nama kosong/spasi
 
 ### Laporan pengguna W01-W04 - 28 Desember 2026
 Pengguna melalui lampiran melaporkan W01responsif PASS, W02paketlayanan/Kalkulator PASS (tambahan templateSmartInput diminta), W03pembayaran/opsitambahan langkah1-7 PASS, W04detailnota PASS. Dicatat pada HASIL_UJI_MANUAL_PENUTUPAN.csv dengan provenance laporanpengguna, perangkat/build/waktuuji tidakdicantumkan. Tidak mengklaim seluruhcontohchat teruji. TEMPLATE_PERCAKAPAN_SMART_INPUT.md menyediakan16kelompokcontoh. N01-N13 ditunda pengguna dan tetapBELUMDIUJI; T08tidakditutup. Tidakbuildnative atau ujisuitebaru pada tugasdokumentasi.
+
+### Kembali dari riwayat pembayaran - 28 Desember 2026
+payment-history-return-smoke.mjs PASS399/768/1440: TransaksiBelumlunas+searchAlya -> Detail -> Riwayat -> Tutup/X kembali detailnota, kemudian Tutupdetail kembali daftar dengan filter/search sama. Batalkanpembayaran lalu Kembali tidakmengubah total, satu dialog dan route/transaksi tetap. TabPembayaran&piutang existing tetapbekerja dan menutup panel tetap padatabasal. Typecheck/lint/291tes/frontendbuild PASS; screenshot docs/testing/payment-history-return/. Bukan ujinativeOS atau transaksiusaha.

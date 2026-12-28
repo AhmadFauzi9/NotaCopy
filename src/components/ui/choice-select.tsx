@@ -63,12 +63,16 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
     maxHeight: Math.min(280, Math.max(120, openUp ? spaceAbove : spaceBelow)),
    })
   }
+  const onScroll = (event: Event) => {
+   if (event.target && menuRef.current?.contains(event.target as Node)) return
+   setOpen(false)
+  }
   update()
   window.addEventListener('resize', update)
-  window.addEventListener('scroll', update, true)
+  window.addEventListener('scroll', onScroll, true)
   return () => {
    window.removeEventListener('resize', update)
-   window.removeEventListener('scroll', update, true)
+   window.removeEventListener('scroll', onScroll, true)
   }
  }, [isMobile, open])
 

@@ -5,10 +5,21 @@ export function FilterCarousel({ children }: { children: ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const centerActive = () => {
+      const target = containerRef.current?.querySelector('.order-status-filters')
+      const active = target?.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]')
+      if (active) {
+        active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+      }
+    }
+    centerActive()
     const target = containerRef.current?.querySelector('.order-status-filters')
-    const active = target?.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]')
-    if (active) {
-      active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+    const observer = typeof ResizeObserver !== 'undefined' && target ? new ResizeObserver(centerActive) : null
+    if (observer && target) observer.observe(target)
+    window.addEventListener('resize', centerActive)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', centerActive)
     }
   })
 

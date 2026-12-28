@@ -7,8 +7,8 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (!open || !trigger.current || !panel.current) return
+  const positionPanel = () => {
+    if (!trigger.current || !panel.current) return false
     const viewport = window.visualViewport
     const top = viewport?.offsetTop ?? 0
     const left = viewport?.offsetLeft ?? 0
@@ -16,12 +16,22 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
     const bottomNav = document.querySelector('.bottom-nav')?.getBoundingClientRect().height ?? 0
     const bottom = top + (viewport?.height ?? innerHeight) - bottomNav - 8
     const anchor = trigger.current.getBoundingClientRect()
+    if (anchor.bottom < top + 4 || anchor.top > bottom) {
+      setOpen(false)
+      return false
+    }
     const element = panel.current
     element.style.maxHeight = `${Math.max(100, bottom - top - 16)}px`
     element.style.width = `${Math.min(element.offsetWidth, width - 16)}px`
     element.style.left = `${Math.max(left + 8, Math.min(anchor.right - element.offsetWidth, left + width - element.offsetWidth - 8))}px`
-    element.style.top = `${Math.max(top + 8, Math.min(anchor.bottom + 4, bottom - element.offsetHeight))}px`
-    element.querySelector<HTMLButtonElement>('[role=menuitem]')?.focus({ preventScroll: true })
+    const openUp = anchor.bottom + 4 + element.offsetHeight > bottom && anchor.top - top > bottom - anchor.bottom
+    const preferredTop = openUp ? anchor.top - 4 - element.offsetHeight : anchor.bottom + 4
+    element.style.top = `${Math.max(top + 8, Math.min(preferredTop, bottom - element.offsetHeight))}px`
+    return true
+  }
+  useLayoutEffect(() => {
+    if (!open || !positionPanel()) return
+    panel.current?.querySelector<HTMLButtonElement>('[role=menuitem]')?.focus({ preventScroll: true })
   }, [open])
   useEffect(() => {
     if (!open) return
@@ -31,11 +41,25 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
     }
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.current?.focus({ preventScroll: true }) } }
     const resize = () => setOpen(false)
+    const onScroll = (event: Event) => {
+      const target = event.target as Node | null
+      if (target && panel.current?.contains(target)) return
+      setOpen(false)
+    }
     document.addEventListener('pointerdown', close)
     document.addEventListener('keydown', escape)
     window.addEventListener('resize', resize)
+    window.addEventListener('scroll', onScroll, true)
     window.visualViewport?.addEventListener('resize', resize)
-    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape); window.removeEventListener('resize', resize); window.visualViewport?.removeEventListener('resize', resize) }
+    window.visualViewport?.addEventListener('scroll', onScroll)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', escape)
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('scroll', onScroll, true)
+      window.visualViewport?.removeEventListener('resize', resize)
+      window.visualViewport?.removeEventListener('scroll', onScroll)
+    }
   }, [open])
   return <><button type="button" ref={trigger} className="transaction-menu-trigger" aria-label={label} title="Tindakan nota" aria-haspopup="menu" aria-expanded={open} onClick={e => { e.stopPropagation(); setOpen(!open) }}><EllipsisVertical size={20}/></button>
     {open && createPortal(<div ref={panel} className="app-action-menu" role="menu" aria-label="Tindakan nota" onClick={e => e.stopPropagation()} onKeyDown={e => {
