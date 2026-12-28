@@ -38,7 +38,7 @@ export function ProfileSettingsPage({ onDirtyChange, embedded = false }: { onDir
     setMessage(saved ? 'Profil usaha tersimpan.' : 'Profil usaha gagal disimpan.')
     if (saved) onDirtyChange?.(false)
   }
-  return <div className="settings-form-stack">{!embedded && <div className="page-heading"><div><div className="eyebrow">USAHA</div><h1>Profil usaha</h1><p>Identitas usaha dan nomor nota.</p></div></div>}
+  return <div className={`settings-form-stack${embedded ? '' : ' page-content'}`}>{!embedded && <div className="page-heading"><div><div className="eyebrow">USAHA</div><h1>Profil usaha</h1><p>Identitas usaha dan nomor nota.</p></div></div>}
     <section className="settings-form-section">
       <div className="settings-section-title"><Building2 size={18}/><div><h3>Identitas usaha</h3><p>Informasi ini dipakai pada NotaCopy dan nota pelanggan.</p></div></div>
       <div className="settings-form-grid">
@@ -161,7 +161,7 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
   }
   const previewSettings = useMemo(() => ({ ...settings, businessProfile: { ...settings.businessProfile, logoDataUrl: draft.businessProfile.logoDataUrl }, receiptTemplate: template }), [settings, draft.businessProfile.logoDataUrl, template])
   const receipt = createReceiptDocument(previewTransaction, previewSettings)
-  return <div className="receipt-designer-page">{!embedded && <div className="page-heading"><div><div className="eyebrow">PREFERENSI</div><h1>Desain nota</h1><p>Atur bentuk nota yang terlihat oleh pelanggan.</p></div></div>}<div className="receipt-designer-workspace">
+  return <div className={`receipt-designer-page${embedded ? '' : ' page-content'}`}>{!embedded && <div className="page-heading"><div><div className="eyebrow">PREFERENSI</div><h1>Desain nota</h1><p>Atur bentuk nota yang terlihat oleh pelanggan.</p></div></div>}<div className="receipt-designer-workspace">
     <section className="settings-form-section receipt-designer-config">
       <div className="settings-section-title"><span className="settings-section-icon">Aa</span><div><h3>Isi dan ukuran nota</h3><p>Atur nota yang dipakai untuk preview, cetak, dan PDF.</p></div></div>
       <div className="receipt-config-controls">

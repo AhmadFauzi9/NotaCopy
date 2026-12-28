@@ -337,7 +337,7 @@ pub async fn verify_database(destination: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Replaces only application data tables in one SQLite transaction. Migration
+/// Adds missing backup records, preserving current aggregates atomically. Migration
 /// bookkeeping remains owned by the installed application version.
 pub async fn restore_snapshot(pool: &SqlitePool, source: &Path) -> Result<(), String> {
     verify_database(source).await?;
@@ -388,6 +388,58 @@ pub async fn restore_snapshot(pool: &SqlitePool, source: &Path) -> Result<(), St
     restore_prepared(pool, source).await
 }
 
+// Catalog JSON is the UI source of truth; merge its records as well as SQL rows.
+async fn merge_catalog(connection: &mut sqlx::SqliteConnection) -> Result<(), String> {
+    let current: Option<String> =
+        sqlx::query_scalar("SELECT value_json FROM main.app_settings WHERE key='catalog'")
+            .fetch_optional(&mut *connection)
+            .await
+            .map_err(|e| e.to_string())?;
+    let backup: Option<String> =
+        sqlx::query_scalar("SELECT value_json FROM restore_db.app_settings WHERE key='catalog'")
+            .fetch_optional(&mut *connection)
+            .await
+            .map_err(|e| e.to_string())?;
+    if let (Some(current), Some(backup)) = (current, backup) {
+        if current == backup {
+            return Ok(());
+        }
+        let mut current: serde_json::Value =
+            serde_json::from_str(&current).map_err(|_| "Katalog saat ini tidak valid.")?;
+        let backup: serde_json::Value =
+            serde_json::from_str(&backup).map_err(|_| "Katalog cadangan tidak valid.")?;
+        for key in ["services", "paperSizes"] {
+            let old = current
+                .get_mut(key)
+                .and_then(serde_json::Value::as_array_mut)
+                .ok_or("Daftar katalog saat ini tidak valid.")?;
+            let incoming = backup
+                .get(key)
+                .and_then(serde_json::Value::as_array)
+                .ok_or("Daftar katalog cadangan tidak valid.")?;
+            let has_default = key == "paperSizes" && old.iter().any(|v| v["default"] == true);
+            for record in incoming {
+                let id = record["id"]
+                    .as_str()
+                    .ok_or("ID katalog cadangan tidak valid.")?;
+                if !old.iter().any(|v| v["id"].as_str() == Some(id)) {
+                    let mut record = record.clone();
+                    if has_default {
+                        record["default"] = serde_json::json!(false);
+                    }
+                    old.push(record);
+                }
+            }
+        }
+        sqlx::query("UPDATE main.app_settings SET value_json=? WHERE key='catalog'")
+            .bind(current.to_string())
+            .execute(&mut *connection)
+            .await
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 async fn restore_prepared(pool: &SqlitePool, source: &Path) -> Result<(), String> {
     verify_database(source).await?;
     let source_text = source
@@ -410,70 +462,22 @@ async fn restore_prepared(pool: &SqlitePool, source: &Path) -> Result<(), String
     }
 
     let tables = [
-        (
-            "paper_sizes",
-            "DELETE FROM main.paper_sizes",
-            "INSERT INTO main.paper_sizes SELECT * FROM restore_db.paper_sizes",
-        ),
-        (
-            "services",
-            "DELETE FROM main.services",
-            "INSERT INTO main.services SELECT * FROM restore_db.services",
-        ),
-        (
-            "service_prices",
-            "DELETE FROM main.service_prices",
-            "INSERT INTO main.service_prices SELECT * FROM restore_db.service_prices",
-        ),
-        (
-            "price_tiers",
-            "DELETE FROM main.price_tiers",
-            "INSERT INTO main.price_tiers SELECT * FROM restore_db.price_tiers",
-        ),
-        (
-            "customers",
-            "DELETE FROM main.customers",
-            "INSERT INTO main.customers SELECT * FROM restore_db.customers",
-        ),
-        (
-            "business_profile",
-            "DELETE FROM main.business_profile",
-            "INSERT INTO main.business_profile SELECT * FROM restore_db.business_profile",
-        ),
-        (
-            "receipt_settings",
-            "DELETE FROM main.receipt_settings",
-            "INSERT INTO main.receipt_settings SELECT * FROM restore_db.receipt_settings",
-        ),
-        (
-            "transactions",
-            "DELETE FROM main.transactions",
-            "INSERT INTO main.transactions SELECT * FROM restore_db.transactions",
-        ),
-        (
-            "transaction_items",
-            "DELETE FROM main.transaction_items",
-            "INSERT INTO main.transaction_items SELECT * FROM restore_db.transaction_items",
-        ),
-        (
-            "payments",
-            "DELETE FROM main.payments",
-            "INSERT INTO main.payments SELECT * FROM restore_db.payments",
-        ),
-        (
-            "transaction_history",
-            "DELETE FROM main.transaction_history",
-            "INSERT INTO main.transaction_history SELECT * FROM restore_db.transaction_history",
-        ),
-        (
-            "app_settings",
-            "DELETE FROM main.app_settings",
-            "INSERT INTO main.app_settings SELECT * FROM restore_db.app_settings",
-        ),
-        ("issued_invoice_numbers", "SELECT 1", "INSERT INTO main.issued_invoice_numbers SELECT * FROM restore_db.issued_invoice_numbers WHERE 1 ON CONFLICT(invoice_number) DO UPDATE SET purged_at = coalesce(issued_invoice_numbers.purged_at, excluded.purged_at)"),
+        "paper_sizes",
+        "services",
+        "service_prices",
+        "price_tiers",
+        "customers",
+        "business_profile",
+        "receipt_settings",
+        "transactions",
+        "transaction_items",
+        "payments",
+        "transaction_history",
+        "app_settings",
+        "issued_invoice_numbers",
     ];
     let operation = async {
-        for (table, _, _) in tables {
+        for table in tables {
             let main_columns: Vec<String> =
                 sqlx::query_scalar("SELECT name FROM pragma_table_info(?, 'main') ORDER BY cid")
                     .bind(table)
@@ -501,29 +505,11 @@ async fn restore_prepared(pool: &SqlitePool, source: &Path) -> Result<(), String
         let replace_result = async {
             let conflicts: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM main.issued_invoice_numbers a JOIN restore_db.issued_invoice_numbers b ON a.invoice_number = b.invoice_number OR a.transaction_id = b.transaction_id WHERE a.invoice_number != b.invoice_number OR a.transaction_id != b.transaction_id").fetch_one(&mut *connection).await.map_err(|e|e.to_string())?;
             if conflicts > 0 { return Err("Reservasi nomor nota bertentangan dengan cadangan. Data tidak dipulihkan.".into()); }
-            let old_requests: Vec<(String,String)> = sqlx::query_as("SELECT key,value_json FROM main.app_settings WHERE key LIKE 'invoice_request:%'").fetch_all(&mut *connection).await.map_err(|e|e.to_string())?;
             let sequences: Vec<String> = sqlx::query_scalar("SELECT value_json FROM main.app_settings WHERE key='invoice_sequence' UNION ALL SELECT value_json FROM restore_db.app_settings WHERE key='invoice_sequence'").fetch_all(&mut *connection).await.map_err(|e|e.to_string())?;
             let high_water = sequences.iter().filter_map(|s| serde_json::from_str::<i64>(s).ok()).max().unwrap_or(1).max(1);
-            for (_, delete, _) in [
-                tables[8], tables[9], tables[10], tables[7], tables[3], tables[2], tables[1],
-                tables[0], tables[4], tables[5], tables[6], tables[11],
-            ] {
-                sqlx::query(delete)
-                    .execute(&mut *connection)
-                    .await
-                    .map_err(|error| error.to_string())?;
-            }
-            for (_, _, insert) in tables {
-                sqlx::query(insert)
-                    .execute(&mut *connection)
-                    .await
-                    .map_err(|error| error.to_string())?;
-            }
-            for (key,value) in old_requests {
-                let existing: Option<String> = sqlx::query_scalar("SELECT value_json FROM main.app_settings WHERE key=?").bind(&key).fetch_optional(&mut *connection).await.map_err(|e|e.to_string())?;
-                if existing.is_some_and(|stored| stored != value) { return Err("Referensi permintaan nomor nota bertentangan dengan cadangan.".into()); }
-                sqlx::query("INSERT OR IGNORE INTO main.app_settings(key,value_json,updated_at) VALUES (?,?,datetime('now'))").bind(key).bind(value).execute(&mut *connection).await.map_err(|e|e.to_string())?;
-            }
+            sqlx::raw_sql(include_str!("restore_merge.sql"))
+                .execute(&mut *connection).await.map_err(|error| format!("Data cadangan tidak dapat digabungkan tanpa konflik: {error}"))?;
+            merge_catalog(&mut connection).await?;
             sqlx::query("INSERT INTO main.app_settings(key,value_json,updated_at) VALUES ('invoice_sequence',?,datetime('now')) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json").bind(high_water.to_string()).execute(&mut *connection).await.map_err(|e|e.to_string())?;
             sqlx::query("UPDATE main.issued_invoice_numbers SET purged_at=NULL WHERE transaction_id IN (SELECT id FROM main.transactions)").execute(&mut *connection).await.map_err(|e|e.to_string())?;
             sqlx::query("INSERT INTO main.issued_invoice_numbers(invoice_number,transaction_id,issued_at) SELECT invoice_number,id,created_at FROM main.transactions WHERE is_draft=0 ON CONFLICT(invoice_number) DO NOTHING").execute(&mut *connection).await.map_err(|e|e.to_string())?;

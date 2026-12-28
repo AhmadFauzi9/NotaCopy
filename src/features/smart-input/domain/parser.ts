@@ -94,6 +94,8 @@ export function parseItem(source: string, catalog: SmartCatalog): ItemProposal {
     if (p.side === 'single') p.double = '0'
     if (p.side === 'duplex') p.single = '0'
     p.quantity = sheets || text.match(/(\d+) (?:buah|buku|satuan|dokumen|jilid)/)?.[1] || amount(withoutPaper.replace(/\b[12] sisi\b/g, ''))
+    if(p.side==='single'&&!p.single)p.single=p.quantity
+    if(p.side==='duplex'&&!p.double)p.double=p.quantity
   }
   if (catalog.services.find(s => s.id === p.serviceId)?.kind === 'unit') p.quantity = p.pages || p.quantity || amount(withoutPaper)
   if (/-\d|\d[.,]\d/.test(text)) p.issue = 'Jumlah harus bilangan bulat. Periksa angka pada pesan.'

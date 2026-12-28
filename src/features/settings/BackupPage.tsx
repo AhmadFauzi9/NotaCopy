@@ -1,4 +1,13 @@
+import {feedback,rememberRestoreFeedback} from '../../platform/feedback'
+import {backupFileName} from '../../domain/backupFileName'
 import { AppSelect } from '../../components/ui/app-select'
+import {RestoreMergePreview} from './RestoreMergePreview'
+import {AndroidDrivePreview} from './AndroidDrivePreview'
+import {driveBrowserEnabled} from '../../platform/googleDriveBackup'
+import {GoogleDriveBackupPanel} from './GoogleDriveBackupPanel'
+import {NativeDriveBackupPanel} from './NativeDriveBackupPanel'
+import {nativeDriveBackup} from '../../platform/nativeDriveBackup'
+import {registerDataRefresh} from '../../platform/dataRefresh'
 import { confirmDialog } from '../../platform/appDialog'
 import { useCallback, useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
@@ -29,6 +38,8 @@ export function BackupPage() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [nativeDrive,setNativeDrive]=useState(false)
+  useEffect(()=>{if(!native)return;let active=true;void nativeDriveBackup.available().then(result=>{if(active)setNativeDrive(result.available)}).catch(()=>{});return()=>{active=false}},[native])
 
   const refresh = useCallback(async () => {
     if (!native) return
@@ -37,6 +48,7 @@ export function BackupPage() {
     setConfig(next)
     setItems(backups)
   }, [native])
+  useEffect(()=>registerDataRefresh(refresh),[refresh])
   useEffect(() => {
     if (!native) return
     let active = true
@@ -46,36 +58,40 @@ export function BackupPage() {
     return () => { active = false }
   }, [native, reportError])
 
+  const refreshAfterAction=async()=>{try{await refresh()}catch{feedback.warning('Tindakan selesai, tetapi riwayat belum dapat dimuat ulang.','backup-history')}}
+
   const saveConfig = async (next: BackupConfig) => {
     if (!native) return
-    setBusy(true); setError(''); setMessage('')
+    setBusy(true); setError(''); setMessage('');feedback.pending('Sedang memproses cadangan.','local-backup')
     try {
       const saved = await invoke<BackupConfig>('save_backup_config', { config: next })
       setConfig(current => ({ ...current, ...saved }))
-      setMessage('Pengaturan cadangan tersimpan.')
-      await refresh()
-    } catch (reason) { setError(`Pengaturan gagal disimpan: ${String(reason)}`) }
+      setMessage('Pengaturan cadangan tersimpan.');feedback.success('Pengaturan cadangan tersimpan.','local-backup')
+      await refreshAfterAction()
+    } catch (reason) { setError(`Pengaturan gagal disimpan: ${String(reason)}`);feedback.error(`Pengaturan gagal disimpan: ${String(reason)}`,'local-backup') }
     finally { setBusy(false) }
   }
+
+  const handleDialogTask=async(task:()=>Promise<void>)=>{try{await task()}catch(reason){feedback.error('Tindakan belum dapat dilanjutkan. '+String(reason),'local-backup')}}
 
   const chooseDirectory = async () => {
     if (!native) return
     const selected = await open({ directory: true, multiple: false, title: 'Pilih folder cadangan' })
     if (typeof selected === 'string') await saveConfig({ ...config, directory: selected })
+    else feedback.info('Pemilihan folder dibatalkan.','local-backup')
   }
 
   const createBackup = async () => {
     if (!native) return
-    const date = new Date().toISOString().slice(0, 10)
     const extension = android ? 'notacopy' : 'sqlite'
-    const path = await save({ title: 'Simpan cadangan NotaCopy', defaultPath: `NotaCopy-cadangan-${date}.${extension}`, filters: [{ name: 'Cadangan NotaCopy', extensions: [extension] }] })
-    if (!path) return
-    setBusy(true); setError(''); setMessage('')
+    const path = await save({ title: 'Simpan cadangan NotaCopy', defaultPath: backupFileName('NotaCopy-cadangan',extension), filters: [{ name: 'Cadangan NotaCopy', extensions: [extension] }] })
+    if (!path) {feedback.info('Pembuatan cadangan dibatalkan.','local-backup');return}
+    setBusy(true); setError(''); setMessage('');feedback.pending('Sedang memproses cadangan.','local-backup')
     try {
       const result = await invoke<{ path: string; bytes: number; createdAtUnix: number }>('create_local_backup', { path })
-      setMessage(`Cadangan berhasil dibuat (${sizeLabel(result.bytes)}).`)
-      await refresh()
-    } catch (reason) { setError(`Cadangan gagal dibuat: ${String(reason)}`) }
+      setMessage(`Cadangan berhasil dibuat (${sizeLabel(result.bytes)}).`);feedback.success('Cadangan berhasil dibuat dan diperiksa.','local-backup')
+      await refreshAfterAction()
+    } catch (reason) { setError(`Cadangan gagal dibuat: ${String(reason)}`);feedback.error(`Cadangan gagal dibuat: ${String(reason)}`,'local-backup') }
     finally { setBusy(false) }
   }
 
@@ -83,23 +99,28 @@ export function BackupPage() {
     if (!native) return
     const extension = android ? 'notacopy' : 'sqlite'
     const selected = await open({ multiple: false, title: 'Pilih file cadangan', filters: [{ name: 'Cadangan NotaCopy', extensions: [extension] }] })
-    if (typeof selected !== 'string') return
-    const confirmed = await confirmDialog('Pulihkan data', 'Data saat ini diganti isi cadangan; nota yang dahulu dihapus bisa kembali. Reservasi nomor nota tetap dipertahankan dan cadangan pengaman dibuat terlebih dahulu. Lanjutkan?')
-    if (!confirmed) return
-    setBusy(true); setError(''); setMessage('')
+    if (typeof selected !== 'string') {feedback.info('Pemilihan cadangan dibatalkan.','local-backup');return}
+    const confirmed = await confirmDialog('Pulihkan data', 'Data dari backup yang belum ada akan ditambahkan. Nota, draft, pembayaran, dan pengaturan yang sudah ada tetap memakai versi sekarang. Cadangan pengaman dibuat terlebih dahulu. Jika nomor nota atau hubungan data bertentangan, pemulihan dibatalkan tanpa mengubah data. Lanjutkan?')
+    if (!confirmed) {feedback.info('Pemulihan dibatalkan. Data tetap seperti semula.','local-backup');return}
+    setBusy(true); setError(''); setMessage('');feedback.pending('Sedang memproses cadangan.','local-backup')
     try {
       const result = await invoke<{ restored: boolean; safetyBackup: string }>('restore_local_backup', { path: selected })
+      if(!result.restored)throw new Error('Pemulihan belum selesai. Data belum dianggap berhasil dipulihkan.')
       setMessage(`Data berhasil dipulihkan. Cadangan pengaman: ${result.safetyBackup}`)
-      await refresh()
+      rememberRestoreFeedback()
       window.location.reload()
-    } catch (reason) { setError(`Pemulihan gagal: ${String(reason)}`) }
+    } catch (reason) { setError(`Pemulihan gagal: ${String(reason)}`);feedback.error(`Pemulihan gagal: ${String(reason)}`,'local-backup') }
     finally { setBusy(false) }
   }
 
+  if(!native&&import.meta.env.DEV&&new URLSearchParams(window.location.search).get('drivePreview')==='android')return <main className="settings-detail-content backup-settings"><AndroidDrivePreview/></main>
+  if(nativeDrive&&!android)return <main className="settings-detail-content backup-settings"><NativeDriveBackupPanel/></main>
   return <main className="settings-detail-content backup-settings">
-    <h3>Cadangan data</h3>
+    {nativeDrive&&android&&<NativeDriveBackupPanel platform="Android"/>}
     <p>{!native ? 'Lihat pengaturan cadangan yang tersedia di aplikasi NotaCopy.' : android ? 'Cadangan otomatis tersimpan di penyimpanan aplikasi. Cadangkan sekarang untuk mengekspor file ke lokasi pilihan Android.' : 'Simpan salinan data NotaCopy di folder pilihan Anda. Cadangan otomatis berjalan saat aplikasi terbuka.'}</p>
-    {!native && <div className="settings-inline-notice" role="note">Mode demo · fungsi cadangan dan pemulihan dinonaktifkan. Tidak ada file yang dibuat atau data yang dipulihkan.</div>}
+    {!native && <div className="settings-inline-notice" role="note">Mode browser QA · cadangan SQLite lokal dan pemulihan dinonaktifkan.{driveBrowserEnabled?' Google Drive di bawah memakai snapshot JSON data demo browser.':' Google Drive browser QA belum diaktifkan pada konfigurasi development.'}</div>}
+    {!native&&import.meta.env.DEV&&<RestoreMergePreview/>}
+    {!native&&driveBrowserEnabled&&<GoogleDriveBackupPanel/>}
     {error && <p className="form-error" role="alert"><AlertCircle size={16}/>{error}</p>}
     {message && <p className="settings-success" role="status"><CheckCircle2 size={16}/>{message}</p>}
 
@@ -112,7 +133,7 @@ export function BackupPage() {
       <section className="backup-setting-section">
         <h4>Lokasi penyimpanan</h4>
         <p>{android ? 'Penyimpanan internal NotaCopy' : config.directory ?? 'Belum dipilih'}</p>
-        {!android && <Button variant="outline" disabled={!native || busy} onClick={() => void chooseDirectory()}><FolderOpen size={16}/>Pilih folder</Button>}
+        {!android && <Button variant="outline" disabled={!native || busy} onClick={() => void handleDialogTask(chooseDirectory)}><FolderOpen size={16}/>Pilih folder</Button>}
       </section>
       <section className="backup-setting-section">
         <h4>Cadangan otomatis</h4>
@@ -122,15 +143,15 @@ export function BackupPage() {
       </section>
     </div>
 
-    <div className="backup-primary-actions"><Button disabled={!native || busy} onClick={() => void createBackup()}><HardDriveDownload size={16}/>Cadangkan sekarang</Button><Button variant="outline" disabled={!native || busy} onClick={() => void restoreBackup()}><RotateCcw size={16}/>Pulihkan data</Button></div>
+    <div className="backup-primary-actions"><Button disabled={!native || busy} onClick={() => void handleDialogTask(createBackup)}><HardDriveDownload size={16}/>Cadangkan sekarang</Button><Button variant="outline" disabled={!native || busy} onClick={() => void handleDialogTask(restoreBackup)}><RotateCcw size={16}/>Pulihkan data</Button></div>
     <small className="backup-manifest-note">{android ? 'File .notacopy berisi database dan metadata pemeriksaan dalam satu file.' : 'Simpan file .sqlite bersama file .notacopy.json dengan nama yang sama.'}</small>
 
     <section className="backup-history-section">
-      <div className="backup-history-heading"><div><h4>Riwayat cadangan</h4><p>{items.length} file {android ? 'di penyimpanan aplikasi' : 'pada folder terpilih'}</p></div><Button variant="outline" disabled={!native || busy} onClick={() => void refresh()}>Muat ulang</Button></div>
+      <div className="backup-history-heading"><div><h4>Riwayat cadangan</h4><p>{items.length} file {android ? 'di penyimpanan aplikasi' : 'pada folder terpilih'}</p></div><Button variant="outline" disabled={!native || busy} onClick={() => void refresh().then(()=>feedback.success('Riwayat cadangan diperbarui.','backup-history')).catch(reason=>feedback.error(`Riwayat gagal dimuat: ${String(reason)}`,'backup-history'))}>Muat ulang</Button></div>
       {!config.directory && <p className="backup-empty">{native ? 'Pilih folder untuk melihat riwayat dan mengaktifkan jadwal otomatis.' : 'Riwayat cadangan tersedia pada aplikasi NotaCopy.'}</p>}
       {config.directory && items.length === 0 && <p className="backup-empty">Belum ada file cadangan di folder ini.</p>}
       {items.length > 0 && <div className="backup-history-list">{items.map(item => <article className="backup-history-row" key={item.path}><span className={`backup-file-state ${item.valid ? 'valid' : 'invalid'}`}>{item.valid ? <CheckCircle2 size={16}/> : <AlertCircle size={16}/>}</span><div><strong>{item.name}</strong><small><Clock3 size={13}/>{dateLabel(item.modifiedAtUnix)} · {item.automatic ? 'Otomatis' : item.safety ? 'Pengaman' : 'Manual'}</small>{!item.valid && <small className="backup-invalid-note">Manifest tidak cocok atau tidak ada</small>}</div><span>{sizeLabel(item.bytes)}</span></article>)}</div>}
     </section>
-    <p className="backup-drive-note">Google Drive belum tersedia. Fitur ini tetap mengikuti rencana Pro pada fase berikutnya.</p>
+    {(native||!driveBrowserEnabled)&&<p className="backup-drive-note">Google Drive hanya tersedia untuk Browser QA development pada Phase 08. Integrasi native belum diaktifkan.</p>}
   </main>
 }

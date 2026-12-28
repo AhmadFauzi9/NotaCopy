@@ -1,5 +1,13 @@
 # Keputusan dan asumsi NotaCopy
 
+## Feedback tindakan dan nama cadangan - 28 Desember 2026
+
+Permintaan validasi sukses/gagal diartikan sebagai feedback hasil tindakan, tanpa mengganti business rules. Sukses simpan muncul setelah repository selesai; sukses backup setelah engine/readback/integritas selesai. Kegagalan memuat riwayat sesudah upload tidak mengubah backup berhasil menjadi gagal. Unduhan browser/cetak/berbagi memakai pesan informasi sesuai hasil yang benar-benar diketahui. Gunakan tanggal dan jam lokal dengan zona waktu serta ID pada nama backup baru, pertahankan format dan kompatibilitas nama lama. Flash restore sekali setelah reload memakai marker sementara nonsecret, tanpa menyimpan data pengguna/token pada notifikasi.
+
+## Google Drive Android QA manual — 28 Desember 2026
+
+Pengguna mengizinkan kelanjutan Android Drive. Gunakan Google Play Services AuthorizationClient/drive.file, identitas package dan SHA-1 Android QA, tanpa Client Secret/JSON Desktop, backend atau server auth code. Google mengelola persistensi izin/token cache; token hanya melewati kanal native Kotlin/Rust dan memori, tidak disimpan aplikasi atau dikirim ke React. Penanda/email akun nonsecret terpisah dari backup. Gunakan engine backup/REST yang sama dengan Windows, folder Android per perangkat dan akun, serta restore yang mempertahankan versi sekarang. Production, scheduler/WorkManager, sync, Phase 09 dan model AI tetap tidak diaktifkan. Pratinjau web harus ditinjau sebelum build APK; hasil login/transfer Android tidak diklaim dari mock/compile. Rincian: [GOAL05_PHASE08_ANDROID_QA.md](GOAL05_PHASE08_ANDROID_QA.md).
+
 ## Goal 03 - receipt, PDF dan printer Windows
 
 - `ReceiptDocument` dari transaksi tersimpan dan snapshot item menjadi sumber preview, PDF, print dan cetak ulang. Cetak ulang tidak membuat transaksi/payment baru.
@@ -228,3 +236,17 @@ Instruksi terbaru pengguna menggantikan perilaku editor sebelumnya: batas akhir 
 
 
 Ukuran kertas 27 Desember 2026: satu preset domain untuk katalog dan nota; ukuran ISO/JIS dan F4/Folio dibedakan. Pelengkapan katalog bersifat non-destruktif pada read, bukan migration/schema atau seed tarif. Harga tetap master per layanan/ukuran existing; snapshot historis tidak dihitung ulang.
+## Goal 05 Phase 08 — keputusan Windows QA, 28 Desember 2026
+
+Persetujuan terbaru pengguna membuka native Windows manual setelah Browser QA lulus; ini menggantikan larangan native pada tahap browser sebelumnya. Hybrid Automatic Backup dipilih sebagai arah arsitektur, tetapi adapter scheduler background belum diimplementasikan. Satu orkestrator `native_backup_engine` menggunakan snapshot/manifest/arsip/restore pada `backup.rs` existing; SQLite tetap sumber data, Drive hanya salinan backup. Tidak ada schema, engine perhitungan, backend, sinkronisasi, Android build atau Phase09 baru.
+
+Windows memakai OAuth Desktop terpisah, system browser + loopback sementara + PKCE, refresh sesuai kebutuhan. Credential Manager menyimpan konfigurasi Desktop dan refresh token; access token hanya memori Rust. Config OAuth diimpor melalui dialog lokal agar secret tidak melewati UI/storage database/backup. JSON kedua ternyata Web dan tidak diimpor; file terbaru berpenanda installed untuk client b24to3a2m8n96c6jg4ae2popl1fi4qoq telah valid sebagai konfigurasi Desktop. Tidak memakai Web Client sebagai fallback atau mengubah wrapper JSON.
+
+Build `drive-windows-qa` dan identifier `id.notacopy.driveqa` wajib bersamaan; aplikasi QA dan database terpisah dari usaha. Drive: root `NotaCopy QA`, subfolder identitas perangkat Windows, metadata folder per akun, ID create dicatat sebelum jaringan. Production ditolak oleh guard, belum diaktifkan. Upload sukses hanya setelah readback/checksum/SQLite valid; restore butuh konfirmasi, validasi ulang, backup pengaman dan rollback lokal existing. Tidak ada penghapusan file Drive. Putuskan Akun menghapus refresh token lokal; izin Google dapat dicabut pengguna secara terpisah. Detail: GOAL05_PHASE08_WINDOWS_QA.md.
+
+### 28 Desember 2026 — izin build APK untuk serah uji
+Permintaan terbaru pengguna mengizinkan build ulang EXE dan APK ARM64 untuk pengujian di Windows baru dan HP pribadi. Ini merupakan distribusi QA dari fitur yang sudah ada, bukan izin membuka integrasi Google Drive Android, scheduler background, sinkronisasi atau Phase09. Native Drive tetap Windows QA; Android memakai backup lokal. Panduan dan hasil perangkat baru dicatat terpisah dari verifikasi sebelumnya.
+
+## Keputusan restore — 28 Desember 2026
+
+Pengguna menyetujui **versi sekarang** ketika data yang sama berbeda dengan backup. Restore menambahkan rekaman yang belum ada, mempertahankan nota/draft dan pembayaran terbaru sebagai satu paket, serta menjaga pengaturan/katalog existing. Konflik nomor nota atau ID unik berbeda membatalkan operasi secara atomik; tidak mengganti ID atau nomor secara diam-diam. Format backup dan cadangan pengaman tetap digunakan. Lihat [RESTORE_MEMPERTAHANKAN_DATA.md](RESTORE_MEMPERTAHANKAN_DATA.md). Keputusan ini menggantikan perilaku snapshot replacement yang didokumentasikan pada batch sebelumnya.

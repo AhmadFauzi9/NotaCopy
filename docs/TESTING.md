@@ -1,5 +1,46 @@
 # Pengujian NotaCopy
 
+## Feedback tindakan dan nama backup - 28 Desember 2026
+
+PASS laporan pengguna: G01-G09 serta RESTORE BARU pada HP/akun Google nyata mengikuti MULAI_UJI_ANDROID_DRIVE.md. Berbeda dari hasil fixture browser. Laporan: [HASIL_UJI_ANDROID_DRIVE_2026_12_28.md](HASIL_UJI_ANDROID_DRIVE_2026_12_28.md).
+
+Verifikasi perubahan feedback: typecheck, lint, 337 tes frontend (43 file), build frontend PASS; peringatan chunk besar existing tetap ada. Rust Windows QA 24 PASS, 1 ignored (uji Credential Manager eksplisit). Tes nama tanggal/jam, format lama/idempotensi engine, integritas/restore/safety tetap lulus; tes engine diulang setelah penyesuaian identifikasi nama lama dan PASS. Rust Android ARM64 `cargo check --features drive-android-qa --lib` PASS tanpa membuat APK. Browser 399/768/1440: action-feedback-web-smoke (backup contoh, nama file, simpan sukses/gagal tanpa sukses palsu, tutup dan containment), native-drive-ui-smoke (fixture upload/download, batal restore, network error), android-feedback-web-smoke (nota lunas diedit, bayar tambahan dan toast sesudah navigasi, duplikat, riwayat satu nota, Smart Input) PASS. google-drive-browser-qa-smoke PASS dengan OAuth/API fixture untuk upload/readback, nama tanggal/jam, unduh identik byte, checksum/corruption, folder reuse, 401/403/offline, cancel login dan larangan persistensi token. Tidak mengulang login akun nyata. Bukti screenshot docs/testing/action-feedback dan docs/testing/native-drive-windows.
+
+Belum diverifikasi: notifikasi/nama file terbaru pada EXE/APK terpasang, flash sukses setelah reload restore native, printer/berbagi nyata, token expiry alami. Tidak menjalankan ulang Google nyata atau restore database pengguna dalam batch ini. Perubahan ditinjau web dahulu; APK yang dilaporkan PASS pengguna adalah artifact sebelum perubahan feedback ini.
+
+## Serah APK Android Drive QA setelah persetujuan web dan koreksi package
+
+- Pengguna melaporkan package OAuth diedit menjadi `id.notacopy.app.goal04qa`. Pratinjau web lima langkah sudah PASS. Client ID sama dicatat, tidak membutuhkan impor JSON/secret Android.
+- PASS ulang typecheck/lint/331 tes dan frontend build. `pnpm.cmd tauri android build --apk --target aarch64 --split-per-abi --ci --features drive-android-qa` dengan `NOTACOPY_ANDROID_QA=1` lulus release/packaging. Peringatan chunk besar, Java/Gradle/generated Android deprecated dan symlink fallback-copy tetap tercatat.
+- Verifikasi awal menemukan LOAD ELF 4 KB walau ZIP alignment lolos. `build.rs` kini memberi linker flag max/common-page-size 16384 khusus Android sesuai [panduan NDK27 Google](https://developer.android.com/guide/practices/page-sizes). Build ulang lulus. Tidak mengubah schema, rumus atau identitas package.
+- `scripts/verify-android-drive-apk.ps1`: PASS signature V2/certificate SHA-1 yang sama, package QA, ARM64, ZIP/ELF 16 KB, simbol JNI `initializeTls`, kelas Google plugin dan CertificateVerifier pada DEX, endpoint Drive serta asset frontend terbaru. Scan nama entry tidak menemukan `.env`, JSON client_secret atau file database; bukan klaim pemindaian malware.
+- APK incremental memiliki ruang kosong. Pengemasan dari output kosong memakai library/frontend release yang sama menghasilkan 16.306.518 byte (awal 26.090.690); 706 entry payload identik SHA256. Kesalahan awal path kerja pengemasan ulang dikoreksi sebelum pemindahan file; skrip verifikasi awal juga diperbaiki untuk label output `V2 Signer` apksigner. Hasil final verifikasi lulus.
+- Artifact `src-tauri/target/qa-delivery/android-drive-2026-12-28/NotaCopy-GoogleDrive-Android-QA-arm64.apk`, SHA256 `EC9ABB2BEEBC9B6EA8A1527B31742ACD6C37037F2C35BDF99B6673E152891D44`. Manifest, panduan dan CSV manual disertakan. Tidak menyertakan konfigurasi OAuth pribadi/keystore/database.
+- NOT VERIFIED: instal/update pada HP, login Google, native HTTPS handshake, upload/readback/download, restore merge nyata, restart/expiry/revoke Android. Tidak memasang aplikasi, menjalankan akun Google atau mengakses data HP pada batch ini. Windows EXE tidak dibuild ulang.
+
+## Laporan pengguna Windows baru dan persetujuan pratinjau Android Drive — 28 Desember 2026
+
+PASS dilaporkan pengguna: instal/buka Start Menu tanpa tool pengembangan (T08 baseline installer QA), OAuth Desktop/Gmail, transaksi/backup/file Drive, download dan batal restore, restart aplikasi/komputer dengan data/koneksi, internet putus dan retry. Restore snapshot lama berjalan tetapi nota pascabackup hilang; tidak menjadi hasil uji source merge terbaru, dan safety belum dikonfirmasi terpisah. Putus/hubung akun, PDF dan printer belum diuji. Lima langkah pratinjau Android Drive PASS hanya untuk data contoh web; akun/perangkat Android masih NOT VERIFIED, dengan blocker package OAuth `id.notacopy.app` tidak cocok QA `id.notacopy.app.goal04qa`. Laporan terperinci: [HASIL_PENERIMAAN_WINDOWS_DAN_ANDROID_DRIVE_2026_12_28.md](HASIL_PENERIMAAN_WINDOWS_DAN_ANDROID_DRIVE_2026_12_28.md). Hanya dokumen/CSV diperbarui, tidak menjalankan suite/build/akun nyata baru pada batch ini.
+
+## Google Drive Android QA manual — 28 Desember 2026
+
+- **PASS:** typecheck/lint, 331 Vitest / 40 file, build frontend. Peringatan chunk >500 kB tetap ada. Adapter contoh dipisahkan dari komponen untuk menyelesaikan warning Fast Refresh.
+- **PASS:** `scripts/android-drive-web-smoke.mjs`, 399/768/1440 px: panel Android, connect, upload, history, download, restore batal/setuju, disconnect/reconnect dan containment. Mock terisolasi saja, bukan akun Google atau SQLite Android nyata. Screenshot lokal `docs/testing/android-drive/preview-*.png`.
+- **PASS:** `scripts/native-drive-ui-smoke.mjs`, tiga lebar yang sama untuk regresi Windows: fixture connect/upload/download, restore batal dan pesan network error; tidak mengulang login Google akun nyata.
+- **PASS:** `cargo check --target aarch64-linux-android --features drive-android-qa --lib` pada manifest src-tauri, termasuk JNI initializer verifier TLS sistem. Pemeriksaan ulang akhir tanpa warning baru (tiga warning import/field/arg Android awal telah diselesaikan).
+- **PASS:** `cargo test --manifest-path src-tauri/Cargo.toml --lib --features drive-windows-qa`: 23 lulus, 1 tes Credential Manager tetap ignored. Engine/HTTP dan restore bersama tetap lulus. Pergantian pesan ukuran menjadi QA generik tidak mengubah algoritma.
+- **PASS:** Kotlin `compileArmDebugKotlin` akhir (19 detik), termasuk AuthorizationClient dan AAR verifier sistem yang versinya mengikuti Cargo.lock. JNI initializer Rust juga lolos cargo check ARM64. Tidak menjalankan assemble/package/install APK. Deprecation Gradle dan dua warning pada source Android generated tetap ada.
+- Hambatan harness awal: nama task Kotlin generik ambigu (diganti varian ARM existing), GRADLE_USER_HOME menunjuk folder yang tidak dapat ditulis (memakai cache user existing), CC NDK belum diarahkan dan sandbox menolak clang (pemeriksaan ulang memakai compiler existing di luar sandbox). Koordinat Maven verifier dipastikan `org.rustls`, bukan contoh README `rustls` yang tidak tersedia. Tidak memasang SDK/compiler baru atau melonggarkan validasi TLS.
+- **NOT VERIFIED:** login/izin/cancel/expiry nyata, handshake TLS JNI, upload/download/readback, folder reuse, restore, restart dan sentuhan perangkat pada Android. Client ID diberikan pengguna; package/SHA-1 sertifikat QA diperiksa lokal, konfigurasi Cloud belum dibuktikan runtime. Tidak mengakses database usaha, menghapus file Drive atau build APK. Langkah AD01–AD11: [GOAL05_PHASE08_ANDROID_QA.md](GOAL05_PHASE08_ANDROID_QA.md).
+
+## Restore mempertahankan versi sekarang — 28 Desember 2026
+
+- **PASS:** typecheck, lint, 330 Vitest / 39 file dan build frontend. Peringatan chunk besar tetap ada.
+- **PASS:** `node scripts/restore-merge-web-smoke.mjs` pada 399/768/1440 px. Contoh QA nonmutasi mempertahankan nilai/pembayaran sekarang serta nota/draft baru, menambahkan nota yang belum ada satu kali, dan tidak overflow. Screenshot lokal: `docs/testing/restore-merge/preview-*.png`. Ini bukan restore SQLite di browser.
+- **PASS:** `cargo test --manifest-path src-tauri/Cargo.toml --lib --features drive-windows-qa`: 23 lulus, 1 ignored. Tes Credential Manager yang memerlukan mutasi OS eksplisit tetap tidak dijalankan; tidak terkait aturan restore.
+- Regresi native mencakup nota yang sama dengan total/item/pembayaran/metadata/riwayat berbeda, nota/draft baru, nota hanya di backup, penggabungan katalog, restore dua kali, konflik nomor dan rollback, persistensi buka ulang. Tes lama untuk checksum rusak, schema lama v3/v4 tanpa mengubah sumber, high-water nomor, Tempat Sampah dan cadangan pengaman tetap lulus. Kegagalan awal fixture katalog v4 ditangani dengan tidak memproses ulang katalog yang identik; rangkaian Rust kemudian lulus.
+- **BELUM DIUJI:** aturan baru pada APK/Windows terpasang dan perangkat fisik. Tidak build EXE/APK atau memakai database usaha. Aturan snapshot pada laporan lama telah digantikan keputusan [RESTORE_MEMPERTAHANKAN_DATA.md](RESTORE_MEMPERTAHANKAN_DATA.md).
+
 ## Goal 03 receipt design simplification V1.3 - 25 Desember 2026
 
 - ReceiptDocument memakai nilai aktual dari snapshot untuk baris satu sisi dan dua sisi secara terpisah. Nama ukuran kertas digabung ke nama layanan satu kali saja; jumlah nol tidak dibuat baris.
@@ -1050,3 +1091,65 @@ Pengguna melalui lampiran melaporkan W01responsif PASS, W02paketlayanan/Kalkulat
 
 ### Kembali dari riwayat pembayaran - 28 Desember 2026
 payment-history-return-smoke.mjs PASS399/768/1440: TransaksiBelumlunas+searchAlya -> Detail -> Riwayat -> Tutup/X kembali detailnota, kemudian Tutupdetail kembali daftar dengan filter/search sama. Batalkanpembayaran lalu Kembali tidakmengubah total, satu dialog dan route/transaksi tetap. TabPembayaran&piutang existing tetapbekerja dan menutup panel tetap padatabasal. Typecheck/lint/291tes/frontendbuild PASS; screenshot docs/testing/payment-history-return/. Bukan ujinativeOS atau transaksiusaha.
+
+### Goal 05 Phase 08 Drive Browser QA - 28 Desember 2026
+314tes/36file PASS (23tesbaru backupmanifest+Driveadapter). Typecheck/lint/frontendbuild PASS, warningchunkexisting. google-drive-browser-qa-smoke.mjs PASS399/768/1440 dengan GoogleIdentity/Drive API TIRUAN: loginbatal/popupblocked, scopefile, akun/status, foldersekali reused, upload-readbackSHA256, riwayat/filebytesdownload, korupsiditolak, 403/401/offlineNetwork, logoutrevoke, tidakadaDELETE/tokenstorage. GISasli load dan tombolloginenabled PASS tanpa login. Akun Gmail nyata, file/folderDrive nyata, grant/revoke nyata dan expirysesiGoogle nyata BELUMDIUJI; checklistG08-01..12 di GOAL05_PHASE08_BROWSER_QA.md. Bukti docs/testing/google-drive-browser-qa/ membedakan screenshotmock dari real-unconnected. Tidaknative/buildEXE/APK/productionDB.
+
+### Bukti manual akun Google nyata - 28 Desember 2026
+Bukti pengguna: screenshotakunTerhubung dan uploadberhasil+riwayat; duaJSON dengan versi(1) dinyatakan dariDrive. Keduanya identical10352bytes, SHA256a84828ffc6e803a3accb351162c0dd4fd2c6dd2f87702c64d0bb95661024b48d. Payload8773byte sesuai manifest/checksum; validateBrowserBackup aplikasi menerima kedua file;6transaksi,3pelanggan,7layanan,25kertas. Tidakmenyalinrawfile keGit. PASS koneksi/1uploadreadback/integritasunduhanDrive berbasislaporan+file, bukanmengklaimtesterotomatis login. TombolUnduh&periksaaktual, folderganda/reconnect/expiry/offline serta cocoknilai bisnis lengkap masihbelumdikonfirmasi. Detail tabelhasil di GOAL05_PHASE08_BROWSER_QA.md. Tidakbuildnative/restore/push atau ujisuitebaru.
+
+## Goal 05 Phase 08 — Windows Drive QA, 28 Desember 2026
+
+| Pemeriksaan | Status | Cakupan aktual |
+| --- | --- | --- |
+| Typecheck, lint, 314 Vitest/36 file, build frontend | PASS | Bundle besar existing masih berupa warning |
+| Cargo check featureQA dan fmt | PASS | Windows target lokal |
+| Rust suite | PASS | 22 PASS + 1 ignored; arsip .notacopy, safety/restore, checksum, metadata perangkat, pemetaan API/network; rollback existing tetap lulus |
+| Windows Credential Manager | PASS | Tes ignored dijalankan terpisah pada konteks pengguna Windows: tulis/baca ulang/hapus satu entri dummy acak. Percobaan sandbox awal FAIL akses, tidak dianggap bug teratasi dengan plaintext |
+| Panel browser 399/768/1440 | PASS | IPC fixture, bukan Google: upload/download, batal restore tanpa aksi, error jaringan dan overflow |
+| Executable Windows QA nyata | PASS | Buildfeature+identifier/path id.notacopy.driveqa, panelnative, scheduler nonaktif, restore tanpa konfirmasi ditolak |
+| Build NSIS Windows QA | PASS | 4.44 MiB; belum memasang installer |
+| Jenis konfigurasi OAuth terakhir | PASS | JSON installed/Desktop client b24to3a2m8n96c6jg4ae2popl1fi4qoq, tanpa menampilkan secret. Dua client Web sebelumnya tidak dipakai |
+| Impor konfigurasi melalui dialog | PASS | Dilakukan pengguna pada aplikasi; runtime configured=true dan credential tersimpan |
+| Login Google native nyata | PASS | Pengguna menyelesaikan consent Desktop; operasi Drive nyata berhasil. Pembatalan login nyata belum diuji |
+| Upload/readback/download/riwayat/folderreuse Google native nyata | PASS | Arsip192827byte, checksum arsip+SQLite valid, download identik; folder/device tetap. File uji tidak dihapus |
+| Restart akun dan refresh token | PASS | Proses QA baru tanpa access token memori berhasil memuat riwayat Google tanpa login; folder/device sama dan credential bertahan setelah restore |
+| Kedaluwarsa alami/revoke/cancel login Google | NOT VERIFIED | Belum menunggu expiry alami atau mencabut izin akun nyata; error401/403 dan jaringan lokal diuji |
+| Internet terputus saat Google upload/download | NOT VERIFIED | Refused network/HTTP error lokal diuji; koneksi Google nyata belum |
+| Restore final melalui UI native | PASS | Pengguna menekan konfirmasi; aplikasi memuat ulang tanpa error, arsip pengaman tipe safety valid, credential tetap ada. Pergantian isi+rollback diuji engine DBsementara |
+| Kegagalan restore di perangkat nyata/power-loss | NOT VERIFIED | Tidak sengaja mematikan perangkat atau merusak database pengguna; rollback engine pada DBsementara PASS |
+| Installer Windows bersih/SmartScreen | NOT VERIFIED | Tidak memasang software sistem atau mengubah pengaturan keamanan |
+
+Artifact: `src-tauri/target/release/bundle/nsis/NotaCopy Drive QA_0.1.0_x64-setup.exe`, 4.657.920 byte; SHA256 `DA86648A4827F18A0218C3D6DDF20A8421EDABDD541A0A6A85DF77D0171BF06B`. Runtime: `src-tauri/target/release/notacopy.exe` (build khusus Drive QA). Screenshot nyata `docs/testing/native-drive-windows/windows-runtime.png`; screenshot komponen `web-399-ready.png`, `web-768-ready.png`, `web-1440-ready.png`, serta skenario error/konfirmasi.
+
+Perintah: `pnpm.cmd run typecheck`, `pnpm.cmd run lint`, `pnpm.cmd test`, `pnpm.cmd run build`; `cargo check --offline --manifest-path src-tauri/Cargo.toml --features drive-windows-qa`; `cargo test --offline --manifest-path src-tauri/Cargo.toml --features drive-windows-qa --lib`; `node scripts/native-drive-ui-smoke.mjs`; `node scripts/native-drive-runtime-smoke.mjs` (CDP QA9238); `pnpm.cmd tauri build --config src-tauri/tauri.driveqa.conf.json --features drive-windows-qa --bundles nsis`. Tes credential dijalankan dari testbinary dengan filter `--ignored windows_credential_persists_when_entry_is_reopened` di luar sandbox setelah kegagalan sandbox.
+
+Panduan uji pengguna: [GOAL05_PHASE08_WINDOWS_QA.md](GOAL05_PHASE08_WINDOWS_QA.md). Tidak build APK, tidak memulai scheduler/sync/Phase09/GoalSI. Browser QA yang lulus tetap dipertahankan dan tidak diuji ulang akun nyata.
+
+## Paket serah uji Windows baru dan Android — 28 Desember 2026
+
+Permintaan pengguna: build EXE/APK dan berikan file serta langkah uji pada HP pribadi/Windows baru. Tidak ada perubahan kode aplikasi pada batch ini. Panduan: [PANDUAN_UJI_WINDOWS_BARU_DAN_ANDROID.md](PANDUAN_UJI_WINDOWS_BARU_DAN_ANDROID.md). Form hasil: [HASIL_UJI_WINDOWS_BARU_DAN_ANDROID.csv](HASIL_UJI_WINDOWS_BARU_DAN_ANDROID.csv), 33 baris unik ID+perangkat, semua BELUM DIUJI (14 Android,19 Windows).
+
+| Pemeriksaan | Status | Hasil aktual |
+| --- | --- | --- |
+| Typecheck/lint/Vitest/frontend build | PASS | 314 tes/36 file; warning bundle besar existing |
+| Build installer Windows x64 Drive QA | PASS | 4657678byte; NotSigned QA; belum dipasang pada Windows baru |
+| Build ARM64 Android QA | PASS setelah retry | Awal FAIL Permission denied clang dalam sandbox; eksekusi toolchain terpasang di luar sandbox lulus |
+| Pengemasan APK final | PASS | Awal24060801byte → final13357441byte; 697entry payload identik sebelum/sesudah; tidak menghapus fitur |
+| APK identifier/ABI | PASS | id.notacopy.app.goal04qa; ARM64 saja; version0.1.0/code1000; minSDK24,target37 |
+| APK signature dan alignment | PASS | V2valid; signerAndroidDebugQA; certSHA256456aa2c489f6203ac7c6edb75d5f755e8cd8b0101041ce6735c48cf5e7410d17 sama dengan APK sebelumnya; zipalign -c -P16 PASS |
+| Instal/update APK pada HP pengguna | NOT VERIFIED | Tidak memasang APK pada batch ini; kerjakan A01 dan seterusnya |
+| Installer dan aplikasi pada Windows bersih | NOT VERIFIED | Kerjakan W01–W12; Native Drive akun nyata di PC pengembangan adalah hasil batch sebelumnya |
+
+Folder final `src-tauri/target/qa-delivery/2026-12-28/` berisi tepat dua installer/paket, panduan, CSV, manifest; tanpa JSON OAuth, credential, backup atau data usaha. EXE `NotaCopy Drive QA_0.1.0_x64-setup.exe`: SHA256 `C0B93B38A9C210F45C1562391C535E7122EEF70EF59CF5BFF3276EC42D9494F3`. APK `NotaCopy-QA-Android-ARM64.apk`: SHA256 `BF3A6A76F26FF576E2CBE0509DB81016F2CA2D4B4746805141F5B49499C837B8`. Gunakan checksum pada manifest paket terbaru, bukan checksum build sebelumnya yang tersimpan sebagai riwayat di atas.
+
+Perintah build Windows dan Android sama seperti batch sebelumnya, dengan Android `pnpm.cmd tauri android build --apk --target aarch64 --split-per-abi --ci` serta NOTACOPY_ANDROID_QA=1. Setelah Tauri/Rust release build lulus, arsip incremental lama disimpan di diagnostics; Gradle `:app:assembleArm64Release -x :app:rustBuildArm64Release -PabiList=arm64-v8a -ParchList=arm64 -PtargetList=aarch64 --offline` mengemas ulang memakai library ARM64/frontend yang baru selesai dikompilasi. Seluruh entry dibandingkan SHA256 dan signature akhir diverifikasi ulang. Bukti pengemasan: target/qa-delivery/diagnostics/packaging-comparison.json. Tidak mengulang audit atau uji akun Google yang sudah lulus. Google Drive APK belum diimplementasikan, fitur lokal Android dipertahankan. Tidak ada installer/SDK baru dipasang dan tidak mengubah pengaturan keamanan OS.
+
+## Regresi laporan Android — 28 Desember 2026 (web dahulu)
+
+- **PASS:** `pnpm.cmd run typecheck`, `pnpm.cmd run lint`, `pnpm.cmd test` (329 tes, 38 file), `pnpm.cmd run build`. Build menampilkan peringatan chunk >500 kB; tidak diabaikan sebagai error atau diklaim terselesaikan.
+- **PASS:** `node scripts/android-feedback-web-smoke.mjs` pada 399/768/1440 px: jumlah 432 bertahan saat halaman diubah, pembayaran tambahan edit nota mempertahankan pembayaran awal, riwayat satu nota terpisah dari nota pelanggan lain, duplikat memakai ID baru, `FC-F4 6120 satu sisi` + nama `Ljk mtsa v2`, refresh repository dan penolakan refresh ketika ada isian belum disimpan. Gesture diuji sintetis di browser; bukan pengujian sentuhan perangkat fisik.
+- **PASS:** `node scripts/android-route-gutters.mjs`, 10 route × dua lebar (399/768), Android user-agent; gutter kiri/kanan minimal 12 px dan tanpa overflow horizontal. Pemeriksaan visual pembayaran ponsel dan halaman Layanan dilakukan melalui screenshot. Bukti lokal: `docs/testing/android-feedback-web/`.
+- **PASS:** regresi duplikat memakai SQLite in-memory dengan migration asli; sumber serta dua duplikat berhasil disimpan tanpa bentrok ID item. Tidak menguji adapter SQLite Android atau database usaha.
+- **BELUM DIUJI ulang:** perbaikan pada APK/WebView Android, gesture jari, Windows native dan restore native. Tidak ada build EXE/APK pada batch ini. Restore tetap snapshot replacement; hanya penjelasan konfirmasinya diperjelas.
+- Hasil pengguna dan langkah uji ulang: [HASIL_UJI_ANDROID_2026_12_28.md](HASIL_UJI_ANDROID_2026_12_28.md). Jangan menganggap seluruh checklist perangkat telah lulus; retensi update APK dan Windows bersih tetap pending.

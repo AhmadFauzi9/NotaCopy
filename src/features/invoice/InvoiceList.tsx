@@ -1,4 +1,5 @@
 import { PaymentsPage } from '../payments/PaymentsPage'
+import {duplicateAsDraft} from '../../domain/transactionEditing'
 import { AppSelect } from '../../components/ui/app-select'
 import type { ReactNode } from 'react'
 import { printReceipt } from '../../platform/receiptPrint'
@@ -86,8 +87,7 @@ export function InvoiceList({ initialFilter = 'all', afterHeading }: { initialFi
     save({ ...transaction, ...patch, history: [...(transaction.history ?? []), event(type, description)] })
   }
   const duplicate = (transaction: Transaction) => {
-    const now = new Date().toISOString()
-    save({ ...structuredClone(transaction), id: `NC-${String(Date.now()).slice(-8)}`, date: now, draft: true, pinned: false, payments: [], history: [event('disalin', `Draft disalin dari ${transaction.id}`)] })
+    void save(duplicateAsDraft(transaction))
   }
   const cancel = async (transaction: Transaction) => {
     const ok = await save({ ...transaction, status: 'Dibatalkan', draft: false, history: [...(transaction.history ?? []), event('dibatalkan', 'Nota ditandai dibatalkan; pembayaran historis tetap disimpan.')] })

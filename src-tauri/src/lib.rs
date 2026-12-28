@@ -7,6 +7,23 @@ use tauri_plugin_fs::FsExt;
 use tauri_plugin_sql::{Migration, MigrationKind};
 mod android_files;
 mod backup;
+mod backup_filename;
+#[cfg(any(target_os = "windows", target_os = "android"))]
+mod native_backup_engine;
+#[cfg(any(target_os = "windows", target_os = "android"))]
+mod native_drive;
+#[cfg(target_os = "android")]
+mod native_drive_android;
+#[cfg(target_os = "windows")]
+mod native_drive_oauth;
+#[cfg(any(target_os = "windows", target_os = "android"))]
+use native_drive::native_drive;
+
+#[cfg(not(any(target_os = "windows", target_os = "android")))]
+#[tauri::command]
+fn native_drive() -> Result<Value, String> {
+    Ok(serde_json::json!({"available":false}))
+}
 mod startup;
 mod transaction_trash;
 
@@ -186,7 +203,8 @@ async fn create_named_backup(
 ) -> Result<Value, String> {
     fs::create_dir_all(directory)
         .map_err(|error| format!("Folder cadangan tidak dapat digunakan: {error}"))?;
-    let destination = directory.join(format!("{prefix}-{}.sqlite", unix_now()));
+    let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_| "Waktu perangkat tidak valid.")?.as_nanos();
+    let destination = directory.join(backup_filename::name(prefix, "sqlite", &unique.to_string()));
     backup::create_snapshot(pool, &destination).await?;
     let kind = match prefix {
         "auto" => "automatic",
@@ -320,6 +338,10 @@ async fn run_scheduled_backup(
     _app: AppHandle,
     db: State<'_, Database>,
 ) -> Result<Option<Value>, String> {
+    // Phase 08 Windows Drive QA is manual-only, including after restoring settings.
+    if _app.config().identifier == "id.notacopy.driveqa" {
+        return Ok(None);
+    }
     let _guard = db.1.lock().await;
     let mut config = read_backup_config(&db.0).await?;
     #[cfg(target_os = "android")]
@@ -1346,6 +1368,8 @@ pub fn run() {
         },
     ];
     let builder = tauri::Builder::default();
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(native_drive_android::init());
     #[cfg(target_os = "windows")]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
         if let Some(window) = app.get_webview_window("main") {
@@ -1363,6 +1387,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
+            native_drive,
             create_local_backup,
             load_backup_config,
             save_backup_config,
@@ -1406,6 +1431,8 @@ pub fn run() {
             })();
             match result {
                 Ok(pool) => {
+                    #[cfg(any(target_os = "windows", target_os = "android"))]
+                    app.manage(native_drive::NativeDriveState::default());
                     app.manage(Database(pool, tokio::sync::Mutex::new(())));
                     Ok(())
                 }
@@ -1555,7 +1582,7 @@ mod tests {
     }
 
     #[test]
-    fn local_restore_replaces_data_atomically_and_keeps_migration_schema() {
+    fn local_restore_adds_missing_data_atomically_and_keeps_migration_schema() {
         tauri::async_runtime::block_on(async {
             let directory = test_directory("success");
             let live_path = directory.join("live.db");
@@ -1603,7 +1630,7 @@ mod tests {
                     .fetch_one(&live)
                     .await
                     .unwrap();
-            assert_eq!(marker, "backup");
+            assert_eq!(marker, "live");
             let restored_logo: String =
                 sqlx::query_scalar("SELECT logo_data_url FROM business_profile WHERE id='local'")
                     .fetch_one(&live)
@@ -2103,3 +2130,6 @@ mod transaction_trash_tests;
 
 #[cfg(test)]
 mod price_range_tests;
+
+#[cfg(test)]
+mod restore_merge_tests;

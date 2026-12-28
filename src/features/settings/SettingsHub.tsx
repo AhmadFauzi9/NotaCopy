@@ -84,7 +84,7 @@ export function SettingsPage() {
     </section>
   }
 
-  return <main className={`page-content settings-page ${selected ? 'settings-has-selection' : ''}`}>
+  return <main data-unsaved={hasUnsavedChanges} className={`page-content settings-page ${selected ? 'settings-has-selection' : ''}`}>
     <div className="page-heading"><div><div className="eyebrow">PREFERENSI TOKO</div><h1>Pengaturan</h1><p>Atur usaha dan pilihan aplikasi.</p></div></div>
     <div className="settings-workspace">
       <nav className="settings-navigation" aria-label="Kategori pengaturan">{settingGroups.map(group => <section className="settings-nav-group" key={group.title}><h2>{group.title}</h2>{group.categories.map(category => { const Icon = category.icon; return <button type="button" key={category.id} className={`settings-nav-item ${selectedCategory === category.id ? 'selected' : ''}`} aria-current={selectedCategory === category.id ? 'page' : undefined} onClick={() => chooseCategory(category.id)}><span className="settings-nav-icon"><Icon size={18}/></span><span className="settings-nav-copy"><strong>{category.label}</strong><small>{category.description}</small></span></button> })}</section>)}</nav>

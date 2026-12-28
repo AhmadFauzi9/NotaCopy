@@ -21,7 +21,7 @@ export function PaymentsPage({ afterHeading, transactionId, onClose }: { afterHe
  const { transactions, customers, settings, save, error, reportError } = useDemo()
  const location=useLocation()
  const requestedId=transactionId??(location.state as {transactionId?:string}|null)?.transactionId
- const groups=useMemo(()=>groupPaymentTransactions(transactions,customers),[transactions,customers])
+ const groups=useMemo(()=>groupPaymentTransactions(transactions,customers,requestedId),[transactions,customers,requestedId])
  const [search,setSearch]=useState(requestedId??'')
  const [view,setView]=useState<'unpaid'|'all'>(requestedId?'all':'unpaid')
  const [panel,setPanel]=useState<{key:string;mode:PaymentPanelMode}|null>(()=>{

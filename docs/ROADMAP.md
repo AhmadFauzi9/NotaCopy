@@ -1,4 +1,16 @@
+# Pembaruan aktif — Google Drive Android QA manual, 28 Desember 2026
+
+## Penerimaan Android Drive dan feedback - 28 Desember 2026
+
+G01-G09 dan restore baru QA dilaporkan PASS pengguna pada Android nyata. Scope berikutnya tetap menunggu perintah; tidak memulai scheduler, sync atau Phase 09. Feedback tindakan dan nama backup bertanggal/jam diperbaiki melalui web dahulu, belum membangun installer baru. Status/pengujian paling baru ada di PROGRESS.md dan TESTING.md; catatan lama belum diuji di bawah adalah riwayat.
+
+Pengguna menyetujui kelanjutan Android Drive setelah manual browser/Windows QA. Implementasi source dan pratinjau web Android manual tersedia; Kotlin dan Rust ARM64 compile-check lulus. Login/transfer/restore pada HP belum diverifikasi dan APK belum dibuild pada batch ini. Backup Engine/REST bersama Windows dipertahankan; tidak mengaktifkan WorkManager, scheduler background, sync, production atau Phase 09. Goal SI/Gemma/Qwen/Whisper tetap dijeda. Detail/status aktual: [GOAL05_PHASE08_ANDROID_QA.md](GOAL05_PHASE08_ANDROID_QA.md), [PROGRESS.md](PROGRESS.md), [TESTING.md](TESTING.md). Catatan lama di bawah mengenai Android Drive belum dimulai merupakan riwayat sebelum persetujuan ini.
+
 # Roadmap NotaCopy
+
+## Prioritas terbaru — 28 Desember 2026
+
+Atas persetujuan pengguna, **Goal 05 Phase 08 Native Windows QA manual** dilanjutkan setelah bukti Gmail nyata Browser QA diterima. Browser QA tetap dipertahankan. Windows memakai SQLite QA/.notacopy, OAuth Desktop, Credential Manager, upload/readback/checksum dan restore lokal existing; detail [Windows QA](GOAL05_PHASE08_WINDOWS_QA.md). File OAuth Desktop yang benar telah diberikan; login dan pengujian akun native tetap mengikuti hasil aktual. Goal SI, Gemma, Qwen, Whisper, scheduler background, cloud sync, APK dan Phase09 dijeda. T08 Windows bersih tetap gate lama. Bagian bertanggal lebih lama di bawah merupakan riwayat, bukan prioritas terbaru.
 
 ## Acuan progres terkini — 26 Desember 2026
 
@@ -138,3 +150,6 @@ Smart Voice/STT dan model tetap ditunda pengguna. T08 komputer Windows bersih, p
 
 ### Workflow v2.1 - perbaikan sebelum kelanjutan roadmap
 Conversation-first, form opsional, kesiapan tarif/Rp0 eksplisit, layanan baru/sekali-pakai, rentang grosir eksplisit dan preview, migration005 + kompatibilitas backup, QA Windows/ARM64. Persetujuan rentang diterima27Des2026. Tidak membuka SmartVoice, sinkronisasi atau Goal05.
+### 28 Desember 2026 — Phase 08 Windows manual disetujui
+
+Browser QA Drive telah menerima bukti akun nyata. Pengguna mengizinkan Native Backup Engine dan Google Drive manual pada Windows QA terisolasi terlebih dahulu. Hybrid Automatic Backup menjadi arah arsitektur; scheduler background/Task Scheduler/WorkManager, integrasi Android, cloud sync, Phase09 serta GoalSI/Gemma/Qwen/Whisper tetap ditunda. Hasil aktual dan batas verifikasi: GOAL05_PHASE08_WINDOWS_QA.md, TESTING.md, PROGRESS.md.

@@ -1,4 +1,7 @@
 # Add project specific ProGuard rules here.
+-keep class id.notacopy.app.GoogleDriveAuthPlugin { *; }
+-keep class id.notacopy.app.DriveAuthorizationArgs { *; }
+-keep,includedescriptorclasses class org.rustls.platformverifier.** { *; }
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }

@@ -3,11 +3,29 @@ import {parseItem} from './parser'
 import {answerFollowUp,nextFollowUp} from './followUp'
 import {proposalForItem,proposalToItem} from './adapter'
 import {readSmartSession} from './session'
+import {itemCalculation} from '../../../domain/invoiceCalculation'
 import type {SmartCatalog} from './types'
 const catalog:SmartCatalog={services:[{id:'a4',name:'Fotokopi A4',code:'FC-A4',kind:'copy',unit:'lembar',category:'Fotokopi',active:true,price:250,duplexPrice:350,volumePricingEnabled:false,tiers:[],paperPricing:{A4:{price:250,duplexPrice:350}}}],paperSizes:[{id:'a4',name:'A4',default:true,favorite:true,active:true}]}
 const question=(p:ReturnType<typeof parseItem>)=>nextFollowUp(p,catalog,true)
 const answer=(p:ReturnType<typeof parseItem>,raw:string)=>answerFollowUp(p,raw,catalog,true)!
 describe('Pertanyaan nama item opsional pada chat',()=>{
+ it('FC-F4 6120 satu sisi + Ljk mtsa v2 langsung lengkap tanpa mengulang jumlah',()=>{
+  const service={...catalog.services[0]!,id:'f4',name:'Fotocopy F4',code:'FC-F4',price:300,paperPricing:{F4:{price:300,duplexPrice:350}}}
+  const c={services:[service],paperSizes:[{...catalog.paperSizes[0]!,id:'f4',name:'F4'}]}
+  const p=answerFollowUp(parseItem('FC-F4 6120 satu sisi',c),'Ljk mtsa v2',c,true)!
+  expect(nextFollowUp(p,c,true)).toBeNull()
+  expect(itemCalculation(proposalToItem(p,c),c.services)?.total).toBe(1836000)
+  expect(p.itemName).toBe('Ljk mtsa v2')
+ })
+ it('jumlah tanpa kata lembar dipertahankan ketika nama item mengandung angka atau ukuran',()=>{
+  for(const name of ['Ljk mtsa v2','Latihan A4 v2']){
+   const parsed=parseItem('FC-A4 6120 satu sisi',catalog)
+   const named=answer(parsed,name)
+   expect(question(named)).toBeNull()
+   const item=proposalToItem(named,catalog)
+   expect(item).toMatchObject({quantity:'6120',itemName:name})
+  }
+ })
  it('kode layanan saja menanyakan nama terlebih dahulu',()=>{
   const p=parseItem('FC-A4',catalog)
   expect(question(p)).toEqual({slot:'itemName',question:'Apa nama itemnya?',replies:['Lewati']})

@@ -1,3 +1,4 @@
+import {feedback} from './feedback'
 import { confirmDialog } from './appDialog'
 import { invoke } from '@tauri-apps/api/core'
 import { save } from '@tauri-apps/plugin-dialog'
@@ -7,7 +8,7 @@ import { createReceiptPdf } from './receiptPdf'
 const safeFileName = (value: string) => Array.from(value.replace(/[<>:"/\\|?*]/g, '_')).filter(character => character.charCodeAt(0) >= 32).join('').replace(/[. ]+$/g, '') || 'Nota'
 export const isAndroidNative = (native: boolean) => native && /Android/i.test(navigator.userAgent)
 
-export async function saveReceiptPdf(document: ReceiptDocument, native: boolean): Promise<string> {
+async function savePdf(document: ReceiptDocument, native: boolean): Promise<string> {
   const blob = await createReceiptPdf(document)
   if (!native) {
     const url = URL.createObjectURL(blob)
@@ -16,7 +17,7 @@ export async function saveReceiptPdf(document: ReceiptDocument, native: boolean)
     link.download = `${safeFileName(document.invoiceNumber)}.pdf`
     link.click()
     URL.revokeObjectURL(url)
-    return 'PDF diunduh melalui browser.'
+    return 'Unduhan PDF dimulai. Periksa folder Download.'
   }
   const path = await save({ defaultPath: `${safeFileName(document.invoiceNumber)}.pdf`, filters: [{ name: 'Dokumen PDF', extensions: ['pdf'] }] })
   if (!path) return 'Penyimpanan PDF dibatalkan.'
@@ -27,11 +28,11 @@ export async function saveReceiptPdf(document: ReceiptDocument, native: boolean)
   await invoke('save_pdf_file', { path, bytes: Array.from(bytes), overwrite })
   if (isAndroidNative(native)) return 'PDF berhasil disimpan.'
   const shouldOpen = await confirmDialog('PDF tersimpan', 'PDF berhasil disimpan. Buka file sekarang?')
-  if (shouldOpen) await invoke('open_exported_file', { path })
+  if (shouldOpen) {try{await invoke('open_exported_file', { path })}catch{feedback.warning('PDF sudah tersimpan, tetapi belum dapat dibuka. Buka melalui folder penyimpanan.','pdf-open')}}
   return 'PDF berhasil disimpan.'
 }
 
-export async function shareReceiptPdf(document: ReceiptDocument, native: boolean): Promise<string> {
+async function sharePdf(document: ReceiptDocument, native: boolean): Promise<string> {
   if (!isAndroidNative(native)) return 'Berbagi PDF tidak tersedia pada perangkat ini.'
   const bridge = (window as Window & { NotaCopyPrinting?: { sharePdf?: (encoded: string, name: string) => void } }).NotaCopyPrinting
   if (!bridge?.sharePdf && !navigator.share) return 'Berbagi PDF tidak tersedia pada perangkat ini.'
@@ -52,4 +53,13 @@ export async function shareReceiptPdf(document: ReceiptDocument, native: boolean
     if (error instanceof DOMException && error.name === 'AbortError') return 'Berbagi PDF dibatalkan.'
     throw error
   }
+}
+
+export async function saveReceiptPdf(document:ReceiptDocument,native:boolean):Promise<string>{
+ try{const message=await savePdf(document,native);if(message==='PDF berhasil disimpan.')feedback.success(message,'pdf');else feedback.info(message,'pdf');return message}
+ catch(reason){feedback.error('PDF gagal disimpan. '+String(reason),'pdf');throw reason}
+}
+export async function shareReceiptPdf(document:ReceiptDocument,native:boolean):Promise<string>{
+ try{const message=await sharePdf(document,native);if(/tidak tersedia|tidak mendukung/.test(message))feedback.warning(message,'pdf');else feedback.info(message,'pdf');return message}
+ catch(reason){feedback.error('Menu berbagi PDF belum dapat dibuka. '+String(reason),'pdf');throw reason}
 }

@@ -1,5 +1,13 @@
 # Konfirmasi dan pengujian yang masih terbuka
 
+## Hasil Android Drive nyata terbaru - 28 Desember 2026
+
+G01-G09 dan uji restore baru pada data QA **PASS menurut pengguna**. Konfigurasi package Cloud telah diperbaiki dan login/transfer nyata berhasil dalam cakupan panduan. Pernyataan Android belum diuji/package belum cocok di bagian lama merupakan riwayat. Tidak menutup semua AD01-AD11 atau uji Windows merge terbaru. Perubahan feedback/nama backup terbaru menunggu tinjauan web; belum build native. Laporan: [HASIL_UJI_ANDROID_DRIVE_2026_12_28.md](HASIL_UJI_ANDROID_DRIVE_2026_12_28.md).
+
+## Pembaruan pengguna 28 Desember 2026 — Windows baru dan Android Drive
+
+T08 instalasi Windows bersih **PASS** pada installer QA yang dilaporkan pengguna, demikian pula OAuth Desktop/login, backup Drive, download/batal restore, restart/data/koneksi dan network retry. Putus/hubung akun, PDF/printer belum diuji. Restore merge source terbaru belum masuk installer; hasil restore lama yang menghilangkan nota baru tidak membuktikan aturan merge. Pratinjau Android Drive lima langkah **PASS**, tetapi login Android nyata belum diuji. Konfigurasi Cloud Android perlu client package QA `id.notacopy.app.goal04qa` karena yang dibuat pengguna memakai `id.notacopy.app`. APK belum dibuild pada batch ini. Rincian: [HASIL_PENERIMAAN_WINDOWS_DAN_ANDROID_DRIVE_2026_12_28.md](HASIL_PENERIMAAN_WINDOWS_DAN_ANDROID_DRIVE_2026_12_28.md). Status T08 pending di bagian lama merupakan riwayat yang digantikan laporan ini.
+
 Status terbaru 26 Desember 2026 sesudah implementasi K01-K05 dan menu kebab. Ringkasan terkini ada di bagian paling atas; langkah lama di bawah dipertahankan sebagai acuan pengujian.
 
 Sumber: GOAL04_ACCEPTANCE.md, PROGRESS.md, TESTING.md, ANDROID.md, PRINTING.md, INSTALLATION_INTERNAL.md, SECURITY.md dan TRANSACTION_DELETE.md.

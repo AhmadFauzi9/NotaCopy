@@ -98,6 +98,13 @@ export function answerFollowUp(p:ItemProposal,raw:string,catalog:SmartCatalog,as
   if(!question)return p
   const text=normalizeInput(raw).text.replace(/^rp\s*/,'').trim(),next={...p}
   if(question.slot==='itemName'&&/^(?:lewati|tanpa nama|tidak pakai nama|kosongkan)$/.test(text))return{...p,itemName:undefined,itemNameSkipped:true}
+  if(question.slot==='itemName'&&/[a-z]/i.test(raw)&&raw.trim().length<=160){
+    const explicit=/\b\d+\s*(?:lembar|halaman|hal|rangkap|sisi|buah|buku)\b|\b(?:satu sisi|dua sisi|bolak balik)\b|^(?:ubah|ganti|koreksi)\b/.test(text)
+      ||catalog.services.some(s=>normalizeInput(s.code).text===text)
+      ||catalog.paperSizes.some(paper=>normalizeInput(paper.name).text===text)
+    const intent=parseSmartInput(raw,catalog)
+    if(!explicit&&['items','clarify'].includes(intent.type))return{...p,itemName:raw.trim(),itemNameSkipped:false}
+  }
   const number=text.match(/^(\d+)(?:\s+(?:lembar|halaman|rangkap|buah|buku|satuan|dokumen|rupiah))?$/)?.[1]
   if(question.slot==='confirmCopies'){
     const yes=text.match(/^ya\s*,?\s*(?:(\d+) rangkap)?$/)

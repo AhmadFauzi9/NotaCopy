@@ -2,8 +2,8 @@ import { calculateCopy, calculatePrint, calculateUnit, parseIntegerInput, parseQ
 import type { Discount, Service } from './models'
 import type { InvoiceDraftItem as DraftItem } from './invoiceSession'
 export const fresh = (serviceId = 'copy', paperSize = 'A4'): DraftItem => ({
-  id: crypto.randomUUID(), serviceId, paperSize, mode: 'pages',
-  quantity: '1', doubleQuantity: '0', pages: '1', copies: '1', sidedness: 'single', manualSingle: '', manualDouble: '', manualUnit: '',
+  id: crypto.randomUUID(), serviceId, paperSize, mode: 'sheets',
+  quantity: '1', doubleQuantity: '0', pages: '0', copies: '1', sidedness: 'single', manualSingle: '', manualDouble: '', manualUnit: '',
   discountType: 'amount', discount: '0',
 })
 

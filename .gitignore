@@ -44,3 +44,4 @@ src-tauri/gen/android/.kotlin/
 *.njsproj
 *.sln
 *.sw?
+*client_secret*.json

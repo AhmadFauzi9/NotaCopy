@@ -22,7 +22,9 @@ export function proposalToItem(p: ItemProposal, catalog: SmartCatalog): InvoiceD
   if (needsPaper && !catalog.paperSizes.some(size => size.active && size.name === p.paperSize)) throw new Error('Pilih ukuran kertas.')
   if (service.kind !== 'unit' && !p.side) throw new Error('Pilih sisi cetak.')
   if (p.mode === 'pages' && p.side === 'mixed' && service.kind !== 'unit') throw new Error('Gabungan sisi menggunakan jumlah lembar manual.')
-  const item = { ...fresh(service.id, p.paperSize), mode: p.mode, quantity: service.kind === 'unit' ? p.quantity : p.single, doubleQuantity: p.double, pages: p.pages, copies: p.copies, sidedness: p.side === 'duplex' ? 'duplex' as const : 'single' as const, manualSingle: p.manualSingle, manualDouble: p.manualDouble, manualUnit: p.manualUnit }
+  const singleQty = p.side === 'single' ? (p.single || p.quantity) : p.single
+  const doubleQty = p.side === 'duplex' ? (p.double || p.quantity) : p.double
+  const item = { ...fresh(service.id, p.paperSize), mode: p.mode, quantity: service.kind === 'unit' ? p.quantity : singleQty, doubleQuantity: doubleQty, pages: p.pages, copies: p.copies, sidedness: p.side === 'duplex' ? 'duplex' as const : 'single' as const, manualSingle: p.manualSingle, manualDouble: p.manualDouble, manualUnit: p.manualUnit }
   if (service.kind !== 'unit' && item.mode === 'sheets') {
     if (p.side === 'single') item.doubleQuantity = '0'
     if (p.side === 'duplex') item.quantity = '0'

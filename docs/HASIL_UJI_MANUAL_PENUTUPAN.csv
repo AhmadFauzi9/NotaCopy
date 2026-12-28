@@ -3,7 +3,7 @@
 "W02","Paket layanan dan Kalkulator","Browser","","","","PASS","Pengguna melaporkan paket layanan dan Kalkulator PASS; meminta lebih banyak template Smart Input. Template tambahan belum dinilai pengguna.","","Dilaporkan pengguna 28 Desember 2026; waktu uji, perangkat/OS, build tepat dan screenshot tidak dicantumkan. Browser saja, bukan native."
 "W03","Kenyamanan checkout","Browser","","","","PASS","Pengguna melaporkan langkah1-7 pembayaran dan opsi tambahan PASS.","","Dilaporkan pengguna 28 Desember 2026; waktu uji, perangkat/OS, build tepat dan screenshot tidak dicantumkan. Browser saja, bukan native."
 "W04","Detail nota","Browser","","","","PASS","Pengguna melaporkan detail nota PASS.","","Dilaporkan pengguna 28 Desember 2026; waktu uji, perangkat/OS, build tepat dan screenshot tidak dicantumkan. Browser saja, bukan native."
-"N01/T08","Instalasi Windows bersih","Windows bersih","","","","BELUM DIUJI","","",""
+"N01/T08","Instalasi Windows bersih","Windows bersih","","","","PASS","Pengguna melaporkan instalasi Windows baru dan buka Start Menu tanpa XAMPP/Vite/terminal PASS.","","Installer QA yang telah dibagikan sebelumnya; tidak membuktikan seluruh checklist atau build source terbaru. Versi Windows tidak diberikan."
 "N02","Pembaruan tanpa kehilangan data","Windows","","","","BELUM DIUJI","","",""
 "N02","Pembaruan tanpa kehilangan data","Android","","","","BELUM DIUJI","","",""
 "N03","Keyboard sentuhan dropdown","Android","","","","BELUM DIUJI","","",""

@@ -1,0 +1,6 @@
+{
+  "productName": "NotaCopy Drive QA",
+  "identifier": "id.notacopy.driveqa",
+  "app": { "windows": [{ "title": "NotaCopy Drive QA", "width": 1280, "height": 800, "minWidth": 900, "minHeight": 600 }] },
+  "bundle": { "targets": ["nsis"] }
+}

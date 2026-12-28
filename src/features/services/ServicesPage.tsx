@@ -1,4 +1,5 @@
 import { serviceDeletionBlock } from '../../domain/serviceDeletion'
+import {feedback} from '../../platform/feedback'
 import { invoiceSessionStore } from '../../repositories/InvoiceSessionRepository'
 import { usePaperLabel } from '../../components/ui/use-paper-label'
 import { paperDimensionsLabel } from '../../domain/paperSizes'
@@ -65,7 +66,7 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
   const saveTierRanges=async()=>{
     if(!selectedService||tierIssues.length){setError(tierIssues[0]?.message??'Pilih layanan.');return}
     const ok=await updateCatalog(services.map(service=>service.id===selectedService.id?{...service,volumePricingEnabled:true,paperPricing:{...service.paperPricing,[paper]:baseRateFromFirstTier(rate,tiers,service.kind!=='unit')}}:service),paperSizes)
-    if(ok){setTierDraft(null);setRateDrafts(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(tierKey+'|'))));setRateErrors(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(tierKey+'|'))));setTierMessage('Rentang harga dan tarif layanan tersimpan.');setError('')}
+    if(ok){setTierDraft(null);setRateDrafts(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(tierKey+'|'))));setRateErrors(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(tierKey+'|'))));setTierMessage('Rentang harga dan tarif layanan tersimpan.');feedback.success('Rentang harga dan tarif layanan berhasil disimpan.','catalog-save');setError('')}
   }
 
   const updateService = (patch: Partial<Service>) => {
@@ -215,7 +216,7 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
 
   const paperPanel = <section className="paper-settings-panel"><div className="paper-settings-heading"><div><h3>Ukuran kertas</h3><p>Atur ukuran yang tersedia dan pilihan utama untuk transaksi.</p></div><Button variant="outline" onClick={addPaper}>Tambah ukuran</Button></div><div className="paper-format-preference"><label className="field"><span>Format ukuran kertas</span><ChoiceSelect label="Format ukuran kertas" value={settings.preferences.paperDimensionUnit??'mm'} onValueChange={value=>{void updateSettings({...settings,preferences:{...settings.preferences,paperDimensionUnit:value as 'mm'|'cm'}})}} options={[{value:'mm',label:'Milimeter (mm)',description:'Contoh: '+paperDimensionsLabel('A4','mm')},{value:'cm',label:'Sentimeter (cm)',description:'Contoh: '+paperDimensionsLabel('A4','cm')}]}/></label><p className="settings-help">Berlaku untuk tampilan pilihan ukuran di seluruh aplikasi. Ukuran kertas dan tarif tetap sama.</p></div><div className="paper-settings-list">{paperSizes.map(item => <article className="paper-settings-row" key={item.id}><span className="paper-size-icon"><FilePlus2 size={17}/></span><strong>{item.name}{paperDimensionsLabel(item.name,settings.preferences.paperDimensionUnit??'mm')&&<small className="paper-size-dimensions">{paperDimensionsLabel(item.name,settings.preferences.paperDimensionUnit??'mm')}</small>}</strong><label><input type="checkbox" checked={item.active} onChange={event => updatePaperSizes(paperSizes.map(paperItem => paperItem.id === item.id ? { ...paperItem, active: event.target.checked } : paperItem))}/> Aktif</label><button type="button" className="icon-button" aria-label={`Favorit ${item.name}`} aria-pressed={item.favorite} title="Favorit" onClick={() => updatePaperSizes(paperSizes.map(paperItem => paperItem.id === item.id ? { ...paperItem, favorite: !paperItem.favorite } : paperItem))}><Star size={17} fill={item.favorite ? '#f59e0b' : 'none'} color={item.favorite ? '#f59e0b' : '#94a3b8'} /></button><label><input type="radio" name="default-paper" checked={item.default} onChange={() => updatePaperSizes(paperSizes.map(paperItem => ({ ...paperItem, default: paperItem.id === item.id })))}/> Utama</label></article>)}</div></section>
 
-  return <div className={`settings-service-page ${focus === 'all' ? 'standalone-services-page' : ''}`}>
+  return <div data-unsaved={tierDraft!==null} className={`settings-service-page ${focus === 'all' ? 'page-content standalone-services-page' : ''}`}>
     {focus === 'all' && <div className="page-heading"><div><div className="eyebrow">{native ? 'LAYANAN & HARGA' : 'MODE DEMO'}</div><h1>Daftar layanan</h1><p>Atur layanan, ukuran kertas, dan tarif. Nota lama tetap memakai harga saat dibuat.</p></div></div>}
     {focus !== 'papers' && servicesPanel}
     {focus !== 'services' && paperPanel}

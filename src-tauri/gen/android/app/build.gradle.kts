@@ -78,7 +78,23 @@ rust {
     rootDirRel = "../../../"
 }
 
+// Kotlin verifier artifact must match the companion crate selected by Cargo.
+val rustlsAndroidVersion = providers.fileContents(layout.projectDirectory.file("../../../Cargo.lock"))
+    .asText.map { text ->
+        Regex("name = \"rustls-platform-verifier-android\"\\s+version = \"([^\"]+)\"")
+            .find(text)?.groupValues?.get(1)
+            ?: error("rustls-platform-verifier-android is missing from Cargo.lock")
+    }
+repositories {
+    maven {
+        url = uri("https://github.com/rustls/rustls-platform-verifier/raw/maven-archive/android-release-support/maven/")
+        content { includeGroup("org.rustls") }
+    }
+}
+
 dependencies {
+    implementation("org.rustls:rustls-platform-verifier:${rustlsAndroidVersion.get()}")
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.activity:activity-ktx:1.10.1")
