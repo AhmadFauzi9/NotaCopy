@@ -176,3 +176,10 @@ Pembaruan referensi tabel ponsel: build/instalasi Windows dan Android terbaru se
 Pengujian mandiri selesai sesuai matriks HASIL_UJI_DAN_SISA_MANUAL.md: browser/nativeWindowsAndroid231unit, draftcoldrestart,SmartEditUndo/session,DP/pelunasan dan perbaikangrosirPASS. T08Windowsbersih tetapgate; keyboard/sentuh/rotasi/printerfisikbuildbaru dan pengamatanharian dicatatM01-M06 untuk pengguna. HasilPASSmanualhistoris tidak dibukaulang. AndroidawalQA kosongdan fixtureUI ditambahkan; satunotaQAlunas4000 ada pada masing-masingDBsebagai bukti. Rancangan satuform Kalkulator menunggu persetujuan; signingproduksi belumdiputuskan/dibeli. Peringatan reputasi/sumbertakdikenal tidak dihapus dengan menonaktifkan proteksi.
 
 Preview preferensi mm/cm 27Desember2026 sudah berfungsi di web dan persistensibrowser teruji. Belum buildnative; saat webdisetujui dan nativebuilddiminta, tambahkan fieldpaperDimensionUnit pada serialisasi app_preferencesJSON existing tanpa migration, lalu ujinativepersistensi. Ukuran/nama/tarif/snapshot tidakdiubah.
+
+
+## Panduan sisa pengujian manual - 28 Desember 2026
+Pengguna memperjelas: bukan memulai Goal5, melainkan daftar sisa pengujian yang membutuhkan pengguna untuk menutup pekerjaan Goal4 dan perbaikan sesudahnya. Panduan rinci: [PANDUAN_UJI_MANUAL_PENUTUPAN.md](PANDUAN_UJI_MANUAL_PENUTUPAN.md), lembar [HASIL_UJI_MANUAL_PENUTUPAN.csv](HASIL_UJI_MANUAL_PENUTUPAN.csv). Belum ada hasil manual baru dari penyusunan ini. T08 tetap BELUM DIUJI; PASS T01-T07/T09 historis tetap sesuai cakupan. Jangan memakai APK/EXE lama untuk menilai fitur web terbaru yang belum dibuildnative.
+
+## Laporan penerimaan web pengguna - 28 Desember 2026
+W01, W02paketlayanan/Kalkulator, W03langkah1-7 dan W04 dilaporkan PASS melalui lampiran pengguna. Hasil dan keterbatasan dicatat HASIL_UJI_MANUAL_PENUTUPAN.csv. Tambahan template tersedia di TEMPLATE_PERCAKAPAN_SMART_INPUT.md; belum otomatis PASSmanual. Pengguna menunda tahapWindowsAndroid (N01-N13), maka jangan build/install atau memulai QA native berdasarkan laporan web ini saja. N01/T08 tetapBELUMDIUJI, bukan goalbaru.

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { printReceipt } from '../../platform/receiptPrint'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Info, ReceiptText, Search } from 'lucide-react'
+import { Info, Pin, ReceiptText, Search } from 'lucide-react'
 import { debt, paid, paymentStatus, total } from '../../domain/calculations'
 import type { Transaction, TransactionHistoryEvent } from '../../domain/models'
 import { rupiah, transactionLabel } from '../../lib/format'
@@ -80,22 +80,22 @@ export function InvoiceList({ initialFilter = 'all', afterHeading }: { initialFi
     {trashView && <div className="trash-view-notice" role="note"><Info size={18} aria-hidden="true"/><p>Nota di Tempat Sampah tidak masuk laporan atau piutang. Pulihkan nota untuk mengembalikannya. Nota yang dihapus permanen tidak dapat dipulihkan.</p></div>}
     <section className="panel transaction-manager">
       <Disclosure className="advanced-filters" title="Cari dan filter nota"><div className="manager-filters">
-        <label className="manager-search"><Search size={17}/><input aria-label="Cari nomor nota atau pelanggan" placeholder="Cari nomor nota atau pelanggan" value={search} onChange={e=>setSearch(e.target.value)}/></label>
+        <label className="field"><span>Cari nota</span><span className="manager-search"><Search size={17}/><input aria-label="Cari nomor nota atau pelanggan" placeholder="Cari nomor nota atau pelanggan" value={search} onChange={e=>setSearch(e.target.value)}/></span></label>
         <label className="field"><span>Status pembayaran</span><AppSelect value={paymentFilter} onChange={e=>setPaymentFilter(e.target.value)}><option value="all">Semua</option>{trashView && <option value="trash">Di Tempat Sampah</option>}<option>Belum bayar</option><option>Bayar sebagian</option><option>Lunas</option><option>Draft</option></AppSelect></label>
         <label className="field"><span>Status pesanan</span><AppSelect value={orderFilter} onChange={e=>setOrderFilter(e.target.value)}><option value="all">Semua</option>{['Menunggu','Dalam proses','Selesai','Sudah diambil','Dibatalkan'].map(s=><option key={s}>{s}</option>)}</AppSelect></label>
         <label className="field"><span>Dari tanggal</span><input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label>
         <label className="field"><span>Sampai tanggal</span><input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
         <label className="field"><span>Urutkan</span><AppSelect value={sort} onChange={e=>setSort(e.target.value as SortMode)}><option value="newest">Terbaru</option><option value="oldest">Terlama</option><option value="largest">Nilai terbesar</option><option value="customer">Nama pelanggan</option></AppSelect></label>
       </div></Disclosure>
-      {filtered.length ? <div className="table-scroll transaction-table-scroll"><table className="transaction-table"><thead><tr><th>Nota / pelanggan</th><th>Tanggal</th><th>Total</th><th>Dibayar</th><th>Sisa</th><th>Status bayar</th><th>Status pesanan</th><th>Aksi</th></tr></thead><tbody>{filtered.map(t => <tr key={t.id} data-transaction-id={t.id} className="transaction-row" tabIndex={0} onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==='Enter'||e.key===' ')){e.preventDefault();setSelected(t)}}} onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,.preview-overlay,[role=menu]'))setSelected(t)}}>
-        <td className="transaction-identity"><button className="invoice-link" data-transaction-id={t.id} onClick={() => setSelected(t)}>{transactionLabel(t)}</button><span className="customer-name">{t.customer || 'Pelanggan umum'}</span>{t.draft && <span className="badge orange">Draft</span>}{t.deletedAt && <small>Dihapus {new Date(t.deletedAt).toLocaleString('id-ID')}</small>}</td>
+      {filtered.length ? <div className="table-scroll transaction-table-scroll"><table className="transaction-table"><thead><tr><th>Nota / pelanggan</th><th>Tanggal</th><th>Total</th><th>Dibayar</th><th>Sisa</th><th>Status bayar</th><th>Status pesanan</th><th>Aksi</th></tr></thead><tbody>{filtered.map(t => <tr key={t.id} data-transaction-id={t.id} className={`transaction-row ${t.pinned ? 'is-pinned' : ''}`} tabIndex={0} onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==='Enter'||e.key===' ')){e.preventDefault();setSelected(t)}}} onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,.preview-overlay,[role=menu]'))setSelected(t)}}>
+        <td className="transaction-identity"><button className="invoice-link" data-transaction-id={t.id} onClick={() => setSelected(t)}>{t.customer || 'Pelanggan umum'}</button><span className="customer-name">{transactionLabel(t)}</span>{t.draft && <span className="badge orange">Draft</span>}{t.deletedAt && <small>Dihapus {new Date(t.deletedAt).toLocaleString('id-ID')}</small>}</td>
         <td data-label="Tanggal">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(t.date))}</td>
         <td className="transaction-money" data-label="Total">{rupiah(total(t))}</td>
         <td className="transaction-money" data-label="Dibayar">{rupiah(paid(t))}</td>
         <td className="transaction-money" data-label="Sisa">{rupiah(debt(t))}</td>
         <td data-label="Status bayar"><StatusBadge label={t.draft ? 'Draft' : paymentStatus(t)} kind="payment"/></td>
         <td data-label="Status pesanan"><StatusBadge label={t.status} kind="order"/></td>
-        <td className="transaction-actions"><InvoiceActionMenu transaction={t} detail={() => setSelected(t)} edit={() => navigate('/buat-nota',{state:{transaction:t}})} print={() => { printPending.current=true; setSelected(t) }} pin={() => record(t,'dipin',t.pinned?'Pin dilepas':'Transaksi dipin',{pinned:!t.pinned})} duplicate={() => duplicate(t)} cancel={() => setConfirmDelete(t)} deleteDraft={() => setConfirmDelete(t)}/></td>
+        <td className="transaction-actions"><div className="inline-flex items-center gap-1">{t.pinned && <Pin size={15} className="text-amber-500 shrink-0" aria-label="Dipin"/>}<InvoiceActionMenu transaction={t} detail={() => setSelected(t)} edit={() => navigate('/buat-nota',{state:{transaction:t}})} print={() => { printPending.current=true; setSelected(t) }} pin={() => record(t,'dipin',t.pinned?'Pin dilepas':'Transaksi dipin',{pinned:!t.pinned})} duplicate={() => duplicate(t)} cancel={() => setConfirmDelete(t)} deleteDraft={() => setConfirmDelete(t)}/></div></td>
       </tr>)}</tbody></table></div> : <div className="empty-state"><ReceiptText/><h3>Tidak ada transaksi yang cocok</h3><p>Ubah pencarian atau filter tanggal/status.</p></div>}
       <div className="manager-foot"><span>{filtered.length} transaksi</span><span>Nota final yang dibatalkan tetap tersimpan sebagai arsip.</span></div>
     </section>

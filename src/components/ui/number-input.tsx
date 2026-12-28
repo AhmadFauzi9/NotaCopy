@@ -1,9 +1,9 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type ComponentProps } from 'react'
 import { normalizeNumberInput } from '../../lib/numberInput'
 
-type NumberInputProps = Omit<ComponentProps<'input'>, 'type' | 'value' | 'defaultValue'> & { value: string | number }
+type NumberInputProps = Omit<ComponentProps<'input'>, 'type' | 'value' | 'defaultValue'> & { value: string | number; emptyAsZero?:boolean }
 
-export function NumberInput({ value, onChange, onBlur, ref, inputMode = 'numeric', ...props }: NumberInputProps) {
+export function NumberInput({ value, onChange, onBlur, ref, inputMode = 'numeric', emptyAsZero=false, ...props }: NumberInputProps) {
   const input = useRef<HTMLInputElement>(null)
   const externalValue = normalizeNumberInput(String(value))
   useImperativeHandle(ref, () => input.current!, [])
@@ -22,6 +22,10 @@ export function NumberInput({ value, onChange, onBlur, ref, inputMode = 'numeric
       if (next !== '' || typeof value === 'string') onChange?.(event)
     }}
     onBlur={event => {
+      if(emptyAsZero&&event.currentTarget.value.trim()===''){
+        event.currentTarget.value='0'
+        onChange?.(event)
+      }
       if (typeof value === 'number') event.currentTarget.value = externalValue
       onBlur?.(event)
     }} />

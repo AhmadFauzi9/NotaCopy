@@ -1,6 +1,6 @@
 import { confirmDialog } from '../../platform/appDialog'
 import { useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { ArrowLeft, Building2, BriefcaseBusiness, FileText, HardDrive, Info, KeyRound, MonitorCog, Printer, ReceiptText, Users } from 'lucide-react'
 import { Button } from '../../components/ui/button'
@@ -33,7 +33,9 @@ const settingGroups: { title: string; categories: Category[] }[] = [
 const allCategories = settingGroups.flatMap(group => group.categories)
 
 export function SettingsPage() {
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
+  const fromCalculator = searchParams.get('dari') === 'kalkulator'
   const location = useLocation()
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | null>(() => allCategories.find(category => category.id === searchParams.get('bagian'))?.id ?? (window.matchMedia('(min-width: 901px)').matches ? 'profile' : null))
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
@@ -76,7 +78,7 @@ export function SettingsPage() {
       <nav className="settings-navigation" aria-label="Kategori pengaturan">{settingGroups.map(group => <section className="settings-nav-group" key={group.title}><h2>{group.title}</h2>{group.categories.map(category => { const Icon = category.icon; return <button type="button" key={category.id} className={`settings-nav-item ${selectedCategory === category.id ? 'selected' : ''}`} aria-current={selectedCategory === category.id ? 'page' : undefined} onClick={() => chooseCategory(category.id)}><span className="settings-nav-icon"><Icon size={18}/></span><span className="settings-nav-copy"><strong>{category.label}</strong><small>{category.description}</small></span></button> })}</section>)}</nav>
       <section className="settings-content-panel" aria-live="polite">
         {selected ? <>
-          <header className="settings-content-heading"><button type="button" className="settings-mobile-back" onClick={() => chooseCategory(null)}><ArrowLeft size={16}/>Kembali ke pengaturan</button><div><h2>{selected.label}</h2><p>{selected.description}</p></div></header>
+          <header className="settings-content-heading">{fromCalculator ? <button type="button" className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer mb-2" onClick={() => navigate('/kalkulator')}><ArrowLeft size={16}/>Kembali ke kalkulator</button> : <button type="button" className="settings-mobile-back" onClick={() => chooseCategory(null)}><ArrowLeft size={16}/>Kembali ke pengaturan</button>}<div><h2>{selected.label}</h2><p>{selected.description}</p></div></header>
           <div className="settings-content-body">{content(selected.id)}</div>
         </> : <div className="settings-empty-prompt"><span className="settings-empty-icon"><Info size={21}/></span><h2>Pilih pengaturan</h2><p>Pilih kategori di sebelah kiri untuk melihat atau mengubah isinya.</p></div>}
       </section>

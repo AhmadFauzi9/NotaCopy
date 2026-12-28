@@ -4,6 +4,12 @@ import { oneEditApart } from './aliases'
 import type { ItemProposal, SmartCatalog, SmartIntent } from './types'
 
 export const emptyProposal = (source = ''): ItemProposal => ({ source, candidates: [], serviceId: '', paperSize: '', mode: 'sheets', single: '', double: '', pages: '', copies: '', side: '', manualSingle: '', manualDouble: '', manualUnit: '', quantity: '' })
+export const isRemovalCommand=(text:string)=>/^(?:hapus|batalkan)\b/.test(normalizeInput(text).text)&&normalizeInput(text).text!=='batalkan usulan'
+/** Nama sesudah "untuk" adalah label item, bukan kata layanan atau kuantitas. */
+export function extractItemName(source:string) {
+  const match=source.match(/(?:^|\s+)untuk\s+(.+?)(?=\s+(?:\d+|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh)\s+(?:lembar|lbr|halaman|hal|rangkap|buah|buku|satuan|sisi)\b|$)/i)
+  return match?{input:source.slice(0,match.index)+' '+source.slice(match.index!+match[0].length),itemName:match[1]!.trim()}:{input:source,itemName:undefined}
+}
 const amount = (text: string) => text.match(/-?\d+(?:[.,]\d+)?/)?.[0] ?? ''
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 function candidatesFor(text: string, catalog: SmartCatalog) {
@@ -39,7 +45,9 @@ function candidatesFor(text: string, catalog: SmartCatalog) {
 }
 export function parseItem(source: string, catalog: SmartCatalog): ItemProposal {
   const p = emptyProposal(source)
-  let text = normalizeInput(source).text.replace(/^(?:sudah saya (?:bilang|sebut)|maksud saya|maksudnya|yang saya maksud|layanan(?:nya)?)\s+/,'')
+  const named=extractItemName(source)
+  if(named.itemName)p.itemName=named.itemName
+  let text = normalizeInput(named.input).text.replace(/^(?:sudah saya (?:bilang|sebut)|maksud saya|maksudnya|yang saya maksud|layanan(?:nya)?)\s+/,'')
   const words = [...new Set(catalog.services.filter(s=>s.active).flatMap(s=>normalizeInput(s.name).tokens).filter(word=>/^[\p{L}]{5,}$/u.test(word)))]
   text = text.split(' ').map(word=>{
     if(!/^[\p{L}]{5,}$/u.test(word)||words.includes(word))return word
@@ -132,6 +140,7 @@ export function parseSmartInput(original: string, catalog: SmartCatalog): SmartI
   }
   const remove = text.match(/^(?:hapus|batalkan) item (\d+)$/)
   if (remove) return { type: 'delete', index: Number(remove[1]) - 1 }
+  if(isRemovalCommand(raw))return{type:'clarify',message:'Sebutkan item nota yang ingin dihapus, misalnya hapus item 1 atau hapus FC-A4.'}
   const correction = text.match(/^(?:ubah|koreksi) item (\d+) (.+)$/)
   if (correction) {
     const command = correction[2]!
@@ -148,18 +157,22 @@ export function parseSmartInput(original: string, catalog: SmartCatalog): SmartI
     const value = parseItem(correction[2]!, catalog)
     const patch: Partial<ItemProposal> = {}
     for (const key of ['paperSize','side','single','double','pages','copies','quantity'] as const) if (value[key] !== '') Object.assign(patch, { [key]: value[key] })
+    if(value.itemName!==undefined)patch.itemName=value.itemName
     if (value.pages) patch.mode = 'pages'
     return Object.keys(patch).length ? { type: 'correct', index: Number(correction[1]) - 1, patch } : { type: 'clarify', message: 'Sebutkan perubahan, misalnya: ubah item 1 20 lembar satu sisi.' }
   }
   // Pecah hanya ketika klausa berikutnya memulai layanan katalog baru.
-  const clauses = text.split(/\s*(?:,|;|\bdan\b|\btambah\b)\s*/).filter(Boolean)
+  const named=extractItemName(raw)
+  if(named.itemName&&named.itemName.length>160)return{type:'clarify',message:'Nama item maksimal 160 karakter. Singkat namanya, lalu kirim kembali.'}
+  const clauses = normalizeInput(named.input).text.split(/\s*(?:,|;|\bdan\b|\btambah\b)\s*/).filter(Boolean)
   const groups: string[] = []
   for (const clause of clauses) {
     if (groups.length && !candidatesFor(clause, catalog).length) groups[groups.length - 1] += ' dan ' + clause
     else groups.push(clause)
   }
   const items = groups.map(group => parseItem(group, catalog))
-  if (/\b(?:diskon|bayar|dp|pelanggan|catatan)\b/.test(text)) return { type: 'clarify', message: 'Pisahkan layanan dari perintah diskon, pembayaran, pelanggan, atau catatan agar tidak ada bagian terlewat.' }
+  if(named.itemName){if(items.length!==1)return{type:'clarify',message:'Kirim satu layanan dengan nama item per pesan agar namanya tidak tertukar.'};items[0]!.itemName=named.itemName;items[0]!.source=raw}
+  if (/\b(?:diskon|bayar|dp|pelanggan|catatan)\b/.test(normalizeInput(named.input).text)) return { type: 'clarify', message: 'Pisahkan layanan dari perintah diskon, pembayaran, pelanggan, atau catatan agar tidak ada bagian terlewat.' }
   if (!items.length || items.every(p => !p.candidates.length)) return { type: 'clarify', message: 'Layanan belum dikenali. Pilih layanan pada form, atau tulis nama/kode sesuai daftar layanan.' }
   return { type: 'items', items }
 }

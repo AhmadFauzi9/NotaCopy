@@ -20,12 +20,12 @@ export function FilterCarousel({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div ref={containerRef} className="flex items-center gap-2 min-w-0 mb-3 sm:mb-0">
+    <div ref={containerRef} className="flex items-center gap-2 min-w-0 mb-3 md:mb-0">
       <button
         type="button"
         aria-label="Geser filter ke kiri"
         onClick={() => scrollBy(-160)}
-        className="sm:hidden flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+        className="md:hidden flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
       >
         <ChevronLeft size={16} />
       </button>
@@ -34,7 +34,7 @@ export function FilterCarousel({ children }: { children: ReactNode }) {
         type="button"
         aria-label="Geser filter ke kanan"
         onClick={() => scrollBy(160)}
-        className="sm:hidden flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+        className="md:hidden flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
       >
         <ChevronRight size={16} />
       </button>

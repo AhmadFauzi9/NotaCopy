@@ -1,9 +1,33 @@
 import {describe,it,expect} from 'vitest'
 import type {PaperSize,Service} from '../../domain/models'
-import {changeWholesaleRange,initialWholesaleRanges,newEditorService,serviceEditorPaper} from './serviceEditor'
+import {fresh,itemCalculation} from '../../domain/invoiceCalculation'
+import {baseRateFromFirstTier,syncFirstTierRate,changeWholesaleRange,initialWholesaleRanges,newEditorService,serviceEditorPaper} from './serviceEditor'
 const papers:PaperSize[]=[{id:'a4',name:'A4',default:true,active:true,favorite:true},{id:'f4',name:'F4',default:false,active:true,favorite:false}]
 const base:Service={id:'copy',code:'FC',name:'Fotokopi',kind:'copy',unit:'lembar',category:'Fotokopi',price:0,duplexPrice:0,volumePricingEnabled:false,tiers:[],active:true}
 describe('Editor layanan terpisah',()=>{
+ it('perubahan tarif dasar hanya menyamakan sisi terkait pada rentang pertama',()=>{
+  const tiers=[{minimumQuantity:1,maximumQuantity:100,price:250,duplexPrice:300},{minimumQuantity:101,maximumQuantity:null,price:200,duplexPrice:275}]
+  const before=structuredClone(tiers)
+  const next=syncFirstTierRate(tiers,'duplexPrice',350)
+  expect(next[0]).toMatchObject({price:250,duplexPrice:350})
+  expect(next[1]).toEqual(tiers[1]);expect(tiers).toEqual(before)
+  expect(syncFirstTierRate([], 'price',250)).toEqual([])
+ })
+ it('simpan rentang pertama menyamakan tarif dasar termasuk nol eksplisit tanpa mengubah rentang lain',()=>{
+  const tiers=[{minimumQuantity:1,maximumQuantity:100,price:0,duplexPrice:350},{minimumQuantity:101,maximumQuantity:null,price:200,duplexPrice:275}]
+  expect(baseRateFromFirstTier({price:250,duplexPrice:300},tiers,true)).toEqual({price:0,duplexPrice:350,tiers})
+  expect(baseRateFromFirstTier({price:250},[],false)).toEqual({price:250,duplexPrice:undefined,tiers:[]})
+ })
+ it('engine memakai hasil sinkronisasi pada satu sisi, dua sisi, grosir mati dan kuantitas di luar rentang',()=>{
+  const tiers=[{minimumQuantity:1,maximumQuantity:100,price:250,duplexPrice:300}]
+  const rate=baseRateFromFirstTier({price:250,duplexPrice:300},syncFirstTierRate(tiers,'duplexPrice',350),true)
+  const service={...base,price:rate.price,duplexPrice:rate.duplexPrice,tiers:rate.tiers,volumePricingEnabled:true}
+  const item={...fresh(service.id),mode:'sheets' as const,quantity:'0',doubleQuantity:'3'}
+  expect(itemCalculation(item,[service])?.total).toBe(1050)
+  expect(itemCalculation({...item,quantity:'3',doubleQuantity:'0'},[service])?.total).toBe(750)
+  expect(itemCalculation(item,[{...service,volumePricingEnabled:false}])?.total).toBe(1050)
+  expect(itemCalculation({...item,doubleQuantity:'101'},[service])?.total).toBe(35350)
+ })
  it('mengisi hanya tarif awal dari tarif dasar dan menjaga rentang selanjutnya kosong',()=>{
   const tiers=initialWholesaleRanges(true,330,400)
   expect(tiers[0]).toMatchObject({price:330,duplexPrice:400})

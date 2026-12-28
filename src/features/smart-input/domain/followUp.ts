@@ -3,18 +3,19 @@ import { itemCalculation } from '../../../domain/invoiceCalculation'
 import { needsDuplexRate, needsFreeConfirmation, zeroPriceKey } from '../../../domain/pricingReadiness'
 import { proposalToItem, serviceNeedsPaper } from './adapter'
 import { normalizeInput } from './normalizer'
-import { emptyProposal, parseItem, parseSmartInput } from './parser'
+import { emptyProposal, extractItemName, parseItem, parseSmartInput } from './parser'
 import type { ItemProposal, SmartCatalog } from './types'
 
-export type Slot='service'|'paper'|'quantity'|'pages'|'copies'|'confirmCopies'|'side'|'single'|'double'|'priceSingle'|'priceDouble'|'priceUnit'|'free'|'customChoice'|'review'
+export type Slot='service'|'paper'|'itemName'|'quantity'|'pages'|'copies'|'confirmCopies'|'side'|'single'|'double'|'priceSingle'|'priceDouble'|'priceUnit'|'free'|'customChoice'|'review'
 export interface FollowUp {slot:Slot;question:string;replies:string[]}
 const positive=(v:string)=>/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0
-export function nextFollowUp(p:ItemProposal,catalog:SmartCatalog):FollowUp|null {
+export function nextFollowUp(p:ItemProposal,catalog:SmartCatalog,askItemName=false):FollowUp|null {
   const service=p.customService??catalog.services.find(s=>s.active&&s.id===p.serviceId)
   if(!service)return{slot:'service',question:'Pilih layanan yang dimaksud.',replies:catalog.services.filter(s=>s.active&&(!p.candidates.length||p.candidates.includes(s.id))).map(s=>catalog.services.filter(other=>other.active&&other.name===s.name).length>1?`${s.name} ${s.code}`:s.name)}
   const fixed=!p.customService&&fixedServicePaper(service)
   if(fixed&&p.paperSize&&p.paperSize!==fixed)return{slot:'paper',question:`${service.name} memakai ukuran ${fixed}. Pilih layanan lain jika membutuhkan ${p.paperSize}.`,replies:[fixed,'Batal']}
   if(serviceNeedsPaper(service)&&!catalog.paperSizes.some(paper=>paper.active&&paper.name===p.paperSize))return{slot:'paper',question:'Pakai ukuran kertas apa?',replies:catalog.paperSizes.filter(p=>p.active).map(p=>p.name)}
+  if(askItemName&&!p.itemName?.trim()&&!p.itemNameSkipped)return{slot:'itemName',question:'Apa nama itemnya?',replies:['Lewati']}
   if(service.kind==='unit'&&!positive(p.quantity))return{slot:'quantity',question:`Mau berapa ${service.unit}?`,replies:[]}
   if(service.kind!=='unit'){
     if(p.mode==='pages'){
@@ -46,7 +47,9 @@ export function nextFollowUp(p:ItemProposal,catalog:SmartCatalog):FollowUp|null 
 
 /** Gabungkan parameter eksplisit dari parser yang sama; slot tunggal hanya fallback. */
 function mergeAnswer(p:ItemProposal,raw:string,catalog:SmartCatalog):ItemProposal|null {
-  const normalized=normalizeInput(raw).text
+  const named=extractItemName(raw)
+  if((named.itemName?.length??0)>160)return null
+  const normalized=normalizeInput(named.input).text
   const correction=/^(?:ubah|ganti|koreksi|jadi|jumlah(?:nya)?|yang tadi|bukan)\b/.test(normalized)
   const text=normalized.replace(/^bukan .+? tapi /,'').replace(/^(?:ubah|ganti|koreksi)(?: jumlah(?:nya)?| sisi(?: cetak)?| ukuran(?: kertas)?| metode(?: perhitungan)?)?\s+/,'').replace(/^(?:(?:jumlah(?:nya)?|yang tadi)\s+)?(?:jadi|menjadi)\s+/,'')
   const parsed=parseItem(text,catalog)
@@ -57,8 +60,9 @@ function mergeAnswer(p:ItemProposal,raw:string,catalog:SmartCatalog):ItemProposa
   if(parsed.candidates.length>1)return null
   if(p.side==='mixed'&&!parsed.side&&/^\d+ lembar$/.test(text))return null
   const numericCorrection=correction&&/^\d+$/.test(text)
-  if(!parsed.serviceId&&!parsed.paperSize&&!parsed.side&&!pages&&!sheets&&!copies&&!modes&&!numericCorrection)return null
+  if(!parsed.serviceId&&!parsed.paperSize&&!parsed.side&&!pages&&!sheets&&!copies&&!modes&&!numericCorrection&&!named.itemName)return null
   const next={...p}
+  if(named.itemName)next.itemName=named.itemName
   if(parsed.serviceId){next.serviceId=parsed.serviceId;next.candidates=parsed.candidates;next.issue=undefined;if(next.serviceId!==p.serviceId){next.customService=undefined;next.customChoice=undefined}}
   if(parsed.paperSize)next.paperSize=parsed.paperSize
   if(pages||copies||modes){
@@ -89,10 +93,11 @@ function mergeAnswer(p:ItemProposal,raw:string,catalog:SmartCatalog):ItemProposa
   return next
 }
 
-export function answerFollowUp(p:ItemProposal,raw:string,catalog:SmartCatalog):ItemProposal|null {
-  const question=nextFollowUp(p,catalog)
+export function answerFollowUp(p:ItemProposal,raw:string,catalog:SmartCatalog,askItemName=false):ItemProposal|null {
+  const question=nextFollowUp(p,catalog,askItemName)
   if(!question)return p
   const text=normalizeInput(raw).text.replace(/^rp\s*/,'').trim(),next={...p}
+  if(question.slot==='itemName'&&/^(?:lewati|tanpa nama|tidak pakai nama|kosongkan)$/.test(text))return{...p,itemName:undefined,itemNameSkipped:true}
   const number=text.match(/^(\d+)(?:\s+(?:lembar|halaman|rangkap|buah|buku|satuan|dokumen|rupiah))?$/)?.[1]
   if(question.slot==='confirmCopies'){
     const yes=text.match(/^ya\s*,?\s*(?:(\d+) rangkap)?$/)
@@ -101,6 +106,12 @@ export function answerFollowUp(p:ItemProposal,raw:string,catalog:SmartCatalog):I
   }
   const merged=mergeAnswer(p,raw,catalog)
   if(merged)return merged
+  if(question.slot==='itemName'){
+    const name=raw.trim()
+    const intent=parseSmartInput(raw,catalog)
+    if(!name||name.length>160||/^\d+$/.test(text)||!['items','clarify'].includes(intent.type))return null
+    return{...p,itemName:name,itemNameSkipped:false}
+  }
   switch(question.slot){
     case 'confirmCopies':return null
     case 'service': {const matches=catalog.services.filter(s=>s.active&&[normalizeInput(s.name).text,normalizeInput(s.code).text,normalizeInput(s.name+' '+s.code).text].includes(text));if(matches.length!==1)return null;next.serviceId=matches[0]!.id;next.issue=undefined;break}
@@ -125,13 +136,15 @@ export function answerFollowUp(p:ItemProposal,raw:string,catalog:SmartCatalog):I
 }
 
 export function unknownServiceProposal(raw:string,catalog:SmartCatalog):ItemProposal|null {
+  if(/^(?:hapus|batalkan)\b/i.test(raw.trim()))return null
   const parsed=parseSmartInput(raw,catalog)
   if(parsed.type!=='clarify'&&!(parsed.type==='items'&&parsed.items.length===1&&parsed.items[0]?.issue))return null
-  const match=normalizeInput(raw).text.match(/^([\p{L}][\p{L}\d\s.-]{1,79})\s+(\d+)\s+(buah|lembar|buku|dokumen|halaman|satuan)$/u)
+  const named=extractItemName(raw)
+  const match=normalizeInput(named.input).text.match(/^([\p{L}][\p{L}\d\s.-]{1,79})\s+(\d+)\s+(buah|lembar|buku|dokumen|halaman|satuan)$/u)
   if(!match||!positive(match[2]!))return null
   const name=match[1]!.trim(),unit=match[3]!,id='once-'+crypto.randomUUID()
   if(catalog.paperSizes.some(paper=>(' '+name+' ').includes(' '+normalizeInput(paper.name).text+' ')))return null
   if(catalog.services.some(s=>normalizeInput(s.name).text===name||normalizeInput(s.code).text===name))return null
-  return {...emptyProposal(raw),serviceId:id,quantity:match[2]!,customService:{id,code:'SEKALI',name,category:'Lainnya',unit,kind:'unit',price:0,volumePricingEnabled:false,tiers:[],active:true}}
+  return {...emptyProposal(raw),itemName:named.itemName,serviceId:id,quantity:match[2]!,customService:{id,code:'SEKALI',name,category:'Lainnya',unit,kind:'unit',price:0,volumePricingEnabled:false,tiers:[],active:true}}
 }
 

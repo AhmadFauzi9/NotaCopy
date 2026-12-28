@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MessageSquareText, Plus, Send, Undo2, X } from 'lucide-react'
 import { Button } from '../../../components/ui/button'
 import { rupiah } from '../../../lib/format'
-import { emptyProposal } from '../domain/parser'
+import { emptyProposal, isRemovalCommand } from '../domain/parser'
 import { parseConversation, type ConversationAction, type ConversationIntent } from '../domain/conversation'
 import { proposalForItem, proposalToItem } from '../domain/adapter'
 import type { ItemProposal, SmartCatalog, SmartWorkspace } from '../domain/types'
@@ -103,6 +103,7 @@ export function SmartInputPanel({onSaveService,catalog,workspace,conversationDat
     }
     if(intent.type==='delete'){
       const item=current.items[intent.index];if(!item){say('Item tidak ditemukan.');return}
+      updateChat(s=>({...s,entries:s.entries.map(e=>e.form?.state==='pending'&&e.form.editItemId===item.id?{...e,form:{...e.form,state:'cancelled'}}:e)}))
       apply({...current,items:current.items.filter(i=>i.id!==item.id)});say(`${catalog.services.find(s=>s.id===item.serviceId)?.name??'Item'} dikeluarkan dari nota.`);return
     }
     if(intent.type==='correct'){
@@ -115,12 +116,20 @@ export function SmartInputPanel({onSaveService,catalog,workspace,conversationDat
     forceFollow.current=true;textRef.current='';setText('')
     const intent=parseConversation(raw,catalog,latest.current.items,chat.current.focusedItemId)
     if(intent.type==='undo'){cancelForms();undo();return}
+    if(isRemovalCommand(raw)){
+      say(raw,'user');setChoices(null)
+      // Bersihkan hanya usulan keliru dari perintah hapus pada sesi versi lama.
+      updateChat(s=>({...s,entries:s.entries.map(e=>e.form?.state==='pending'&&isRemovalCommand(e.form.proposal.source)?{...e,form:{...e.form,state:'cancelled'}}:e)}))
+      if(intent.type==='choose')setChoices({...intent,itemsFingerprint:JSON.stringify(latest.current.items)})
+      else execute(intent)
+      return
+    }
     const pendingEntry=chat.current.entries.find(e=>e.form?.state==='pending')
     if(pendingEntry?.form?.presentation==='conversation'&&intent.type!=='cancel'){
-      const proposal=pendingEntry.form.proposal,question=nextFollowUp(proposal,catalog)
+      const proposal=pendingEntry.form.proposal,question=nextFollowUp(proposal,catalog,true)
       say(raw,'user')
       if(/^(edit isian|ubah tarif)$/i.test(raw.trim())){updateChat(s=>({...s,entries:s.entries.map(e=>e.id===pendingEntry.id?{...e,form:{...e.form!,presentation:'form'}}:e)}));return}
-      let next=answerFollowUp(proposal,raw,catalog)
+      let next=answerFollowUp(proposal,raw,catalog,true)
       if(!next){
         const correction=parseConversation(raw,catalog,[proposalToItemSafe(proposal)],undefined)
         if(correction.type==='correct')next={...proposal,...correction.patch,issue:undefined}
@@ -140,7 +149,7 @@ export function SmartInputPanel({onSaveService,catalog,workspace,conversationDat
   function proposalToItemSafe(proposal:ItemProposal):InvoiceDraftItem { try{return proposalToItem(proposal,catalog)}catch{return {id:'pending',serviceId:proposal.serviceId,paperSize:proposal.paperSize,mode:proposal.mode,quantity:proposal.quantity||proposal.single,doubleQuantity:proposal.double,pages:proposal.pages,copies:proposal.copies,sidedness:proposal.side==='duplex'?'duplex':'single',manualSingle:proposal.manualSingle,manualDouble:proposal.manualDouble,manualUnit:proposal.manualUnit,discount:'0',discountType:'amount'}} }
   useEffect(()=>{
     const entry=chat.current.entries.find(e=>e.form?.state==='pending')
-    if(entry?.form?.presentation==='conversation'&&!nextFollowUp(entry.form.proposal,catalog)){
+    if(entry?.form?.presentation==='conversation'&&!nextFollowUp(entry.form.proposal,catalog,true)){
       try{void confirmForm(entry.id,proposalToItem(entry.form.proposal,catalog))}catch{/* Pertahankan usulan sampai input valid. */}
     }
   })
@@ -151,7 +160,7 @@ export function SmartInputPanel({onSaveService,catalog,workspace,conversationDat
       <div role="log" aria-live="polite" aria-label="Percakapan nota" className="smart-message-list">
         {setupMessage&&<PricingSetupNotice message={setupMessage}/>}
         {!setupMessage&&!conversationData.entries.length&&<div className="smart-help"><p>Contoh: Fotokopi A4 50 lembar satu sisi.</p><p>Item masuk rekap. Konfirmasikan pembayaran sebelum menyimpan.</p></div>}
-        {orderedChatEntries(conversationData.entries).map(entry=>entry.form?entry.form.state==='pending'?entry.id===pending?.id?entry.form.presentation==='conversation'?<div className="smart-follow-up" key={entry.id} aria-label="Lengkapi lewat percakapan"><p>{nextFollowUp(entry.form.proposal,catalog)?.question??'Menambahkan item...'}</p><div className="smart-quick-replies">{nextFollowUp(entry.form.proposal,catalog)?.replies.filter(reply=>!['Edit isian','Batal'].includes(reply)).map(reply=><Button variant="outline" key={reply} onClick={()=>send(reply)}>{catalog.paperSizes.some(p=>p.name===reply)?paperLabel(reply):reply}</Button>)}<button type="button" className="smart-text-button" onClick={()=>updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entry.id?{...e,form:{...e.form!,presentation:'form'}}:e)}))}>Edit isian</button><button type="button" className="smart-text-button" onClick={()=>send('batal')}>Batal</button></div></div>:<DynamicForm key={entry.id} proposal={entry.form.proposal} catalog={catalog} onApply={(item,proposal)=>{updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entry.id?{...e,form:{...e.form!,proposal}}:e)}));void confirmForm(entry.id,item)}} onCancel={()=>{updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entry.id?{...e,form:{...e.form!,state:'cancelled'}}:e)}));say('Usulan layanan dibatalkan.')}}/>:<p className="smart-help" key={entry.id}>Usulan berikutnya menunggu.</p>:<SmartFormRecord key={entry.id} entry={entry} items={workspace.items} catalog={catalog} onEdit={edit}/>:<p key={entry.id} className={`smart-message ${entry.from}`}>{entry.text}</p>)}
+        {orderedChatEntries(conversationData.entries).map(entry=>entry.divider?<div key={entry.id} className="flex items-center gap-2.5 my-2 text-[11px] font-medium text-slate-400" role="separator"><span className="h-px flex-1 bg-slate-200"/><span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 whitespace-nowrap">{entry.text}</span><span className="h-px flex-1 bg-slate-200"/></div>:entry.form?entry.form.state==='pending'?entry.id===pending?.id?entry.form.presentation==='conversation'?<div className="smart-follow-up" key={entry.id} aria-label="Lengkapi lewat percakapan"><p>{nextFollowUp(entry.form.proposal,catalog,true)?.question??'Menambahkan item...'}</p><div className="smart-quick-replies">{nextFollowUp(entry.form.proposal,catalog,true)?.replies.filter(reply=>!['Edit isian','Batal'].includes(reply)).map(reply=><Button variant="outline" key={reply} onClick={()=>send(reply)}>{catalog.paperSizes.some(p=>p.name===reply)?paperLabel(reply):reply}</Button>)}<button type="button" className="smart-text-button" onClick={()=>updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entry.id?{...e,form:{...e.form!,presentation:'form'}}:e)}))}>Edit isian</button><button type="button" className="smart-text-button" onClick={()=>send('batal')}>Batal</button></div></div>:<DynamicForm key={entry.id} proposal={entry.form.proposal} catalog={catalog} onApply={(item,proposal)=>{updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entry.id?{...e,form:{...e.form!,proposal}}:e)}));void confirmForm(entry.id,item)}} onCancel={()=>{updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entry.id?{...e,form:{...e.form!,state:'cancelled'}}:e)}));say('Usulan layanan dibatalkan.')}}/>:<p className="smart-help" key={entry.id}>Usulan berikutnya menunggu.</p>:<SmartFormRecord key={entry.id} entry={entry} items={workspace.items} catalog={catalog} onEdit={edit}/>:<p key={entry.id} className={`smart-message ${entry.from}`}>{entry.text}</p>)}
         {!setupMessage&&itemMessage&&!pending&&<PricingSetupNotice message={itemMessage} serviceId={lastItem?.serviceId} paperSize={lastItem?.paperSize}/>}
       </div>
       {choices&&<div className="smart-dynamic-form" aria-label="Klarifikasi perintah"><strong>{choices.message}</strong>{choices.choices.map((choice,index)=><Button key={index} variant="outline" onClick={()=>{setChoices(null);forceFollow.current=true;if(choices.itemsFingerprint!==JSON.stringify(latest.current.items)){say('Isi nota sudah berubah. Ketik ulang perintah agar itemnya tepat.');return}execute(choice.action)}}>{choice.label}</Button>)}<Button variant="outline" onClick={()=>setChoices(null)}>Batal</Button></div>}

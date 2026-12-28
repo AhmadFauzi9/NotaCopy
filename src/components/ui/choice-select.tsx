@@ -6,8 +6,8 @@ export interface ChoiceOption {value:string;label:string;description?:string;dis
 
 /** Dimensi kertas menjadi informasi sekunder, dengan nama dan nilai pilihan tetap. */
 function ChoiceLabel({text}:{text:string}) {
- const parts=text.match(/^(.*?) (\u2014 (?:.*(?:mm|cm)|ukuran belum ditentukan|sesuai pengaturan))$/)
- return parts?<>{parts[1]} <span className="paper-option-dimensions">{parts[2]}</span></>:<>{text}</>
+ const parts=text.match(/^(.*?) (?:\u2014 |\()((?:.*(?:mm|cm)|ukuran belum ditentukan|sesuai pengaturan))\)?$/)
+ return parts?<>{parts[1]} <span className="paper-option-dimensions">({parts[2]})</span></>:<>{text}</>
 }
 
 function useIsMobile() {
@@ -39,21 +39,27 @@ function handleListboxKeyDown(event: KeyboardEvent<HTMLDivElement>) {
 export function ChoiceSelect({label,value,options,onValueChange,disabled=false,triggerId,triggerClassName,triggerStyle,describedBy,invalid,required}:{label:string;value:string;options:ChoiceOption[];onValueChange:(value:string)=>void;disabled?:boolean;triggerId?:string;triggerClassName?:string;triggerStyle?:CSSProperties;describedBy?:string;invalid?:AriaAttributes['aria-invalid'];required?:boolean}) {
  const [open,setOpen]=useState(false),id=useId(),isMobile=useIsMobile()
  const triggerRef=useRef<HTMLButtonElement>(null),menuRef=useRef<HTMLDivElement>(null)
- const [coords,setCoords]=useState<{top?:number;bottom?:number;left:number;minWidth:number;maxHeight:number}|null>(null)
+ const [coords,setCoords]=useState<{top?:number;bottom?:number;left?:number;right?:number;minWidth:number;maxHeight:number}|null>(null)
 
  useLayoutEffect(() => {
   if (isMobile || !open || !triggerRef.current) return
   const update = () => {
-   const rect = triggerRef.current?.getBoundingClientRect()
+   const anchor = triggerRef.current?.closest('.period-select') ?? triggerRef.current
+   const rect = anchor?.getBoundingClientRect()
    if (!rect) return
    const spaceBelow = window.innerHeight - rect.bottom - 12
    const spaceAbove = rect.top - 12
    const openUp = spaceBelow < 180 && spaceAbove > spaceBelow
+   const vw = document.documentElement.clientWidth
+   const isPeriodSelect = anchor !== triggerRef.current
+   const minW = isPeriodSelect ? rect.width : Math.max(rect.width, 160)
+   const alignRight = !isPeriodSelect && rect.left + minW > vw - 8
    setCoords({
     top: openUp ? undefined : rect.bottom + 2,
     bottom: openUp ? window.innerHeight - rect.top + 2 : undefined,
-    left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 200) - 8)),
-    minWidth: Math.max(rect.width, 160),
+    left: alignRight ? undefined : Math.max(8, rect.left),
+    right: alignRight ? Math.max(8, vw - rect.right) : undefined,
+    minWidth: minW,
     maxHeight: Math.min(280, Math.max(120, openUp ? spaceAbove : spaceBelow)),
    })
   }
@@ -150,8 +156,9 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
       top: coords.top,
       bottom: coords.bottom,
       left: coords.left,
+      right: coords.right,
       minWidth: coords.minWidth,
-      width: 'max-content',
+      width: coords.minWidth,
       maxWidth: 'min(360px, calc(100vw - 16px))',
       maxHeight: coords.maxHeight,
       overflowY: 'auto',

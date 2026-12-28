@@ -1,3 +1,6 @@
+import { serviceDeletionBlock } from '../domain/serviceDeletion'
+import { customerNameError } from '../domain/customerRequirement'
+import { invoiceSessionStore } from '../repositories/InvoiceSessionRepository'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DemoContext } from './demo-context'
 import type { TransactionRepository } from '../repositories/TransactionRepository'
@@ -34,6 +37,10 @@ export function DemoProvider({ repository, catalogRepository = fallbackCatalog, 
   }, [repository, catalogRepository, settingsRepository])
 
   const updateCatalog = async (services: Service[], paperSizes: PaperSize[]) => {
+    for(const removed of catalogRef.current.services.filter(service=>!services.some(next=>next.id===service.id))){
+      const blocked=serviceDeletionBlock(removed,transactions,invoiceSessionStore.current)
+      if(blocked){setError(blocked);return false}
+    }
     const next = structuredClone({ services, paperSizes })
     const version = ++catalogVersionRef.current
     catalogRef.current = next
@@ -57,10 +64,12 @@ export function DemoProvider({ repository, catalogRepository = fallbackCatalog, 
     void Promise.all([repository.reset(), catalogRepository.reset()]).then(([nextTransactions, nextCatalog]) => { setTransactions(nextTransactions); setCatalog(nextCatalog); setError('') }).catch(reason => setError(`Reset data gagal: ${String(reason)}`))
   }
   const save = async (transaction: import('../domain/models').Transaction) => {
+    if(!transactions.some(item=>item.id===transaction.id)&&customerNameError(transaction.customer)){setError(customerNameError(transaction.customer)!);return false}
     try { const next = await repository.save(transaction); setTransactions(next); setError(''); return true }
     catch (reason) { setError(`Transaksi gagal disimpan: ${String(reason)}`); return false }
   }
   const saveAndGet = async (transaction: import('../domain/models').Transaction) => {
+    if(!transactions.some(item=>item.id===transaction.id)&&customerNameError(transaction.customer)){setError(customerNameError(transaction.customer)!);return null}
     try {
       if (repository.saveAndGet) {
         const saved = await repository.saveAndGet(transaction)

@@ -165,16 +165,25 @@ html, body { overflow-x: clip; }
  border-color: #7aa5e8;
  box-shadow: 0 0 0 3px #d8e7ff;
 }
-:is(.service-search-control,.service-search,.manager-search,.period-select):focus-within {
+:is(.service-search-control,.service-search,.manager-search,.period-select,.checkout-customer-search):focus-within {
  border-color: #7aa5e8;
  box-shadow: 0 0 0 3px #d8e7ff;
 }
-:is(.service-search-control,.service-search,.manager-search) input:focus,
 .period-select .choice-select-trigger:focus,
 .period-select .choice-select-trigger:focus-visible {
  outline: none !important;
  border-color: transparent !important;
  box-shadow: none !important;
+}
+:is(.service-search-control,.service-search,.manager-search,.checkout-customer-search) input,
+:is(.service-search-control,.service-search,.manager-search,.checkout-customer-search) input:focus {
+ outline: none !important;
+ border: 0 !important;
+ border-color: transparent !important;
+ background: transparent !important;
+ box-shadow: none !important;
+ height: 100% !important;
+ padding: 0 !important;
 }
 
 /* Samakan tinggi form option dan tombol pin di semua ukuran layar. */
@@ -221,6 +230,18 @@ html, body { overflow-x: clip; }
 }
 
 /* Daftar layanan di atas pengaturan layanan dengan tampilan card horizontal. */
+.receipt-print-root p.receipt-note {
+ display: flex;
+ justify-content: space-between;
+ align-items: baseline;
+ gap: 8px;
+ text-align: right;
+}
+.receipt-print-root p.receipt-note strong {
+ float: none !important;
+ text-align: left;
+ flex-shrink: 0;
+}
 .service-management-workspace {
  grid-template-columns: minmax(0, 1fr) !important;
 }
@@ -263,7 +284,34 @@ html, body { overflow-x: clip; }
 }
 
 /* Pastikan sticky sidebar Pengaturan berhenti tepat di bawah topbar (58px + 16px). */
+/* Tampilkan sidebar permanen mulai lebar 901px (termasuk Surface Pro 960px). */
+@media (min-width: 901px) and (max-width: 1023px) {
+ .sidebar {
+  display: flex;
+  width: 204px;
+  padding-left: 10px;
+  padding-right: 10px;
+  transform: none;
+  visibility: visible;
+ }
+ .main-area {
+  margin-left: 204px;
+ }
+ .bottom-nav,
+ .mobile-menu,
+ .mobile-close,
+ .menu-backdrop {
+  display: none !important;
+ }
+}
+
 @media (min-width: 901px) {
+ .settings-workspace {
+  grid-template-columns: 236px minmax(0, 1fr) !important;
+ }
+ .settings-nav-copy strong {
+  white-space: nowrap;
+ }
  .settings-navigation {
   top: 74px !important;
   max-height: calc(100dvh - 136px) !important;
@@ -337,63 +385,24 @@ html, body { overflow-x: clip; }
  }
 }
 
-/* Perbagus layout dan tampilan modal Detail Transaksi (.invoice-detail). */
-@media screen {
- .invoice-detail {
-  padding: 20px !important;
-  row-gap: 10px !important;
-  border-radius: 14px !important;
+body:has(.preview-overlay) {
+ overflow: hidden;
+}
+
+/* Penanda visual untuk transaksi/pesanan yang di-pin (prioritas). */
+tr.is-pinned {
+ background: #fffbeb !important;
+}
+tr.is-pinned td:first-child {
+ box-shadow: inset 3px 0 0 #f59e0b;
+}
+@media (max-width: 1023px) {
+ tr.is-pinned {
+  border-color: #fcd34d !important;
+  background: #fffdf5 !important;
  }
- .invoice-detail > h2 {
-  font-size: 18px !important;
-  color: #1e3a5f;
-  margin-bottom: 0;
- }
- .invoice-detail > p {
-  font-size: 12px !important;
-  color: #64748b;
- }
- .invoice-detail-tools {
-  gap: 8px !important;
-  border-right: 0 !important;
-  padding-right: 0 !important;
- }
- .invoice-detail-tools > h3 {
-  font-size: 12px !important;
-  font-weight: 650;
-  color: #475569;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  margin-top: 4px !important;
- }
- .invoice-detail-tools .history-event {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-left: 3px solid #93c5fd !important;
-  border-radius: 8px;
-  padding: 8px 10px !important;
-  font-size: 12px !important;
-  color: #334155;
- }
- .invoice-detail-tools .invoice-actions {
-  gap: 6px !important;
-  margin-top: 4px !important;
- }
- .invoice-detail-tools .invoice-actions button {
-  min-height: 36px !important;
-  font-size: 12px !important;
-  border-radius: 8px !important;
- }
- .invoice-detail .invoice-detail-preview {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 16px;
- }
- .invoice-detail-preview > .receipt-print-root {
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+ tr.is-pinned td:first-child {
+  box-shadow: none;
  }
 }
 .service-list-row .badge,
@@ -406,3 +415,14 @@ html, body { overflow-x: clip; }
  border-color: #2563eb !important;
  background: #f4f8ff !important;
 }
+
+.service-editor-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; }
+.service-editor-actions .service-delete-button { color:#b42318; border-color:#fecdca; }
+.service-editor-actions .service-delete-button:hover { background:#fff1f0; }
+
+.receipt-service-group { padding:4px 0; }
+.receipt-service-group > .receipt-row-name { display:block; font-weight:700; }
+.receipt-group-total { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:8pt; padding:3px 0; }
+.receipt-group-total > span { min-width:0; overflow-wrap:anywhere; }
+.receipt-group-total > strong { white-space:nowrap; }
+.receipt-item-name { overflow-wrap:anywhere; }

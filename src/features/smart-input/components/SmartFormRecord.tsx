@@ -14,6 +14,7 @@ export function SmartFormRecord({entry,items,catalog,onEdit}:{entry:ChatEntry;it
   const name=record.name??snapshot?.serviceName??service?.name??'Usulan layanan'
   const status=record.state==='cancelled'?'Dibatalkan':item?record.editItemId?'Diperbarui':'Berhasil ditambahkan':'Dihapus / diurungkan'
   const rows:{label:string;value:string}[]=[]
+  if(proposal.itemName)rows.push({label:'Nama item',value:proposal.itemName})
   if(proposal.paperSize)rows.push({label:'Ukuran',value:proposal.paperSize})
   if(proposal.mode==='pages'){
     if(proposal.pages)rows.push({label:'Halaman',value:proposal.pages})

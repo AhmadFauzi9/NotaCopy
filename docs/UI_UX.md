@@ -277,3 +277,24 @@ Posisi akhir detail nota: saat dua kolom, tindakan/riwayat di kiri dan nota di k
 
 ### Paket layanan: kertas read-only - 27 Desember 2026
 Di input transaksi, layanan terdaftar menampilkan ukuran sebagai informasi terkunci, bukan dropdown. Perubahan ukuran dilakukan di Daftar Layanan; memilih layanan lain mengikuti ukuran layanan itu. Berlaku untuk Kalkulator, Input Manual/cepat dan Dynamic Form. Item custom sekali pakai mempertahankan pengaturan tersendiri. Ukuran snapshot lama tidak diganti saat form dibuka.
+
+### Hapus layanan - 28 Desember 2026
+Header editor menyediakan Hapus layanan di samping status Aktif, dengan wrapping pada panel kecil. Modal menyebut nama/kode dan tarif yang ikut dihapus. Layanan yang telah dipakai nota/draft tidak dihapus; pesan mengarahkan ke Nonaktifkan. Referensi sesi input aktif harus diselesaikan dahulu. Batal dan kegagalan penyimpanan mempertahankan layanan serta isian.
+
+### Tarif layanan = tarif rentang pertama - 28 Desember 2026
+Tarif layanan memperbarui tarif tier pertama pada sisi yang diedit. Sebaliknya, edit tier pertama tampil pada tarif layanan sebagai draft dan disimpan bersama melalui Simpan rentang harga. Tier lain tetap independen. Kalkulator tetap memakai rentang yang sesuai; di luar rentang memakai dasar yang kini tersinkron. Tidak ada perubahan layout atau snapshot nota lama.
+
+### Nilai kosong pada perhitungan - 28 Desember 2026
+Jumlah/diskon/pembayaran boleh dikosongkan saat mengetik; bernilai0 untuk perhitungan dan tampil0 saat meninggalkan kolom. Seluruh jumlah0 menampilkan Isi jumlah untuk menghitung dan menonaktifkan tindakan tambah/simpan, bukan harga itemRp0. Halaman opsional0 pada kalkulator menggunakan jumlah lembar langsung. Tarif master kosong tetap belum diatur; override kosong tetap memakai tarif otomatis. Tidak mengubah tata letak yang telah disetujui.
+
+### Nama item dalam kelompok layanan - 28 Desember 2026
+Nama item opsional dapat diisi saat Edit Item atau Dynamic Form, tanpa awalan Dokumen. Chat: Fotocopy A4 untuk KTP 5 lembar satu sisi. Pada nota, layanan+ukuran menjadi judul kelompok sekali; setiap nama/jumlah/sisi/tarif/diskon tetap menjadi subitem. Nama kosong tidak diganti nama buatan. A4/F4 menjadi kelompok berbeda. Subtotal kelompok hanya ringkasan tampilan; kuantitas untuk grosir tetap peritem. Berlaku pada preview, detail nota, media cetak dan PDF58/80/A4.
+
+### Nama opsional tetap ditawarkan melalui chat - 28 Desember 2026
+FC-A4 -> Apa nama itemnya? Boleh dilewati. Pengguna bisa mengetik KTP atau memilih Lewati, lalu melengkapi jumlah/sisi yang belum ada. Jika pesan awal sudah memuat untuk KTP, pertanyaan nama dilewati otomatis. Pesan lengkap tanpa nama tetap meminta nama/Lewati sebelum menambah. Pilihan Lewati hanya untuk item tersebut; item baru berikutnya kembali ditawarkan nama. Edit item lama tanpa nama tetap opsional melalui form.
+
+### Label diskon nota - 28 Desember 2026
+Diskon persen menampilkan Diskon(5%) diikuti potongan Rupiah aktual; nominal menampilkan Diskon diikuti Rupiah tanpa persen. Berlaku pada preview, detail tersimpan, media cetak dan PDF. Diskon item memakai pola sama dengan label Diskon item. Nilai Rupiah snapshot tetap acuan, tidak diubah untuk kebutuhan label. Nota lama tanpa metadata jenis/nilai tetap ditampilkan sebagai nominal.
+
+### Nama pelanggan wajib - 28 Desember 2026
+Nota/draft perlu nama pelanggan sebelum simpan/cetak/preview. Jika kosong, peringatan di bawah kolom nama dan fokus diarahkan ke sana. Mengetik nama tanpa menyimpan ke daftar pelanggan diperbolehkan. Jalur draft membuka checkout dan menawarkan Simpan Draft setelah nama diisi. Nama dapat diisi lewat chat atas nama Budi. Nota lama tetap dapat dibaca; penyimpanan ulang melalui editor meminta nama, sedangkan tindakan status/pembayaran historis tidak terhalang.

@@ -8,6 +8,27 @@ import { readSmartSession } from './session'
 const catalog={services,paperSizes}
 const one={...fresh('copy','A4'),mode:'sheets' as const,quantity:'50',doubleQuantity:'0'}
 describe('Conversation context v2',()=>{
+  it.each(['hapus fc-a4','Hapus Fotocopy A4','hapus item FC-A4','batalkan layanan fc-a4'])('hapus dengan nama/kode tidak menjadi usulan baru: %s',raw=>{
+    const local={...catalog,services:[{...services[0]!,id:one.serviceId,code:'FC-A4',name:'Fotocopy A4'}]}
+    const before=structuredClone({items:[one],catalog:local})
+    expect(parseConversation(raw,local,[one])).toEqual({type:'delete',index:0})
+    expect({items:[one],catalog:local}).toEqual(before)
+    expect(parseSmartInput(raw,local).type).toBe('clarify')
+  })
+  it('kode eksplisit mengabaikan fokus lain dan master nonaktif tetap dikenali',()=>{
+    const local={...catalog,services:[{...services[0]!,id:'a4',code:'FC-A4',name:'Fotokopi A4',active:false},{...services[0]!,id:'f4',code:'FC-F4',name:'Fotokopi F4'}]}
+    const items=[{...one,serviceId:'a4'},{...one,id:'focused',serviceId:'f4'}]
+    expect(parseConversation('hapus FC-A4',local,items,'focused')).toEqual({type:'delete',index:0})
+  })
+  it('beberapa item layanan sama harus dipilih tanpa menghapus semuanya',()=>{
+    const local={...catalog,services:[{...services[0]!,id:one.serviceId,code:'FC-A4',name:'Fotokopi A4'}]}
+    const result=parseConversation('hapus fc-a4',local,[one,{...one,id:'second'}],one.id)
+    expect(result.type).toBe('choose')
+    if(result.type==='choose')expect(result.choices.map(c=>c.action)).toEqual([{type:'delete',index:0},{type:'delete',index:1}])
+  })
+  it.each(['hapus FC-TIDAKADA','hapus','hapus fc-a4 dan print a4','hapus semua layanan'])('hapus ambigu tidak menjadi layanan baru: %s',raw=>{
+    expect(parseConversation(raw,catalog,[one]).type).toBe('clarify')
+  })
   it.each(['fotokpi','fotkopi','potocopy','photocopy','fc','potokopi'])('alias %s mengikuti katalog dan angka tepat',word=>{const p=parseSmartInput(`${word} A4 satu sisi 50 lembar`,catalog);expect(p.type).toBe('items');if(p.type==='items')expect(itemCalculation(proposalToItem(p.items[0]!,catalog),services)?.quantity).toBe(50)})
   it('singkatan ukuran meminta konfirmasi, tidak mengubah item sebelumnya',()=>{const before=structuredClone(one);const r=parseConversation('F4 25 lembar',catalog,[one]);expect(r.type).toBe('items');if(r.type==='items'){expect(r.items[0]?.paperSize).toBe('F4');expect(r.items[0]?.single).toBe('25');expect(r.items[0]?.issue).toBeTruthy()}expect(one).toEqual(before)})
   it('singkatan setelah halaman/rangkap dua sisi tetap mengikuti sisi, bukan nilai input lembar yang tersembunyi',()=>{const r=parseConversation('F4 25 lembar',catalog,[{...one,mode:'pages',pages:'7',copies:'3',sidedness:'duplex'}]);expect(r.type).toBe('items');if(r.type==='items'){expect(r.items[0]).toMatchObject({mode:'sheets',side:'duplex',single:'0',double:'25'});const item=proposalToItem({...r.items[0]!,issue:undefined},catalog);expect(itemCalculation(item,services)?.snapshot.doubleSidedSheets).toBe(25)}})

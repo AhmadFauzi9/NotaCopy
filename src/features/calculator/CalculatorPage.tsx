@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom'
 import { useMemo, useRef, useState } from 'react'
 import { Calculator, RotateCcw, Settings2, TriangleAlert } from 'lucide-react'
 import type { CalculationInput } from '../../domain/calculationEngine'
-import { calculateCopy, calculatePrint, calculateUnit, parseIntegerInput, validateCalculation } from '../../domain/calculationEngine'
+import { calculateCopy, calculatePrint, calculateUnit, parseQuantityInput, validateCalculation } from '../../domain/calculationEngine'
 import type { Discount, Service } from '../../domain/models'
 import { rupiah } from '../../lib/format'
 import { SidednessChoice } from '../../components/ui/SidednessChoice'
@@ -29,7 +29,7 @@ export function CalculatorPage() {
   const [pages, setPages] = useState('')
   const [side, setSide] = useState<'single' | 'duplex'>('single')
   const [amount, setAmount] = useState('1')
-  const fromPages=pages.trim()!==''
+  const fromPages=pages.trim()!==''&&parseQuantityInput(pages)!==0
   const [quantity, setQuantity] = useState('1')
   const [discountType, setDiscountType] = useState<Discount['type']>('amount')
   const [discountValue, setDiscountValue] = useState('0')
@@ -38,17 +38,18 @@ export function CalculatorPage() {
   const chooseService=(id:string)=>{setServiceId(id);setPaper('')}
   const service = useMemo(() => serviceForPaper(sourceService,paper), [sourceService,paper])
   const input = useMemo((): CalculationInput => {
-    const common = { service, discount: { type: discountType, value: parseIntegerInput(discountValue) } as Discount }
+    const common = { service, discount: { type: discountType, value: parseQuantityInput(discountValue) } as Discount }
     if (service.kind !== 'unit') {
       if(fromPages) return service.kind==='copy'
-        ? {...common,kind:'copy',mode:'pages',pages:Number(pages),copies:Number(amount),sidedness:side}
-        : {...common,kind:'print',pages:Number(pages),copies:Number(amount),sidedness:side}
-      return {...common,service:{...service,kind:'copy'},kind:'copy',mode:'sheets',singleSidedSheets:side==='single'?Number(amount):0,doubleSidedSheets:side==='duplex'?Number(amount):0}
+        ? {...common,kind:'copy',mode:'pages',pages:parseQuantityInput(pages),copies:parseQuantityInput(amount),sidedness:side}
+        : {...common,kind:'print',pages:parseQuantityInput(pages),copies:parseQuantityInput(amount),sidedness:side}
+      return {...common,service:{...service,kind:'copy'},kind:'copy',mode:'sheets',singleSidedSheets:side==='single'?parseQuantityInput(amount):0,doubleSidedSheets:side==='duplex'?parseQuantityInput(amount):0}
     }
-    return { ...common, kind: 'unit', quantity: Number(quantity),  }
+    return { ...common, kind: 'unit', quantity: parseQuantityInput(quantity),  }
   }, [service, discountType, discountValue, fromPages, pages, amount, side, quantity])
   const result = useMemo(() => { try { return input.kind === 'copy' ? calculateCopy(input) : input.kind === 'print' ? calculatePrint(input) : calculateUnit(input) } catch { return null } }, [input])
-  const errors = result ? [] : validateCalculation(input)
+  const waitingForQuantity=service.kind==='unit'?parseQuantityInput(quantity)===0:parseQuantityInput(amount)===0
+  const errors = result||waitingForQuantity ? [] : validateCalculation(input)
   if (!hasReadyService(catalog,paperSizes)) return <main className="page-content"><div className="empty-state"><Calculator size={24} /><h1>Kalkulator layanan</h1><p>Tambahkan layanan pada Daftar Layanan terlebih dahulu untuk menghitung tarif.</p><a className="button" href="/layanan">Buka Daftar Layanan</a></div></main>
   return (
     <div className="dashboard calculator-page">
@@ -106,10 +107,10 @@ export function CalculatorPage() {
 
             {service.kind !== 'unit' ? (
               <div className="calculator-unified-input grid gap-3" aria-label="Jumlah dan halaman">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   <label className="field">
                     <span>{fromPages ? 'Jumlah rangkap' : 'Jumlah lembar'}</span>
-                    <NumberInput
+                    <NumberInput emptyAsZero
                       aria-label={fromPages ? 'Jumlah rangkap' : 'Jumlah lembar'}
                       min="1"
                       step="1"
@@ -118,13 +119,13 @@ export function CalculatorPage() {
                     />
                   </label>
                   <label className="field">
-                    <span>Halaman / dokumen <small className="font-normal text-slate-400">(opsional)</small></span>
-                    <NumberInput
+                    <span className="whitespace-nowrap">Halaman / dokumen</span>
+                    <NumberInput emptyAsZero
                       aria-label="Halaman per dokumen"
                       aria-describedby="calculator-pages-help"
                       min="1"
                       step="1"
-                      placeholder="Kosongkan jika lembar"
+                      placeholder="Opsional"
                       value={pages}
                       onChange={event => setPages(event.target.value)}
                     />
@@ -142,7 +143,7 @@ export function CalculatorPage() {
             ) : (
               <label className="field">
                 <span>Jumlah ({service.unit})</span>
-                <NumberInput min="1" step="1" value={quantity} onChange={event => setQuantity(event.target.value)} />
+                <NumberInput emptyAsZero min="1" step="1" value={quantity} onChange={event => setQuantity(event.target.value)} />
               </label>
             )}
           </section>
@@ -163,7 +164,7 @@ export function CalculatorPage() {
                 <button
                   type="button"
                   className="calculator-wholesale-link"
-                  onClick={() => navigate(`/pengaturan?${new URLSearchParams({ bagian: 'services', layanan: sourceService.id, kertas: paper })}#harga-grosir`)}
+                  onClick={() => navigate(`/pengaturan?${new URLSearchParams({ bagian: 'services', layanan: sourceService.id, kertas: paper, dari: 'kalkulator' })}#harga-grosir`)}
                 >
                   <Settings2 size={16} aria-hidden="true" />
                   Atur harga grosir
@@ -180,7 +181,7 @@ export function CalculatorPage() {
                 </label>
                 <label className="field">
                   <span>Nilai diskon</span>
-                  <NumberInput min="0" step="1" value={discountValue} onChange={event => setDiscountValue(event.target.value)} />
+                  <NumberInput emptyAsZero min="0" step="1" value={discountValue} onChange={event => setDiscountValue(event.target.value)} />
                 </label>
               </div>
 
@@ -270,9 +271,10 @@ export function CalculatorPage() {
             </>
           ) : (
             <div className="calc-invalid">
-              <TriangleAlert />
-              <strong>Periksa input kalkulator</strong>
-              <p>Masukkan bilangan yang valid. Total belum dihitung.</p>
+              {waitingForQuantity?<Calculator/>:<TriangleAlert />}
+              <strong>{waitingForQuantity?'Isi jumlah untuk menghitung':'Periksa input kalkulator'}</strong>
+              <p>{waitingForQuantity?'Masukkan jumlah minimal 1.':'Masukkan bilangan yang valid. Total belum dihitung.'}</p>
+              <button type="button" className="button" disabled>Buat Nota dari hasil ini</button>
             </div>
           )}
 

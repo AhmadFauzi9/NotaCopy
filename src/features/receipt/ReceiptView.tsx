@@ -1,20 +1,19 @@
 import type { ReceiptDocument, ReceiptRow } from '../../domain/receiptDocument'
-import { receiptPageHeightMm, receiptPaperDimensions } from '../../domain/receiptDocument'
+import { groupReceiptRows, receiptPageHeightMm, receiptPaperDimensions } from '../../domain/receiptDocument'
 import { rupiah } from '../../lib/format'
 
 function ReceiptRows({ row, thermal }: { row: ReceiptRow; thermal: boolean }) {
-  const grouped = row.lines.length > 1 || row.lines[0]?.label !== row.name
   return <section className="receipt-row">
-    {grouped && <strong className="receipt-row-name">{row.name}</strong>}
+    {row.itemName && <strong className="receipt-item-name">{row.itemName}</strong>}
     {row.lines.map((line, index) => <div className="receipt-line" key={`${line.label}-${index}`}>
-      <span className="receipt-line-label">{grouped ? line.label : row.name}</span>
+      <span className="receipt-line-label">{line.label===row.name?'':line.label}</span>
       {thermal ? <span className="receipt-line-thermal">{line.quantity} {line.unit} × {rupiah(line.unitPrice)} = <strong>{rupiah(line.amount)}</strong></span> : <>
         <span>{line.quantity} {line.unit}</span>
         <span>{rupiah(line.unitPrice)}</span>
         <strong className="receipt-amount">{rupiah(line.amount)}</strong>
       </>}
     </div>)}
-    {row.discount > 0 && <div className="receipt-line receipt-item-discount"><span>Diskon item</span><span className="receipt-line-amount">− {rupiah(row.discount)}</span></div>}
+    {row.discount > 0 && <div className="receipt-line receipt-item-discount"><span>{row.discountLabel??'Diskon item'}</span><span className="receipt-line-amount">− {rupiah(row.discount)}</span></div>}
   </section>
 }
 
@@ -38,11 +37,15 @@ export function ReceiptView({ document }: { document: ReceiptDocument }) {
       </div>
       <hr/>
       {!thermal && <div className="receipt-table-head" aria-hidden="true"><strong>Layanan</strong><strong>Jumlah</strong><strong>Harga satuan</strong><strong>Jumlah harga</strong></div>}
-      <div className="receipt-item-list">{document.rows.map((row, index) => <ReceiptRows row={row} thermal={thermal} key={`${row.name}-${index}`}/>)}</div>
+      <div className="receipt-item-list">{groupReceiptRows(document.rows).map(group=><section className="receipt-service-group" key={group.key}>
+        <strong className="receipt-row-name">{group.name}</strong>
+        {group.rows.map((row,index)=><ReceiptRows row={row} thermal={thermal} key={index}/>)}
+        {group.rows.length>1&&<p className="receipt-group-total"><span>Subtotal {group.name}</span><strong>{rupiah(group.amount)}</strong></p>}
+      </section>)}</div>
       <hr/>
       <div className="receipt-totals">
         <p><span>Subtotal</span><strong>{rupiah(document.subtotal)}</strong></p>
-        {document.discount > 0 && <p><span>Diskon</span><strong>− {rupiah(document.discount)}</strong></p>}
+        {document.discount > 0 && <p><span>{document.discountLabel ?? 'Diskon'}</span><strong>− {rupiah(document.discount)}</strong></p>}
         <h3><span>Total tagihan</span><strong>{rupiah(document.total)}</strong></h3>
         <p><span>Pembayaran diterima</span><strong>{rupiah(document.received)}</strong></p>
         {document.change > 0 && <p><span>Kembalian</span><strong>{rupiah(document.change)}</strong></p>}

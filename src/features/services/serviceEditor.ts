@@ -1,5 +1,15 @@
 import type { PaperSize, Service } from '../../domain/models'
 
+/** Tarif dasar dan rentang pertama berbagi nilai; rentang berikutnya tetap mandiri. */
+export function syncFirstTierRate(tiers:Service['tiers'],field:'price'|'duplexPrice',value:number):Service['tiers'] {
+  return tiers.map((tier,index)=>index===0?{...tier,[field]:value}:{...tier})
+}
+
+export function baseRateFromFirstTier(rate:{price:number;duplexPrice?:number},tiers:Service['tiers'],duplex:boolean) {
+  const first=tiers[0]
+  return {price:first?.price??rate.price,duplexPrice:duplex?(first?.duplexPrice??rate.duplexPrice):rate.duplexPrice,tiers}
+}
+
 /** Template editor saja: bukan tarif tersimpan, harga kosong wajib dilengkapi. */
 export function initialWholesaleRanges(duplex: boolean, price?:number, duplexPrice?:number): Service['tiers'] {
   return [[1,100],[101,500],[501,null]].map(([minimumQuantity,maximumQuantity],index)=>({

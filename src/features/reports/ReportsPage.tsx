@@ -1,4 +1,3 @@
-import { AppSelect } from '../../components/ui/app-select'
 import { useMemo, useState } from 'react'
 import { Button } from '../../components/ui/button'
 import { MetricCard } from '../../components/ui/metric-card'
@@ -6,45 +5,119 @@ import { isFinancialTransaction } from '../../domain/transactionLifecycle'
 import { debt, total } from '../../domain/calculations'
 import { rupiah } from '../../lib/format'
 import { useDemo } from '../../state/demo-context'
-import { Download } from 'lucide-react'
+import { Download, Info } from 'lucide-react'
 import { notifyDialog } from '../../platform/appDialog'
 
 type ChartRow = { label: string; amount: number; detail?: string }
 
-const BAR_COLORS = [
-  'bg-blue-500',
-  'bg-emerald-500',
-  'bg-amber-500',
-  'bg-violet-500',
-  'bg-sky-500',
+const LOLLIPOP_COLORS = [
+  { line: 'bg-blue-500', dot: 'bg-blue-500', badge: 'bg-blue-50 text-blue-700' },
+  { line: 'bg-emerald-500', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700' },
+  { line: 'bg-amber-500', dot: 'bg-amber-500', badge: 'bg-amber-50 text-amber-700' },
+  { line: 'bg-violet-500', dot: 'bg-violet-500', badge: 'bg-violet-50 text-violet-700' },
+  { line: 'bg-sky-500', dot: 'bg-sky-500', badge: 'bg-sky-50 text-sky-700' },
 ]
 
-function SoftBarChart({ title, description, rows, formatValue }: {
-  title: string
-  description: string
+function FinancialGaugeChart({ amount, receipts, debts }: { amount: number; receipts: number; debts: number }) {
+  const totalBase = receipts + debts
+  const receivedPct = totalBase > 0 ? Math.round((receipts / totalBase) * 100) : 0
+  const debtPct = totalBase > 0 ? 100 - receivedPct : 0
+  const radius = 84
+  const arcLen = Math.PI * radius
+  const receivedLen = totalBase > 0 ? (receipts / totalBase) * arcLen : 0
+  const debtLen = totalBase > 0 ? arcLen - receivedLen : 0
+
+  return (
+    <section className="panel report-chart-card">
+      <div className="report-chart-heading">
+        <div>
+          <h2>Rasio Penerimaan Kas</h2>
+          <p>Pembayaran diterima vs sisa tagihan</p>
+        </div>
+      </div>
+      {totalBase === 0 ? (
+        <div className="report-chart-empty">Belum ada data pada periode ini.</div>
+      ) : (
+        <div className="grid gap-3">
+          <div className="relative flex flex-col items-center pt-2">
+            <div className="w-full flex justify-between text-xs px-1 mb-1">
+              <div className="text-left">
+                <span className="text-slate-500 block">Diterima:</span>
+                <strong className="text-[#1e3a5f] font-bold">{rupiah(receipts)}</strong>
+                <span className="text-slate-400 block">({receivedPct}%)</span>
+              </div>
+              <div className="text-right">
+                <span className="text-slate-500 block">Piutang:</span>
+                <strong className="text-[#1e3a5f] font-bold">{rupiah(debts)}</strong>
+                <span className="text-slate-400 block">({debtPct}%)</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 220 120" className="w-full max-w-[230px] -mt-6 overflow-visible" aria-label={`Diterima ${rupiah(receipts)} (${receivedPct}%), Piutang ${rupiah(debts)} (${debtPct}%)`}>
+              <path d="M 26 108 A 84 84 0 0 1 194 108" fill="none" stroke="#f1f5f9" strokeWidth="22" strokeLinecap="butt" />
+              {receivedLen > 0 && (
+                <path
+                  d="M 26 108 A 84 84 0 0 1 194 108"
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="22"
+                  strokeDasharray={`${receivedLen} ${arcLen}`}
+                />
+              )}
+              {debtLen > 0 && (
+                <path
+                  d="M 26 108 A 84 84 0 0 1 194 108"
+                  fill="none"
+                  stroke="#f59e0b"
+                  strokeWidth="22"
+                  strokeDasharray={`${debtLen} ${arcLen}`}
+                  strokeDashoffset={-receivedLen}
+                />
+              )}
+            </svg>
+            <div className="text-center -mt-9">
+              <strong className="block text-lg font-bold text-[#1e3a5f] tabular-nums">{rupiah(amount)}</strong>
+              <span className="text-[11px] text-slate-400">Total Transaksi</span>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-slate-600">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              Diterima: <strong className="text-[#1e3a5f]">{rupiah(receipts)}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-slate-600">
+              <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+              Piutang: <strong className="text-[#1e3a5f]">{rupiah(debts)}</strong>
+            </span>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function TopServicesChart({ rows, formatValue }: {
   rows: ChartRow[]
   formatValue: (value: number) => string
 }) {
   const maximum = Math.max(...rows.map(row => row.amount), 0)
 
   return <section className="panel report-chart-card">
-    <div className="report-chart-heading"><div><h2>{title}</h2><p>{description}</p></div></div>
-    {maximum === 0 ? <div className="report-chart-empty">Belum ada data pada periode ini.</div> : <div className="grid gap-3.5" role="img" aria-label={`${title}. ${rows.map(row => `${row.label}: ${formatValue(row.amount)}`).join('; ')}`}>
+    <div className="report-chart-heading"><div><h2>Layanan Teratas</h2><p>Lima layanan dengan kontribusi nilai tertinggi.</p></div></div>
+    {maximum === 0 ? <div className="report-chart-empty">Belum ada data pada periode ini.</div> : <div className="grid gap-3.5" role="img" aria-label={`Layanan Teratas. ${rows.map(row => `${row.label}: ${formatValue(row.amount)}`).join('; ')}`}>
       {rows.map((row, index) => {
         const pct = maximum ? Math.round((row.amount / maximum) * 100) : 0
-        const barWidth = Math.max(row.amount > 0 ? 4 : 0, pct)
-        const colorClass = BAR_COLORS[index % BAR_COLORS.length]
-        return <div className="grid gap-1.5" key={row.label}>
-          <div className="flex items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-2 min-w-0">
-              <strong className="text-[13px] font-semibold text-slate-700 truncate">{row.label}</strong>
-              {row.detail && <span className="text-[11px] text-slate-400 shrink-0">{row.detail}</span>}
-            </div>
-            <strong className="text-[13px] font-bold text-[#1e3a5f] shrink-0 tabular-nums">{formatValue(row.amount)}</strong>
+        const barWidth = Math.max(row.amount > 0 ? 8 : 0, pct)
+        const palette = LOLLIPOP_COLORS[index % LOLLIPOP_COLORS.length]
+        return <div className="grid grid-cols-[minmax(0,1fr)_minmax(70px,1fr)_auto] items-center gap-2.5" key={row.label}>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <strong className="text-[12px] font-medium text-slate-700 truncate">{row.label}</strong>
+            {row.detail && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${palette.badge}`}>{row.detail.replace('Jumlah ', '')}</span>}
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div className={`h-full rounded-full transition-all ${colorClass}`} style={{ width: `${barWidth}%` }} />
+          <div className="flex items-center min-w-0">
+            <div className={`h-[3px] rounded-full ${palette.line}`} style={{ width: `${barWidth}%` }} />
+            <span className={`w-2.5 h-2.5 rounded-full shrink-0 -ml-1 ${palette.dot}`} />
           </div>
+          <strong className="text-[12px] font-bold text-[#1e3a5f] shrink-0 tabular-nums text-right">{formatValue(row.amount)}</strong>
         </div>
       })}
     </div>}
@@ -54,6 +127,7 @@ function SoftBarChart({ title, description, rows, formatValue }: {
 export function ReportsPage() {
   const { transactions } = useDemo()
   const [range, setRange] = useState('Bulan ini')
+  const [tab, setTab] = useState<'Ringkasan' | 'Layanan' | 'Tabel'>('Ringkasan')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [now] = useState(() => new Date())
@@ -93,17 +167,58 @@ export function ReportsPage() {
     services.set(item.name, current)
   }
   const topServices = [...services].map(([name, service]) => ({ label: name, amount: service.amount, detail: `Jumlah ${service.quantity}` })).sort((a, b) => b.amount - a.amount).slice(0, 5)
-  const moneyRows: ChartRow[] = [
-    { label: 'Nilai transaksi', amount },
-    { label: 'Pembayaran diterima', amount: receipts },
-    { label: 'Sisa tagihan', amount: debts },
-  ]
 
   return <main className="page-content reports-page">
     <div className="page-heading"><div><div className="eyebrow">RINGKASAN USAHA</div><h1>Laporan</h1><p>Nilai transaksi, pembayaran diterima, dan piutang ditampilkan terpisah.</p></div><Button variant="outline" onClick={() => void notifyDialog('Ekspor laporan', 'Ekspor file laporan belum tersedia. Data tetap dapat dilihat pada halaman ini.')}><Download size={16} aria-hidden="true"/>Ekspor laporan</Button></div>
-    <section className="panel filter-panel"><label className="field"><span>Periode</span><AppSelect aria-label="Periode" value={range} onChange={event => setRange(event.target.value)}>{['Hari ini', 'Minggu ini', 'Bulan ini', 'Rentang tanggal'].map(option => <option key={option}>{option}</option>)}</AppSelect></label>{range === 'Rentang tanggal' && <><label className="field"><span>Dari</span><input type="date" value={from} onChange={event => setFrom(event.target.value)} /></label><label className="field"><span>Sampai</span><input type="date" value={to} onChange={event => setTo(event.target.value)} /></label></>}</section>
+    <section className="panel filter-panel !w-full flex flex-wrap !items-center justify-between gap-3">
+      <div className="flex w-full sm:w-auto items-center gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Pilihan cepat periode">
+        {(['Hari ini', 'Minggu ini', 'Bulan ini', 'Rentang tanggal'] as const).map(option => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => setRange(option)}
+            className={`flex-1 sm:flex-initial text-center whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${range === option ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+          >
+            {option === 'Minggu ini' ? '7 hari' : option}
+          </button>
+        ))}
+      </div>
+      {range === 'Rentang tanggal' ? (
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 min-w-0"><span>Dari</span><input type="date" className="h-[36px] min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700" value={from} onChange={event => setFrom(event.target.value)} /></label>
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 min-w-0"><span>Sampai</span><input type="date" className="h-[36px] min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700" value={to} onChange={event => setTo(event.target.value)} /></label>
+        </div>
+      ) : (
+        <p className="hidden lg:flex items-center gap-1.5 ml-auto text-right text-xs text-slate-400">
+          <Info size={14} className="shrink-0" aria-hidden="true" />
+          <span>Pilih "Rentang tanggal" untuk menentukan tanggal mulai &amp; akhir.</span>
+        </p>
+      )}
+    </section>
     <div className="report-cards"><MetricCard label="Jumlah transaksi" value={rows.length} icon="receipt"/><MetricCard label="Nilai transaksi" value={rupiah(amount)} icon="wallet"/><MetricCard label="Pembayaran diterima pada periode" value={rupiah(receipts)} icon="payment"/><MetricCard label="Piutang transaksi periode" value={rupiah(debts)} icon="debt"/></div>
-    <div className="report-visuals"><SoftBarChart title="Ringkasan keuangan" description="Perbandingan nilai pada periode yang dipilih." rows={moneyRows} formatValue={rupiah} /><SoftBarChart title="Layanan teratas" description="Lima layanan dengan nilai transaksi tertinggi." rows={topServices} formatValue={rupiah} /></div>
-    <section className="panel report-services-table"><h2>Rincian layanan</h2><div className="table-scroll"><table><thead><tr><th>Layanan</th><th>Kuantitas</th><th>Nilai item</th></tr></thead><tbody>{[...services].map(([name, service]) => <tr key={name}><td>{name}</td><td>{service.quantity}</td><td>{rupiah(service.amount)}</td></tr>)}</tbody></table></div>{!services.size && <p className="report-services-empty">Belum ada transaksi pada periode ini.</p>}</section>
+    <div className="sm:hidden flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div className="service-filter-tabs !m-0 w-full" role="tablist" aria-label="Tampilan laporan">
+        {(['Ringkasan', 'Layanan', 'Tabel'] as const).map(item => (
+          <button key={item} type="button" role="tab" aria-selected={tab === item} aria-pressed={tab === item} onClick={() => setTab(item)}>
+            {item}
+          </button>
+        ))}
+      </div>
+    </div>
+    <div className="sm:hidden">
+      {tab === 'Ringkasan' && (
+        <div className="report-visuals"><FinancialGaugeChart amount={amount} receipts={receipts} debts={debts} /></div>
+      )}
+      {tab === 'Layanan' && (
+        <div className="report-visuals"><TopServicesChart rows={topServices} formatValue={rupiah} /></div>
+      )}
+      {tab === 'Tabel' && (
+        <section className="panel report-services-table"><h2>Rincian layanan</h2><div className="table-scroll"><table><thead><tr><th>Layanan</th><th>Kuantitas</th><th>Nilai item</th></tr></thead><tbody>{[...services].map(([name, service]) => <tr key={name}><td>{name}</td><td>{service.quantity}</td><td>{rupiah(service.amount)}</td></tr>)}</tbody></table></div>{!services.size && <p className="report-services-empty">Belum ada transaksi pada periode ini.</p>}</section>
+      )}
+    </div>
+    <div className="hidden sm:block">
+      <div className="report-visuals"><FinancialGaugeChart amount={amount} receipts={receipts} debts={debts} /><TopServicesChart rows={topServices} formatValue={rupiah} /></div>
+      <section className="panel report-services-table"><h2>Rincian layanan</h2><div className="table-scroll"><table><thead><tr><th>Layanan</th><th>Kuantitas</th><th>Nilai item</th></tr></thead><tbody>{[...services].map(([name, service]) => <tr key={name}><td>{name}</td><td>{service.quantity}</td><td>{rupiah(service.amount)}</td></tr>)}</tbody></table></div>{!services.size && <p className="report-services-empty">Belum ada transaksi pada periode ini.</p>}</section>
+    </div>
   </main>
 }

@@ -3,6 +3,9 @@ import type { InvoiceDraftItem } from '../../../domain/invoiceSession'
 
 export interface SmartCatalog { services: Service[]; paperSizes: PaperSize[] }
 export interface ItemProposal {
+  itemName?: string
+  /** Pilihan percakapan saja; tidak mengubah item atau perhitungan. */
+  itemNameSkipped?: boolean
   customService?: Service
   freePriceConfirmation?: string
   customChoice?: 'once' | 'master'

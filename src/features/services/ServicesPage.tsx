@@ -1,3 +1,5 @@
+import { serviceDeletionBlock } from '../../domain/serviceDeletion'
+import { invoiceSessionStore } from '../../repositories/InvoiceSessionRepository'
 import { usePaperLabel } from '../../components/ui/use-paper-label'
 import { paperDimensionsLabel } from '../../domain/paperSizes'
 import { confirmDialog, inputDialog, notifyDialog } from '../../platform/appDialog'
@@ -13,7 +15,7 @@ import { itemCalculation, fresh, serviceForPaper } from '../../domain/invoiceCal
 import type { PaperSize, Service } from '../../domain/models'
 import { favoriteServiceIds } from '../../repositories/mock/data'
 import { useDemo } from '../../state/demo-context'
-import { changeWholesaleRange, initialWholesaleRanges, newEditorService, serviceEditorPaper } from './serviceEditor'
+import { baseRateFromFirstTier, syncFirstTierRate, changeWholesaleRange, initialWholesaleRanges, newEditorService, serviceEditorPaper } from './serviceEditor'
 import { WholesaleRangeControl } from './WholesaleRangeControl'
 import { wholesaleIncreaseMessage } from './wholesaleWarnings'
 
@@ -22,12 +24,14 @@ type Focus = 'all' | 'services' | 'papers'
 const priceOf = (value: string) => value.trim() === '' ? Number.NaN : Number(value)
 
 export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, focusWholesale = false, onDirtyChange }: { onDirtyChange?:(dirty:boolean)=>void; focus?: Focus; initialServiceId?: string; initialPaper?: string; focusWholesale?: boolean }) {
-  const { native, services, paperSizes, updateCatalog,settings,updateSettings } = useDemo()
+  const { native, services, transactions, paperSizes, updateCatalog,settings,updateSettings } = useDemo()
   const paperLabel=usePaperLabel()
   const [selectedId, setSelectedId] = useState(services.find(service => service.id === initialServiceId)?.id ?? services[0]?.id ?? '')
   const [paperSelections, setPaperSelections] = useState<Record<string,string>>(() => initialPaper ? {[selectedId]:initialPaper} : {})
   const [creating, setCreating] = useState(false)
   const creatingRef = useRef(false)
+  const [deleting,setDeleting]=useState(false)
+  const deletingRef=useRef(false)
   const wholesaleRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!focusWholesale) return
@@ -60,8 +64,8 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
   const tierIssues=selectedService?validateTiers(tiers,selectedService.kind!=='unit'):[]
   const saveTierRanges=async()=>{
     if(!selectedService||tierIssues.length){setError(tierIssues[0]?.message??'Pilih layanan.');return}
-    const ok=await updateCatalog(services.map(service=>service.id===selectedService.id?{...service,volumePricingEnabled:true,paperPricing:{...service.paperPricing,[paper]:{...rate,tiers}}}:service),paperSizes)
-    if(ok){setTierDraft(null);setTierMessage('Rentang harga tersimpan.');setError('')}
+    const ok=await updateCatalog(services.map(service=>service.id===selectedService.id?{...service,volumePricingEnabled:true,paperPricing:{...service.paperPricing,[paper]:baseRateFromFirstTier(rate,tiers,service.kind!=='unit')}}:service),paperSizes)
+    if(ok){setTierDraft(null);setRateDrafts(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(tierKey+'|'))));setRateErrors(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(tierKey+'|'))));setTierMessage('Rentang harga dan tarif layanan tersimpan.');setError('')}
   }
 
   const updateService = (patch: Partial<Service>) => {
@@ -76,11 +80,13 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
     const message=!value.trim()?'Isi tarif terlebih dahulu.':!Number.isSafeInteger(next)||next<0?'Gunakan angka bulat, minimal Rp0.':''
     setRateErrors(current=>({...current,[key]:message}))
     if(message)return
-    if(!storedTiers.length&&tierDraft?.key===tierKey){setTierDraft(current=>current?{...current,tiers:current.tiers.map((t,i)=>i===0&&!Number.isFinite(field==='price'?t.price:t.duplexPrice)?{...t,[field]:next}:t)}:current)}
+    if(tierDraft?.key===tierKey){setTierDraft(current=>current?{...current,tiers:syncFirstTierRate(current.tiers,field,next)}:current)}
     setError('')
-    updateService({ paperPricing: { ...selectedService.paperPricing, [paper]: { ...rate, [field]: next, tiers: rate.tiers } } })
+    updateService({ paperPricing: { ...selectedService.paperPricing, [paper]: { ...rate, [field]: next, tiers: syncFirstTierRate(rate.tiers,field,next) } } })
   }
   const updateTiers = (tiers: Service['tiers']) => {
+    setRateDrafts(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(tierKey+'|'))))
+    setRateErrors(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(tierKey+'|'))))
     setTierDraft({key:tierKey,tiers});setTierMessage('');setError('')
   }
   const markTier=(index:number,field:string)=>setTierTouched(current=>new Set(current).add(tierKey+'|'+index+'|'+field))
@@ -96,7 +102,25 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
       if(!await updateCatalog([...services,next],paperSizes))return
       setPaperSelections(current=>({...current,[next.id]:serviceEditorPaper(next,paperSizes)}))
       setSelectedId(next.id);setFilter('Semua');setQuery('');setTierMessage('');setError('')
+      requestAnimationFrame(() => {
+        document.querySelector('.service-list-row.selected')?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+      })
     } finally {creatingRef.current=false;setCreating(false)}
+  }
+  const deleteService = async (target: Service) => {
+    if(creatingRef.current||deletingRef.current)return
+    deletingRef.current=true
+    try {
+      const blocked=serviceDeletionBlock(target,transactions,invoiceSessionStore.current)
+      if(blocked){await notifyDialog('Layanan belum bisa dihapus',blocked);return}
+      if(!await confirmDialog('Hapus layanan?', 'Hapus layanan "'+target.name+'" ('+target.code+') beserta tarif dan harga grosirnya dari daftar?'+(tierDraft?' Perubahan rentang yang belum disimpan juga akan dibuang.':''), 'Hapus layanan'))return
+      setDeleting(true)
+      if(!await updateCatalog(services.filter(service=>service.id!==target.id),paperSizes))return
+      setSelectedId(activeServices.find(service=>service.id!==target.id)?.id??'')
+      setTierDraft(null);setTierMessage('');setError('')
+      setRateDrafts(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(target.id+'|'))))
+      setRateErrors(current=>Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith(target.id+'|'))))
+    } finally {setDeleting(false);deletingRef.current=false}
   }
   const addPaper = async () => {
     const name = await inputDialog('Tambah ukuran kertas', 'Nama ukuran kertas baru')
@@ -108,7 +132,7 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
 
   const servicesPanel = <div className="service-management-workspace">
     <aside className="service-list-panel">
-      <div className="service-list-heading"><div><h3>Daftar layanan</h3><p>{services.length} layanan</p></div><Button variant="outline" disabled={creating} onClick={()=>void addService()}><FilePlus2 size={15}/>{creating?'Menambah...':'Tambah'}</Button></div>
+      <div className="service-list-heading"><div><h3>Daftar layanan</h3><p>{services.length} layanan</p></div><Button variant="outline" disabled={creating||deleting} onClick={()=>void addService()}><FilePlus2 size={15}/>{creating?'Menambah...':'Tambah'}</Button></div>
       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 my-2.5">
         <label className="service-search w-full sm:w-[300px] shrink-0 !mt-0"><Search size={16}/><input aria-label="Cari layanan" placeholder="Cari nama atau kode" value={query} onChange={event => setQuery(event.target.value)}/></label>
         <div className="service-filter-tabs !my-0 flex-1" role="group" aria-label="Filter status layanan">{(['Semua', 'Aktif', 'Nonaktif'] as const).map(item => <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>
@@ -125,7 +149,7 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
         >
           <ChevronLeft size={16} />
         </button>
-        <div className="service-list flex-1 min-w-0" role="list">{activeServices.map(service => <button disabled={creating} className={`service-list-row ${selectedService?.id === service.id ? 'selected' : ''}`} type="button" key={service.id} onClick={async () => { if(service.id!==selectedId&&!await discardRangeDraft())return;setSelectedId(service.id);setError('');setTierMessage('') }}><span className="service-list-mark"><ServiceIcon service={service}/></span><span className="service-list-copy"><strong>{service.name}</strong><small>{service.code} · {service.unit}</small></span><span className={`badge ${service.active ? 'green' : 'gray'}`}>{service.active ? 'Aktif' : 'Nonaktif'}</span></button>)}</div>
+        <div className="service-list flex-1 min-w-0" role="list">{activeServices.map(service => <div role="listitem" tabIndex={0} className={`service-list-row cursor-pointer ${selectedService?.id === service.id ? 'selected' : ''}`} key={service.id} onClick={async () => { if(creating||deleting)return;if(service.id!==selectedId&&!await discardRangeDraft())return;setSelectedId(service.id);setError('');setTierMessage('') }} onKeyDown={async event => { if(event.key==='Enter'||event.key===' '){event.preventDefault();if(creating||deleting)return;if(service.id!==selectedId&&!await discardRangeDraft())return;setSelectedId(service.id);setError('');setTierMessage('')} }}><span className="service-list-mark"><ServiceIcon service={service}/></span><span className="service-list-copy pr-7"><strong>{service.name}</strong><small>{service.code} · {service.unit}</small></span><span className={`badge ${service.active ? 'green' : 'gray'}`}>{service.active ? 'Aktif' : 'Nonaktif'}</span><button type="button" aria-label={`Hapus ${service.name}`} title="Hapus layanan" disabled={creating||deleting} onClick={event => { event.stopPropagation(); void deleteService(service) }} className="absolute bottom-2 right-2 grid place-items-center w-7 h-7 rounded-md text-red-500 hover:bg-red-50 cursor-pointer"><Trash2 size={14}/></button></div>)}</div>
         <button
           type="button"
           aria-label="Geser daftar layanan ke kanan"
@@ -141,10 +165,10 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
       {!activeServices.length && <div className="service-list-empty">Tidak ada layanan yang cocok.</div>}
     </aside>
     {selectedService ? <section className="service-editor-panel">
-      <header className="service-editor-heading"><div><p className="eyebrow">PENGATURAN LAYANAN</p><h3>{selectedService.name}</h3><p>{selectedService.code} · tarif tersimpan per ukuran kertas</p></div><label className="service-active-control"><span>{selectedService.active ? 'Aktif' : 'Nonaktif'}</span><button type="button" role="switch" aria-label="Layanan aktif" aria-checked={selectedService.active} className={`switch ${selectedService.active ? 'on' : ''}`} onClick={() => updateService({ active: !selectedService.active })}><span/></button></label></header>
-      <fieldset disabled={creating} className="service-editor-form">
+      <header className="service-editor-heading"><div><p className="eyebrow">PENGATURAN LAYANAN</p><h3>{selectedService.name}</h3><p>{selectedService.code} · tarif tersimpan per ukuran kertas</p></div><div className="service-editor-actions"><label className="service-active-control"><span>{selectedService.active ? 'Aktif' : 'Nonaktif'}</span><button type="button" role="switch" aria-label="Layanan aktif" disabled={creating||deleting} aria-checked={selectedService.active} className={`switch ${selectedService.active ? 'on' : ''}`} onClick={() => updateService({ active: !selectedService.active })}><span/></button></label></div></header>
+      <fieldset disabled={creating||deleting} className="service-editor-form">
         <section className="service-form-section"><h4>Informasi layanan</h4><div className="service-form-grid"><label className="field"><span>Nama layanan</span><input value={selectedService.name} onChange={event => updateService({ name: event.target.value })}/></label><label className="field"><span>Kode layanan</span><input value={selectedService.code} onChange={event => updateService({ code: event.target.value })}/></label><label className="field"><span>Jenis perhitungan</span><ChoiceSelect label="Jenis layanan" value={selectedService.kind} onValueChange={value=>{const kind=value as Service['kind'];updateService({kind,unit:kind==='unit'?'layanan':'lembar'})}} options={[{value:'copy',label:'Fotokopi',description:'Tarif satu sisi dan dua sisi'},{value:'print',label:'Print',description:'Tarif satu sisi dan dua sisi'},{value:'unit',label:'Satuan',description:'Jilid, laminasi, scan, dan lainnya'}]}/><small>{selectedService.kind==='unit'?'Harga satuan memakai satu tarif. Pilih Fotokopi atau Print untuk mengatur tarif satu sisi dan dua sisi.':'Tarif satu sisi dan dua sisi dapat diatur terpisah.'}</small></label><label className="field"><span>Satuan</span><input value={selectedService.unit} onChange={event => updateService({ unit: event.target.value })}/></label></div><label className="service-favorite-control"><span><Star size={16}/>Tampilkan sebagai layanan favorit</span><input type="checkbox" checked={selectedService.favorite ?? favoriteServiceIds.includes(selectedService.id)} onChange={event => updateService({ favorite: event.target.checked })}/></label></section>
-        <section className="service-form-section"><div className="service-rate-heading"><div><h4>Tarif layanan</h4><p>Tarif {paper} khusus untuk layanan ini. Ukuran lain diatur terpisah.</p></div></div><div className={`service-rate-fields ${selectedService.kind==='unit'?'service-rate-fields-unit':''}`}><label className="field service-rate-paper"><span>Ukuran kertas</span><ChoiceSelect label="Ukuran kertas" value={paper} onValueChange={async value=>{if(!await discardRangeDraft())return;setPaper(value);setError('');setTierMessage('')}} options={paperSizes.map(item=>({value:item.name,label:paperLabel(item.name)}))}/></label><label className="field"><span>Tarif satu sisi / dasar (Rp)</span><NumberInput aria-label="Tarif satu sisi atau dasar" aria-invalid={!!rateErrors[tierKey+'|price']} min="0" step="1" value={rateDrafts[tierKey+'|price']??String(rate.price)} onChange={event => updateRate('price', event.target.value)}/>{rateErrors[tierKey+'|price']&&<FieldFeedback>{rateErrors[tierKey+'|price']}</FieldFeedback>}</label>{selectedService.kind !== 'unit' && <label className="field"><span>Tarif dua sisi (Rp)</span><NumberInput aria-label="Tarif dua sisi dasar" aria-invalid={!!rateErrors[tierKey+'|duplexPrice']} min="0" step="1" value={rateDrafts[tierKey+'|duplexPrice']??String(rate.duplexPrice ?? 0)} onChange={event => updateRate('duplexPrice', event.target.value)}/>{rateErrors[tierKey+'|duplexPrice']&&<FieldFeedback>{rateErrors[tierKey+'|duplexPrice']}</FieldFeedback>}</label>}</div>
+        <section className="service-form-section"><div className="service-rate-heading"><div><h4>Tarif layanan</h4><p>Tarif {paper} khusus untuk layanan ini. Ukuran lain diatur terpisah.</p></div></div><div className={`service-rate-fields ${selectedService.kind==='unit'?'service-rate-fields-unit':''}`}><label className="field service-rate-paper"><span>Ukuran kertas</span><ChoiceSelect label="Ukuran kertas" value={paper} onValueChange={async value=>{if(!await discardRangeDraft())return;setPaper(value);setError('');setTierMessage('')}} options={paperSizes.map(item=>({value:item.name,label:paperLabel(item.name)}))}/></label><label className="field"><span>Tarif satu sisi / dasar (Rp)</span><NumberInput aria-label="Tarif satu sisi atau dasar" aria-invalid={!!rateErrors[tierKey+'|price']} min="0" step="1" value={rateDrafts[tierKey+'|price']??(tierDraft?.key===tierKey&&tiers[0]?Number.isFinite(tiers[0].price)?String(tiers[0].price):'':String(rate.price))} onChange={event => updateRate('price', event.target.value)}/>{rateErrors[tierKey+'|price']&&<FieldFeedback>{rateErrors[tierKey+'|price']}</FieldFeedback>}</label>{selectedService.kind !== 'unit' && <label className="field"><span>Tarif dua sisi (Rp)</span><NumberInput aria-label="Tarif dua sisi dasar" aria-invalid={!!rateErrors[tierKey+'|duplexPrice']} min="0" step="1" value={rateDrafts[tierKey+'|duplexPrice']??(tierDraft?.key===tierKey&&tiers[0]?Number.isFinite(tiers[0].duplexPrice)?String(tiers[0].duplexPrice):'':String(rate.duplexPrice??0))} onChange={event => updateRate('duplexPrice', event.target.value)}/>{rateErrors[tierKey+'|duplexPrice']&&<FieldFeedback>{rateErrors[tierKey+'|duplexPrice']}</FieldFeedback>}</label>}</div>
         </section>
         <section className="service-form-section service-wholesale-section">
           <div ref={wholesaleRef} tabIndex={-1} className="service-volume-heading" aria-label="Pengaturan harga grosir"><div><h4>Harga grosir berdasarkan jumlah</h4><p>Tarif yang berlaku mengikuti banyaknya pesanan pada satu item.</p></div><button type="button" role="switch" aria-label="Aktifkan harga grosir" aria-checked={selectedService.volumePricingEnabled} className={`switch ${selectedService.volumePricingEnabled ? 'on' : ''}`} onClick={() => updateService({ volumePricingEnabled: !selectedService.volumePricingEnabled })}><span/></button></div>

@@ -1,3 +1,4 @@
+import { discountLabel } from './discountPresentation'
 import { paperDimensions } from './paperSizes'
 import type { AppSettings, LineItem, Transaction } from './models'
 import { debt, paid, total } from './calculations'
@@ -12,11 +13,27 @@ export interface ReceiptLine {
 }
 
 export interface ReceiptRow {
+  groupKey?: string
+  itemName?: string
   name: string
   lines: ReceiptLine[]
   amount: number
   discount: number
+  discountLabel?: string
   internalDetails: string[]
+}
+
+/** Kelompok tampilan saja: setiap snapshot, tarif dan diskon item tetap terpisah. */
+export function groupReceiptRows(rows:ReceiptRow[]) {
+  const groups:{key:string;name:string;rows:ReceiptRow[];amount:number}[]=[]
+  const byKey=new Map<string,typeof groups[number]>()
+  for(const row of rows){
+    const key=row.groupKey??row.name
+    let group=byKey.get(key)
+    if(!group){group={key,name:row.name,rows:[],amount:0};byKey.set(key,group);groups.push(group)}
+    group.rows.push(row);group.amount+=row.amount
+  }
+  return groups
 }
 
 export interface ReceiptDocument {
@@ -35,6 +52,7 @@ export interface ReceiptDocument {
   rows: ReceiptRow[]
   subtotal: number
   discount: number
+  discountLabel?: string
   total: number
   received: number
   change: number
@@ -92,9 +110,12 @@ export function createReceiptDocument(transaction: Transaction, settings: AppSet
     const lines = receiptLines(item, amount).filter(line => line.quantity > 0)
     if (!item.calculation && lines[0]) lines[0].label = name
     return {
+      groupKey:JSON.stringify([item.calculation?.serviceId??item.name,paperSize??'']),
+      ...(item.itemName?.trim()?{itemName:item.itemName.trim()}:{}),
       name,
       lines,
       amount,
+      discountLabel:discountLabel(item.discountInput,item.calculation?.discountAmount??item.discount??0,item.calculation?.subtotal??item.quantity*item.price,'Diskon item'),
       discount: Math.max(0, (item.calculation?.subtotal ?? item.quantity * item.price) - amount),
       internalDetails: internalPricingDetails(item),
     }
@@ -115,6 +136,7 @@ export function createReceiptDocument(transaction: Transaction, settings: AppSet
     rows,
     subtotal: rows.reduce((sum, row) => sum + row.amount, 0),
     discount: transaction.discount,
+    discountLabel: discountLabel(transaction.discountInput,transaction.discount,rows.reduce((sum,row)=>sum+row.amount,0)),
     total: invoiceTotal,
     received: actualPaid,
     change: Math.max(0, actualPaid - invoiceTotal),
@@ -140,6 +162,6 @@ export function receiptPageHeightMm(document: ReceiptDocument) {
   const charactersPerLine = width <= 58 ? 24 : 36
   const values = [document.businessName, document.address, document.whatsapp, document.header, document.footer, document.note ?? '', document.customer ?? '', document.invoiceNumber]
   const textLines = values.reduce((sum, value) => sum + Math.max(1, Math.ceil(value.length / charactersPerLine)), 0)
-  const rowLines = document.rows.reduce((sum, row) => sum + 1 + row.lines.reduce((lineSum, line) => lineSum + 2 + Math.ceil(`${line.label}: ${line.quantity} ${line.unit} × ${rupiah(line.unitPrice)} = ${rupiah(line.amount)}`.length / charactersPerLine), 0), 0)
+  const rowLines = document.rows.reduce((sum, row) => sum + 1 + (row.itemName?Math.ceil(row.itemName.length/charactersPerLine):0) + row.lines.reduce((lineSum, line) => lineSum + 2 + Math.ceil(`${line.label}: ${line.quantity} ${line.unit} × ${rupiah(line.unitPrice)} = ${rupiah(line.amount)}`.length / charactersPerLine), 0), 0)+groupReceiptRows(document.rows).filter(group=>group.rows.length>1).length
   return Math.ceil(Math.max(90, 60 + (textLines + rowLines + 7) * 4.6 + document.margins.top + document.margins.bottom))
 }

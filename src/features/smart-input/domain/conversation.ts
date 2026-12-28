@@ -1,7 +1,7 @@
 import type { InvoiceDraftItem } from '../../../domain/invoiceSession'
 import type { ItemProposal, SmartCatalog, SmartIntent } from './types'
 import { normalizeInput } from './normalizer'
-import { parseSmartInput } from './parser'
+import { isRemovalCommand, parseSmartInput } from './parser'
 import { proposalForItem } from './adapter'
 
 export type ConversationAction = SmartIntent | {type:'total'|'resume'}
@@ -11,7 +11,20 @@ export function parseConversation(raw:string,catalog:SmartCatalog,items:InvoiceD
   if(/^(jadi berapa semuanya|berapa total(?:nya)?|total(?: nota)?|berapa semuanya)\s*\??$/.test(text))return{type:'total'}
   if(/^lanjutkan nota tadi$/.test(text))return{type:'resume'}
   const last=items.at(-1)
-  const label=(item:InvoiceDraftItem,index:number)=>`Item ${index+1}: ${catalog.services.find(s=>s.id===item.serviceId)?.name??'Layanan'} ${item.paperSize}`
+  const label=(item:InvoiceDraftItem,index:number)=>`Item ${index+1}: ${catalog.services.find(s=>s.id===item.serviceId)?.name??'Layanan'} ${item.paperSize}${item.itemName?' - '+item.itemName:''}`
+  if(isRemovalCommand(raw)&&! /^(?:hapus|batalkan) item \d+$/.test(text)){
+    const reference=text.replace(/^(?:hapus|batalkan)(?: (?:item|layanan))?\s*/,'')
+    if(!reference)return{type:'clarify',message:'Item mana yang ingin dihapus? Tulis nomor item atau kode layanan, misalnya hapus FC-A4.'}
+    // Cocokkan nama/kode persis pada item nota, termasuk master nonaktif dan item custom.
+    // Jangan mengikuti focusedId: kode eksplisit tidak boleh menunjuk item lain.
+    const matches=items.filter(item=>{
+      const service=item.customService??catalog.services.find(s=>s.id===item.serviceId)
+      return service&&[service.code,service.name].some(value=>normalizeInput(value).text===reference)
+    })
+    if(!matches.length)return{type:'clarify',message:`Tidak ada item "${raw.replace(/^(?:hapus|batalkan)(?: (?:item|layanan))?\s*/i,'').trim()}" di nota ini. Periksa nama/kode atau gunakan nomor item.`}
+    if(matches.length===1)return{type:'delete',index:items.indexOf(matches[0]!)}
+    return{type:'choose',message:'Ada beberapa item layanan tersebut. Pilih item yang ingin dihapus.',choices:matches.map(item=>({label:label(item,items.indexOf(item)),action:{type:'delete',index:items.indexOf(item)}}))}
+  }
   const candidates=focusedId&&items.some(i=>i.id===focusedId)?items.filter(i=>i.id===focusedId):items
   const target=(create:(item:InvoiceDraftItem,index:number)=>ConversationAction,message='Item yang mana?'):ConversationIntent=>{
     if(!candidates.length)return{type:'clarify',message:'Belum ada item. Sebutkan layanan terlebih dahulu.'}

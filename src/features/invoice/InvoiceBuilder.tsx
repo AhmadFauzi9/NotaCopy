@@ -1,3 +1,6 @@
+import { savedDiscountInput } from '../../domain/discountPresentation'
+import { customerNameError } from '../../domain/customerRequirement'
+import { FieldFeedback } from '../../components/ui/field-feedback'
 import { ServicePaperField } from '../../components/ui/service-paper-field'
 import { ServiceIcon } from '../../components/ui/service-icon'
 import { ServiceCarousel } from '../../components/ui/service-carousel'
@@ -12,8 +15,8 @@ import { NumberInput } from '../../components/ui/number-input'
 import { printReceipt } from '../../platform/receiptPrint'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronUp, Clock3, FileText, Info, MessageSquareText, PackageCheck, Percent, Plus, Printer, Search, UserRound, X } from 'lucide-react'
-import { parseIntegerInput } from '../../domain/calculationEngine'
+import { Banknote, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronUp, Clock3, FileText, Info, MessageSquareText, PackageCheck, Percent, Plus, Printer, Search, UserRound, X } from 'lucide-react'
+import { parseQuantityInput } from '../../domain/calculationEngine'
 import { paid, total } from '../../domain/calculations'
 import { fresh, itemCalculation, itemService } from '../../domain/invoiceCalculation'
 import type { Customer, Discount, LineItem, Payment, Service, Transaction } from '../../domain/models'
@@ -55,6 +58,7 @@ export function InvoiceBuilder() {
     const isLegacyManual = snapshot?.pricingSource === 'manual' && snapshot.singleSidedOverride === undefined && snapshot.doubleSidedOverride === undefined
     return {
       id: item.id ?? crypto.randomUUID(),
+      itemName:item.itemName,
       serviceId: snapshot?.serviceId ?? 'copy',
       paperSize: item.paperSize ?? 'A4',
       mode: 'sheets',
@@ -66,8 +70,8 @@ export function InvoiceBuilder() {
       manualSingle: snapshot?.singleSidedOverride !== undefined ? String(snapshot.singleSidedOverride) : isLegacyManual && kind !== 'unit' ? String(item.price) : '',
       manualDouble: snapshot?.doubleSidedOverride !== undefined ? String(snapshot.doubleSidedOverride) : isLegacyManual && kind !== 'unit' ? String(snapshot?.duplexUnitPrice ?? item.price) : '',
       manualUnit: snapshot?.singleSidedOverride !== undefined && kind === 'unit' ? String(snapshot.singleSidedOverride) : isLegacyManual && kind === 'unit' ? String(item.price) : '',
-      discountType: 'amount',
-      discount: String(item.discount ?? snapshot?.discountAmount ?? 0),
+      discountType: savedDiscountInput(item.discountInput,item.discount??snapshot?.discountAmount??0,snapshot?.subtotal??item.quantity*item.price).type,
+      discount: String(savedDiscountInput(item.discountInput,item.discount??snapshot?.discountAmount??0,snapshot?.subtotal??item.quantity*item.price).value),
     }
   }) : []))
   const [customer, setCustomer] = useState(restored?.customer ?? editing?.customer ?? '')
@@ -82,8 +86,9 @@ export function InvoiceBuilder() {
   const [deadline, setDeadline] = useState(restored?.deadline ?? editing?.deadline?.slice(0,16) ?? '')
   const [paidAmount, setPaidAmount] = useState(restored?.paidAmount ?? String(editing ? editing.payments.filter(p=>!p.cancelled).reduce((sum,p)=>sum+p.amount,0) : 0))
   const [method, setMethod] = useState<Payment['method']>(restored?.method ?? 'Tunai')
-  const [invoiceDiscountType, setInvoiceDiscountType] = useState<Discount['type']>(restored?.invoiceDiscountType ?? 'amount')
-  const [invoiceDiscount, setInvoiceDiscount] = useState(restored?.invoiceDiscount ?? String(editing?.discount ?? 0))
+  const editingDiscount=savedDiscountInput(editing?.discountInput,editing?.discount??0,editing?total({...editing,discount:0}):0)
+  const [invoiceDiscountType, setInvoiceDiscountType] = useState<Discount['type']>(restored?.invoiceDiscountType ?? editingDiscount.type)
+  const [invoiceDiscount, setInvoiceDiscount] = useState(restored?.invoiceDiscount ?? String(editingDiscount.value))
   const [error, setError] = useState('')
   const [checkout, setCheckout] = useState(restored?.checkout ?? false)
   const [preview, setPreview] = useState(false)
@@ -106,8 +111,17 @@ export function InvoiceBuilder() {
   const [composerManualDouble, setComposerManualDouble] = useState('')
   const [composerManualUnit, setComposerManualUnit] = useState('')
   const [priceEditorItemId, setPriceEditorItemId] = useState('')
-  const [expandedItemId, setExpandedItemId] = useState('')
+  const [expandedItemId, setExpandedItemId] = useState(() => calculatorItems?.[0]?.id ?? '')
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false)
+  const [customerAttempted,setCustomerAttempted]=useState(false)
+  const [requestedDraft,setRequestedDraft]=useState(false)
+  const customerError=customerAttempted?customerNameError(customer):null
+  useEffect(()=>{
+    if(checkout&&customerError)requestAnimationFrame(()=>{
+      const input=document.querySelector<HTMLInputElement>('input[aria-label="Nama pelanggan"]')
+      input?.focus();input?.scrollIntoView({block:'center',behavior:'smooth'})
+    })
+  },[checkout,customerError])
   const [optionalOpen, setOptionalOpen] = useState<'discount'|'notes'|'deadline'|null>(null)
   const [receiptToPreview, setReceiptToPreview] = useState<Transaction | null>(null)
   const [printAfterSave, setPrintAfterSave] = useState(false)
@@ -200,22 +214,23 @@ export function InvoiceBuilder() {
   }
   const calculated = useMemo(() => items.map(item => itemCalculation(item, services)), [items, services])
   const automaticCalculations = useMemo(() => items.map(item => itemCalculation({ ...item, manualSingle: '', manualDouble: '', manualUnit: '' }, services)), [items, services])
+  const incompleteItems=calculated.some(result=>!result)
   const subtotal = calculated.reduce((sum, result) => sum + (result?.total ?? 0), 0)
-  const disc = parseIntegerInput(invoiceDiscount)
+  const disc = parseQuantityInput(invoiceDiscount)
   const overallDiscount = invoiceDiscountType === 'percent' ? Math.round(subtotal * disc / 100) : disc
   const grand = Math.max(0, subtotal - overallDiscount)
   const [paymentChoice,setPaymentChoice] = useState<'paid'|'partial'|'unpaid'>(() => Number(paidAmount) <= 0 ? 'unpaid' : Number(paidAmount) >= grand ? 'paid' : 'partial')
-  const paidValue = parseIntegerInput(paidAmount)
+  const paidValue = parseQuantityInput(paidAmount)
   const change = Math.max(0, paidValue - grand)
   const remaining = Math.max(0, grand - paidValue)
-  const openCheckout = async () => {const approved=await confirmFreePrices(items,services);if(!approved)return;setItems(approved);const value=parseIntegerInput(paidAmount);setPaymentChoice(value<=0?'unpaid':value>=grand?'paid':'partial');setCheckout(true)}
+  const openCheckout = async () => {if(!items.length||incompleteItems)return;const approved=await confirmFreePrices(items,services);if(!approved)return;setItems(approved);const value=parseQuantityInput(paidAmount);setPaymentChoice(value<=0?'unpaid':value>=grand?'paid':'partial');setCheckout(true)}
   const draftPreviewTransaction: Transaction = {
     id: editing?.id ?? 'PRATINJAU', ...(customerId ? { customerId } : {}), ...(customer.trim() ? { customer: customer.trim() } : {}), ...(notes.trim() ? { notes: notes.trim() } : {}),
     date: previewDate.toISOString(), items: items.flatMap((item, index) => {
       const result = calculated[index]
       const service = itemService(item,services)
-      return result && service ? [{ id: item.id, name: service.name, quantity: result.quantity, price: result.unitPrice, paperSize: item.paperSize, calculation: result.snapshot, discount: result.discountAmount }] : []
-    }), discount: overallDiscount, status: orderStatus, payments: paidValue > 0 ? [{ id: 'preview-payment', amount: Math.min(paidValue, grand), date: previewDate.toISOString(), method }] : [], ...(!editing || editing.draft ? { draft: true } : {}),
+      return result && service ? [{ id: item.id, name: service.name, itemName:item.itemName?.trim()||undefined, quantity: result.quantity, price: result.unitPrice, paperSize: item.paperSize, calculation: result.snapshot, discountInput:{type:item.discountType,value:parseQuantityInput(item.discount)}, discount: result.discountAmount }] : []
+    }), discountInput:{type:invoiceDiscountType,value:disc}, discount: overallDiscount, status: orderStatus, payments: paidValue > 0 ? [{ id: 'preview-payment', amount: Math.min(paidValue, grand), date: previewDate.toISOString(), method }] : [], ...(!editing || editing.draft ? { draft: true } : {}),
   }
   const previewReceipt = createReceiptDocument(receiptToPreview ?? draftPreviewTransaction, settings)
   const patch = (id: string, data: Partial<DraftItem>) => { const nextService=services.find(s=>s.id===data.serviceId);if(nextService)data={...data,paperSize:servicePaper(nextService,paperSizes)}; setError(''); setItems(current => current.map(item => item.id === id ? { ...item, ...data } : item)) }
@@ -253,7 +268,7 @@ export function InvoiceBuilder() {
       item.doubleQuantity = composerSidedness === 'duplex' ? composerQuantity : '0'
     } else {
       item.mode = 'pages'
-      item.pages = composerSidedness === 'duplex' ? String(parseIntegerInput(composerQuantity) * 2) : composerQuantity
+      item.pages = composerSidedness === 'duplex' ? String(parseQuantityInput(composerQuantity) * 2) : composerQuantity
       item.copies = '1'; item.sidedness = composerSidedness
     }
     return item
@@ -307,10 +322,12 @@ export function InvoiceBuilder() {
       return {
         id: item.id,
         name: service.name,
+        itemName:item.itemName?.trim()||undefined,
         quantity: result.quantity,
         price: result.unitPrice,
         paperSize: item.paperSize,
         calculation: result.snapshot,
+        discountInput:{type:item.discountType,value:parseQuantityInput(item.discount)},
         discount: result.discountAmount,
       }
     })
@@ -322,6 +339,7 @@ export function InvoiceBuilder() {
       ...(deadline ? { deadline: new Date(deadline).toISOString() } : {}),
       date: editing?.date ?? now,
       items: lineItems,
+      discountInput:{type:invoiceDiscountType,value:disc},
       discount: overallDiscount,
       status: orderStatus,
       payments: draft ? [] : editing?.draft ? (paidValue > 0 ? [{ id: crypto.randomUUID(), amount: Math.min(paidValue, grand), date: now, method }] : []) : editing?.payments ?? (paidValue > 0 ? [{ id: crypto.randomUUID(), amount: Math.min(paidValue, grand), date: now, method }] : []),
@@ -342,6 +360,12 @@ export function InvoiceBuilder() {
       else navigate('/transaksi')
       return
     }
+    setCustomerAttempted(true)
+    if(customerNameError(customer)){
+      setRequestedDraft(draft);setCheckout(true);setCustomerPickerOpen(false)
+      requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('input[aria-label="Nama pelanggan"]')?.focus())
+      return
+    }
     saving.current = true
     setIsSaving(true)
     try {
@@ -350,6 +374,15 @@ export function InvoiceBuilder() {
       if(!approved)return
       setItems(approved)
       await persistOnce(draft, printAfterSave, approved)
+      if (smartData.entries.length > 0 && !smartData.entries[smartData.entries.length - 1]?.divider) {
+        setSmartData(current => ({
+          ...current,
+          entries: [
+            ...current.entries.slice(-39),
+            { id: crypto.randomUUID(), from: 'app', text: draft ? 'Draft tersimpan · Nota baru' : 'Nota tersimpan · Nota baru', divider: true },
+          ],
+        }))
+      }
     } catch { setError('Ruang kerja belum dapat disimpan. Coba lagi sebelum menutup aplikasi.') }
     finally { saving.current = false; setIsSaving(false) }
   }
@@ -380,7 +413,7 @@ export function InvoiceBuilder() {
             {composerService && <div className="composer-inputs legacy-composer">
               <div className="composer-selected-service"><div><span>Layanan dipilih</span><strong>{composerService.name}</strong></div><span>{composerService.code}</span></div>
               <div className="calc-two-fields"><ServicePaperField paper={servicePaper(composerService,paperSizes)}/>{composerService.kind !== 'unit' && <SidednessChoice label="Sisi cetak" name="quick-sidedness" value={composerSidedness} onChange={setComposerSidedness}/>}</div>
-              {detailedCalculation && composerService.kind !== 'unit' ? <div className="detailed-calculator"><div className="calc-two-fields"><label className="field"><span>Jumlah halaman</span><NumberInput aria-label="Halaman kalkulator nota" min="1" step="1" value={composerPages} onChange={event => setComposerPages(event.target.value)} /></label><label className="field"><span>Jumlah rangkap</span><NumberInput aria-label="Rangkap kalkulator nota" min="1" step="1" value={composerCopies} onChange={event => setComposerCopies(event.target.value)} /></label></div><p>Jumlah lembar fisik dihitung per rangkap.</p><Button variant="outline" onClick={() => setDetailedCalculation(false)}>Kembali ke jumlah langsung</Button></div> : <label className="field"><span>{composerService.kind === 'unit' ? `Jumlah (${composerService.unit})` : composerService.kind === 'print' ? 'Jumlah lembar fisik' : `Jumlah lembar (${composerService.unit})`}</span><NumberInput aria-label="Jumlah layanan transaksi" min="1" step="1" value={composerQuantity} onChange={event => setComposerQuantity(event.target.value)} /></label>}
+              {detailedCalculation && composerService.kind !== 'unit' ? <div className="detailed-calculator"><div className="calc-two-fields"><label className="field"><span>Jumlah halaman</span><NumberInput emptyAsZero aria-label="Halaman kalkulator nota" min="1" step="1" value={composerPages} onChange={event => setComposerPages(event.target.value)} /></label><label className="field"><span>Jumlah rangkap</span><NumberInput emptyAsZero aria-label="Rangkap kalkulator nota" min="1" step="1" value={composerCopies} onChange={event => setComposerCopies(event.target.value)} /></label></div><p>Jumlah lembar fisik dihitung per rangkap.</p><Button variant="outline" onClick={() => setDetailedCalculation(false)}>Kembali ke jumlah langsung</Button></div> : <label className="field"><span>{composerService.kind === 'unit' ? `Jumlah (${composerService.unit})` : composerService.kind === 'print' ? 'Jumlah lembar fisik' : `Jumlah lembar (${composerService.unit})`}</span><NumberInput emptyAsZero aria-label="Jumlah layanan transaksi" min="1" step="1" value={composerQuantity} onChange={event => setComposerQuantity(event.target.value)} /></label>}
               {composerService.kind !== 'unit' && !detailedCalculation && <Button variant="outline" className="page-copy-toggle" onClick={() => setDetailedCalculation(true)}><FileText size={15}/>Hitung Halaman × Rangkap</Button>}
               <div className="composer-rate-reference">{composerResult ? <>{composerResult.tierMinimumQuantity && composerResult.tierMinimumQuantity > 1 ? `Harga grosir mulai ${composerResult.tierMinimumQuantity} lembar` : 'Tarif otomatis'} · Estimasi <strong>{rupiah(composerResult.total)}</strong></> : 'Masukkan jumlah bilangan bulat minimal satu.'}</div>
               <button type="button" className="text-action" aria-expanded={priceEditorItemId === 'composer'} onClick={() => setPriceEditorItemId(current => current === 'composer' ? '' : 'composer')}>Ubah Harga {priceEditorItemId === 'composer' ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}</button>
@@ -397,40 +430,74 @@ export function InvoiceBuilder() {
               const expanded = expandedItemId === item.id
               if (!service) return null
               return <article className={`invoice-item invoice-item-compact ${expanded ? 'expanded' : ''}`} key={item.id}>
-                <div className="invoice-item-summary"><div className="invoice-item-copy"><strong>{service.name}</strong><span>{result?.quantity ?? 0} {service.unit} · {item.paperSize} · {result?.tierMinimumQuantity && result.tierMinimumQuantity > 1 ? `Grosir mulai ${result.tierMinimumQuantity}` : 'Tarif otomatis'}</span></div><strong className="invoice-item-price">{rupiah(result?.total ?? 0)}</strong><div className="invoice-item-actions"><button type="button" aria-label={`Ubah item ${index + 1}`} onClick={() => setExpandedItemId(expanded ? '' : item.id)}>{expanded ? <ChevronUp size={17}/> : <ChevronDown size={17}/>}</button><button type="button" aria-label={`Hapus item ${index + 1}`} onClick={() => setItems(current => current.filter(entry => entry.id !== item.id))}><X size={17}/></button></div></div>
-                {expanded && <div className="invoice-item-editor"><div className="calc-two-fields"><label className="field"><span>Layanan</span><AppSelect value={item.serviceId} onChange={event => patch(item.id, { serviceId: event.target.value, customService:undefined, freePriceConfirmation:undefined })}>{item.customService&&<option value={item.serviceId}>{item.customService.name} (sekali saja)</option>}{services.filter(entry => entry.active).map(entry => <option key={entry.id} value={entry.id}>{entry.name} ({entry.code})</option>)}</AppSelect></label>{item.customService?<label className="field"><span>Ukuran kertas</span><AppSelect value={item.paperSize} onChange={event => patch(item.id, { paperSize: event.target.value })}>{paperSizes.filter(paper => paper.active).map(paper => <option key={paper.id} value={paper.name}>{paperLabel(paper.name)}</option>)}</AppSelect></label>:<ServicePaperField paper={item.paperSize}/>}</div>
-                  {service.kind === 'unit' ? <label className="field"><span>Jumlah ({service.unit})</span><NumberInput min="1" step="1" value={item.quantity} onChange={event => patch(item.id, { quantity: event.target.value })}/></label> : <><label className="field"><span>Metode jumlah</span><AppSelect value={item.mode} onChange={event => patch(item.id, { mode: event.target.value as DraftItem['mode'] })}><option value="sheets">Jumlah lembar langsung</option><option value="pages">Hitung halaman dan rangkap</option></AppSelect></label>{item.mode === 'pages' ? <div className="calc-two-fields"><label className="field"><span>Jumlah halaman</span><NumberInput aria-label={`Halaman item ${index + 1}`} min="1" step="1" value={item.pages} onChange={event => patch(item.id, { pages: event.target.value })}/></label><label className="field"><span>Jumlah rangkap</span><NumberInput aria-label={`Rangkap item ${index + 1}`} min="1" step="1" value={item.copies} onChange={event => patch(item.id, { copies: event.target.value })}/></label><SidednessChoice label="Sisi cetak" name={`item-sidedness-${item.id}`} value={item.sidedness} onChange={sidedness => patch(item.id, { sidedness })}/></div> : <div className="calc-two-fields"><label className="field"><span>Lembar satu sisi</span><NumberInput autoFocus aria-label={`Lembar satu sisi item ${index + 1}`} min="0" step="1" value={item.quantity} onChange={event => patch(item.id, { quantity: event.target.value })}/></label><label className="field"><span>Lembar dua sisi</span><NumberInput aria-label={`Lembar dua sisi item ${index + 1}`} min="0" step="1" value={item.doubleQuantity} onChange={event => patch(item.id, { doubleQuantity: event.target.value })}/></label></div>}</>}
+                <div className="invoice-item-summary"><div className="invoice-item-copy"><strong>{service.name}</strong>{item.itemName&&<span>{item.itemName}</span>}<span>{result?.quantity ?? 0} {service.unit} · {item.paperSize} · {result?.tierMinimumQuantity && result.tierMinimumQuantity > 1 ? `Grosir mulai ${result.tierMinimumQuantity}` : 'Tarif otomatis'}</span></div><strong className="invoice-item-price">{result?rupiah(result.total):'\u2014'}</strong><div className="invoice-item-actions"><button type="button" aria-label={`Ubah item ${index + 1}`} onClick={() => setExpandedItemId(expanded ? '' : item.id)}>{expanded ? <ChevronUp size={17}/> : <ChevronDown size={17}/>}</button><button type="button" aria-label={`Hapus item ${index + 1}`} onClick={() => setItems(current => current.filter(entry => entry.id !== item.id))}><X size={17}/></button></div></div>
+                {!result&&<p role="status" className="item-total">Isi jumlah untuk menghitung. Periksa juga tarif item.</p>}
+                {expanded && <div className="invoice-item-editor"><label className="field"><span>Nama item <small>(opsional)</small></span><input aria-label={`Nama item ${index+1}`} maxLength={160} value={item.itemName??''} onChange={event=>patch(item.id,{itemName:event.target.value})} placeholder="Contoh: KTP atau Surat pengantar"/></label><div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><label className="field"><span>Layanan</span><AppSelect value={item.serviceId} onChange={event => patch(item.id, { serviceId: event.target.value, customService:undefined, freePriceConfirmation:undefined })}>{item.customService&&<option value={item.serviceId}>{item.customService.name} (sekali saja)</option>}{services.filter(entry => entry.active).map(entry => <option key={entry.id} value={entry.id}>{entry.name} ({entry.code})</option>)}</AppSelect></label>{item.customService?<label className="field"><span>Ukuran kertas</span><AppSelect value={item.paperSize} onChange={event => patch(item.id, { paperSize: event.target.value })}>{paperSizes.filter(paper => paper.active).map(paper => <option key={paper.id} value={paper.name}>{paperLabel(paper.name)}</option>)}</AppSelect></label>:<ServicePaperField paper={item.paperSize}/>}</div>
+                  {service.kind === 'unit' ? <label className="field"><span>Jumlah ({service.unit})</span><NumberInput emptyAsZero min="1" step="1" value={item.quantity} onChange={event => patch(item.id, { quantity: event.target.value })}/></label> : (() => {
+                    const fromPages = item.mode === 'pages' && item.pages.trim() !== ''
+                    const amountValue = fromPages ? item.copies : (item.sidedness === 'duplex' ? item.doubleQuantity : item.quantity)
+                    return <div className="grid gap-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <label className="field"><span>{fromPages ? 'Jumlah rangkap' : 'Jumlah lembar'}</span><NumberInput emptyAsZero min="1" step="1" value={amountValue} onChange={event => {
+                          const val = event.target.value
+                          if (fromPages) patch(item.id, { copies: val })
+                          else patch(item.id, item.sidedness === 'duplex' ? { doubleQuantity: val, quantity: '0' } : { quantity: val, doubleQuantity: '0' })
+                        }}/></label>
+                        <label className="field"><span className="whitespace-nowrap">Halaman / dokumen</span><NumberInput emptyAsZero aria-label={`Halaman item ${index + 1}`} min="1" step="1" placeholder="Opsional" value={item.pages} onChange={event => {
+                          const nextPages = event.target.value
+                          if (nextPages.trim() !== '') patch(item.id, { mode: 'pages', pages: nextPages, copies: item.copies || amountValue || '1' })
+                          else patch(item.id, { mode: 'sheets', pages: '', ...(item.sidedness === 'duplex' ? { doubleQuantity: amountValue || '1', quantity: '0' } : { quantity: amountValue || '1', doubleQuantity: '0' }) })
+                        }}/></label>
+                      </div>
+                      <SidednessChoice label="Sisi cetak" name={`item-sidedness-${item.id}`} value={item.sidedness} onChange={sidedness => {
+                        if (fromPages) patch(item.id, { sidedness })
+                        else patch(item.id, sidedness === 'duplex' ? { sidedness, doubleQuantity: amountValue || '1', quantity: '0' } : { sidedness, quantity: amountValue || '1', doubleQuantity: '0' })
+                      }}/>
+                      <p className="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2" role="status">
+                        {fromPages
+                          ? <>Menghitung <strong>{item.pages} halaman {'\u00d7'} {item.copies || '?'} rangkap</strong>.</>
+                          : <>Menghitung <strong>{amountValue || '?'} lembar</strong> {item.sidedness === 'duplex' ? 'bolak-balik' : 'satu sisi'}.</>}
+                      </p>
+                    </div>
+                  })()}
                   <button type="button" className="text-action" aria-expanded={priceEditorItemId === item.id} onClick={() => setPriceEditorItemId(current => current === item.id ? '' : item.id)}>Ubah Harga {priceEditorItemId === item.id ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}</button>
                   {priceEditorItemId === item.id && (service.kind === 'unit' ? <div className="price-override-box"><label className="field"><span>Harga manual (Rp)</span><NumberInput aria-label={`Tarif manual item ${index + 1}`} min="0" step="1" value={item.manualUnit} onChange={event => patch(item.id, { manualUnit: event.target.value })}/><small>Otomatis: {rupiah(automatic?.automaticUnitPrice ?? service.price)}</small></label><Button variant="outline" onClick={() => patch(item.id, { manualUnit: '' })}>Reset ke otomatis</Button></div> : <div className="calc-two-fields price-override-box"><label className="field"><span>Tarif manual satu sisi (Rp)</span><NumberInput aria-label={`Tarif manual satu sisi item ${index + 1}`} min="0" step="1" value={item.manualSingle} onChange={event => patch(item.id, { manualSingle: event.target.value })}/><small>Otomatis: {rupiah(automatic?.automaticUnitPrice ?? service.price)}</small></label><label className="field"><span>Tarif manual dua sisi (Rp)</span><NumberInput aria-label={`Tarif manual dua sisi item ${index + 1}`} min="0" step="1" value={item.manualDouble} onChange={event => patch(item.id, { manualDouble: event.target.value })}/><small>Otomatis: {rupiah(automatic?.automaticDuplexUnitPrice ?? service.duplexPrice ?? service.price)}</small></label><Button variant="outline" onClick={() => patch(item.id, { manualSingle: '', manualDouble: '' })}>Reset ke otomatis</Button></div>)}
-                  <details className="item-discount"><summary>Diskon item</summary><div className="calc-two-fields"><label className="field"><span>Jenis diskon</span><AppSelect value={item.discountType} onChange={event => patch(item.id, { discountType: event.target.value as Discount['type'] })}><option value="amount">Nominal Rupiah</option><option value="percent">Persentase</option></AppSelect></label><label className="field"><span>Nilai</span><NumberInput min="0" step="1" value={item.discount} onChange={event => patch(item.id, { discount: event.target.value })}/></label></div></details><p className="item-total">Rincian: {result?.singleSidedSheets ?? 0} satu sisi × {rupiah(result?.unitPrice ?? 0)}{service.kind !== 'unit' && ` · ${result?.doubleSidedSheets ?? 0} dua sisi × ${rupiah(result?.duplexUnitPrice ?? 0)}`}</p></div>}
+                  <details className="item-discount"><summary>Diskon item</summary><div className="calc-two-fields"><label className="field"><span>Jenis diskon</span><AppSelect value={item.discountType} onChange={event => patch(item.id, { discountType: event.target.value as Discount['type'] })}><option value="amount">Nominal Rupiah</option><option value="percent">Persentase</option></AppSelect></label><label className="field"><span>Nilai</span><NumberInput emptyAsZero min="0" step="1" value={item.discount} onChange={event => patch(item.id, { discount: event.target.value })}/></label></div></details>{result&&<p className="item-total">Rincian: {result?.singleSidedSheets ?? 0} satu sisi × {rupiah(result?.unitPrice ?? 0)}{service.kind !== 'unit' && ` · ${result?.doubleSidedSheets ?? 0} dua sisi × ${rupiah(result?.duplexUnitPrice ?? 0)}`}</p>}</div>}
               </article>
             })}
             {!items.length && <div className="invoice-empty-items"><FileText size={22}/><p>Item nota akan tampil di sini.</p></div>}
           </div>
           {smartMode && <div className="smart-checkout-bar invoice-mobile-actions">
             {error && !checkout && <p role="alert" className="calc-error invoice-entry-error">{error}</p>}
-            <div className="smart-total"><span>Total nota</span><strong>{rupiah(grand)}</strong><button type="button" className="smart-recap-toggle" aria-expanded={recapOpen} aria-controls="smart-recap" onClick={() => setRecapOpen(current => !current)}>Rekap item ({items.length})<ChevronUp size={15}/></button></div>
-            <div className="invoice-entry-actions">{(!editing || editing.draft) && <Button variant="outline" disabled={!items.length || isSaving} onClick={() => void persist(true)}><FileText size={16}/>Simpan Draft</Button>}<Button disabled={isSaving} onClick={openCheckout}>Bayar / Simpan</Button></div>
+            <div className="smart-total"><span>Total nota</span><strong>{incompleteItems?'\u2014':rupiah(grand)}</strong><button type="button" className="smart-recap-toggle" aria-expanded={recapOpen} aria-controls="smart-recap" onClick={() => setRecapOpen(current => !current)}>Rekap item ({items.length})<ChevronUp size={15}/></button></div>
+            <div className="invoice-entry-actions">{(!editing || editing.draft) && <Button variant="outline" disabled={!items.length || incompleteItems || isSaving} onClick={() => void persist(true)}><FileText size={16}/>Simpan Draft</Button>}<Button disabled={!items.length || incompleteItems || isSaving} onClick={openCheckout}>Bayar / Simpan</Button></div>
           </div>}
         </section>
-        {!smartMode && <div className="invoice-checkout-launch">{error && !checkout && <p role="alert" className="calc-error invoice-entry-error">{error}</p>}<span>Total tagihan</span><strong>{rupiah(grand)}</strong><div className="invoice-entry-actions">{(!editing || editing.draft) && <Button variant="outline" disabled={!items.length} onClick={() => void persist(true)}><FileText size={16}/>Simpan Draft</Button>}<Button onClick={openCheckout}>Bayar / Simpan</Button></div></div>}{checkout && <div className="preview-overlay checkout-overlay"><aside role="dialog" aria-label="Pembayaran" className="panel invoice-summary"><header className="checkout-header"><button type="button" className="checkout-back" onClick={() => setCheckout(false)}><ChevronLeft size={18}/>Kembali ke item</button></header><div className="checkout-body">
+        {!smartMode && <div className="invoice-checkout-launch">{error && !checkout && <p role="alert" className="calc-error invoice-entry-error">{error}</p>}<span>Total tagihan</span><strong>{incompleteItems?'\u2014':rupiah(grand)}</strong><div className="invoice-entry-actions">{(!editing || editing.draft) && <Button variant="outline" disabled={!items.length || incompleteItems} onClick={() => void persist(true)}><FileText size={16}/>Simpan Draft</Button>}<Button disabled={!items.length || incompleteItems || isSaving} onClick={openCheckout}>Bayar / Simpan</Button></div></div>}{checkout && <div className="preview-overlay checkout-overlay"><aside role="dialog" aria-label="Pembayaran" className="panel invoice-summary"><header className="checkout-header"><button type="button" className="checkout-back" onClick={() => setCheckout(false)}><ChevronLeft size={18}/>Kembali ke item</button></header><div className="checkout-body">
           <div className="payment-summary-heading"><div><span>RINGKASAN PEMBAYARAN</span><h2>Total tagihan</h2></div><UserRound size={20}/></div>
-          <section className="checkout-customer-card"><div className="customer-picker"><label className="field"><span>Pelanggan</span><span className="checkout-customer-search"><Search size={17} aria-hidden="true"/><input aria-label="Nama pelanggan" value={customerSearch} onFocus={() => setCustomerPickerOpen(true)} onChange={event => { const value = event.target.value; setCustomerSearch(value); setCustomer(value); setCustomerId(''); setCustomerPickerOpen(true) }} placeholder="Ketik nama untuk nota ini (boleh kosong)" onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setCustomerPickerOpen(false) } if (event.key === 'Escape') setCustomerPickerOpen(false) }} /></span></label>{customerPickerOpen && <div className="customer-suggestions">{customerSearch.trim() && <button type="button" className="customer-general" onClick={() => { setCustomer(customerSearch.trim()); setCustomerId(''); setCustomerPickerOpen(false) }}>Gunakan "{customerSearch.trim()}" untuk nota ini saja</button>}{filteredCustomers.slice(0, 5).map(entry => <button key={entry.id} type="button" onClick={() => { setCustomer(entry.name); setCustomerSearch(entry.name); setCustomerId(entry.id); setCustomerPickerOpen(false) }}><span><strong>{entry.name}</strong><small>{entry.kind}{entry.phone ? ` · ${entry.phone}` : ''}</small></span>{customerId === entry.id && <Check size={16}/>}</button>)}<button type="button" className="customer-general" onClick={() => { setCustomer(''); setCustomerSearch(''); setCustomerId(''); setCustomerPickerOpen(false) }}>Pelanggan umum tanpa identitas</button></div>}<Button variant="outline" className="checkout-save-customer" aria-haspopup="dialog" onClick={() => openCustomerForm()}><span className="checkout-customer-switch" data-saved={!!selectedCustomer} aria-hidden="true"><span/></span>Simpan sebagai pelanggan</Button></div>
+          <section className="checkout-customer-card"><div className="customer-picker"><label className="field"><span>Nama pelanggan <small>(wajib)</small></span><span className="checkout-customer-search"><Search size={17} aria-hidden="true"/><input required aria-invalid={!!customerError} aria-describedby={customerError?'customer-name-error':undefined} aria-label="Nama pelanggan" value={customerSearch} onFocus={() => setCustomerPickerOpen(true)} onChange={event => { const value = event.target.value; setCustomerSearch(value); setCustomer(value); setCustomerId(''); setCustomerPickerOpen(true) }} placeholder="Ketik atau pilih nama pelanggan" onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setCustomerPickerOpen(false) } if (event.key === 'Escape') setCustomerPickerOpen(false) }} /></span></label>{customerError&&<FieldFeedback id="customer-name-error">{customerError}</FieldFeedback>}{customerPickerOpen && <div className="customer-suggestions">{customerSearch.trim() && <button type="button" className="customer-general" onClick={() => { setCustomer(customerSearch.trim()); setCustomerId(''); setCustomerPickerOpen(false) }}>Gunakan "{customerSearch.trim()}" untuk nota ini saja</button>}{filteredCustomers.slice(0, 5).map(entry => <button key={entry.id} type="button" onClick={() => { setCustomer(entry.name); setCustomerSearch(entry.name); setCustomerId(entry.id); setCustomerPickerOpen(false) }}><span><strong>{entry.name}</strong><small>{entry.kind}{entry.phone ? ` · ${entry.phone}` : ''}</small></span>{customerId === entry.id && <Check size={16}/>}</button>)}</div>}<Button variant="outline" className="checkout-save-customer" aria-haspopup="dialog" onClick={() => openCustomerForm()}><span className="checkout-customer-switch" data-saved={!!selectedCustomer} aria-hidden="true"><span/></span>Simpan sebagai pelanggan</Button></div>
           {selectedCustomer && <details className="customer-actions"><summary>Pilihan pelanggan</summary><div className="inline-actions"><Button variant="outline" onClick={() => openCustomerForm(selectedCustomer)}>Ubah</Button><Button variant="outline" onClick={() => void deactivateSelectedCustomer()}>Nonaktifkan</Button></div></details>}
-          </section><section className="invoice-optional"><div className="checkout-optional-heading"><span>Diskon, catatan, tenggat</span><small>Opsional</small></div><div className="checkout-optional-chips" role="group" aria-label="Informasi tambahan nota">{([{id:'discount',label:'Diskon',Icon:Percent},{id:'notes',label:'Catatan',Icon:MessageSquareText},{id:'deadline',label:'Tenggat',Icon:CalendarDays}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-expanded={optionalOpen===id} aria-controls={'checkout-'+id+'-fields'} onClick={()=>setOptionalOpen(current=>current===id?null:id)}><Icon size={13}/>{label}</button>)}</div>{optionalOpen==='discount'&&<div id="checkout-discount-fields" className="invoice-optional-fields"><div className="calc-two-fields"><label className="field"><span>Diskon nota</span><AppSelect value={invoiceDiscountType} onChange={event => setInvoiceDiscountType(event.target.value as Discount['type'])}><option value="amount">Nominal Rupiah</option><option value="percent">Persentase</option></AppSelect></label><label className="field"><span>Nilai diskon</span><NumberInput aria-label="Nilai diskon nota" min="0" step="1" value={invoiceDiscount} onChange={event => setInvoiceDiscount(event.target.value)} /></label></div></div>}{optionalOpen==='notes'&&<div id="checkout-notes-fields" className="invoice-optional-fields"><label className="field"><span>Catatan pesanan</span><textarea aria-label="Catatan pesanan" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Catatan untuk pesanan ini" /></label></div>}{optionalOpen==='deadline'&&<div id="checkout-deadline-fields" className="invoice-optional-fields"><label className="field"><span>Tenggat waktu</span><input type="datetime-local" value={deadline} onChange={event => setDeadline(event.target.value)} /></label></div>}</section>
+          </section><section className="invoice-optional"><div className="checkout-optional-heading"><span>Diskon, catatan, tenggat</span><small>Opsional</small></div><div className="checkout-optional-chips" role="group" aria-label="Informasi tambahan nota">{([{id:'discount',label:'Diskon',Icon:Percent},{id:'notes',label:'Catatan',Icon:MessageSquareText},{id:'deadline',label:'Tenggat',Icon:CalendarDays}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-expanded={optionalOpen===id} aria-controls={'checkout-'+id+'-fields'} onClick={()=>setOptionalOpen(current=>current===id?null:id)}><Icon size={13}/>{label}</button>)}</div>{optionalOpen==='discount'&&<div id="checkout-discount-fields" className="invoice-optional-fields"><div className="calc-two-fields"><label className="field"><span>Diskon nota</span><AppSelect value={invoiceDiscountType} onChange={event => setInvoiceDiscountType(event.target.value as Discount['type'])}><option value="amount">Nominal Rupiah</option><option value="percent">Persentase</option></AppSelect></label><label className="field"><span>Nilai diskon</span><NumberInput emptyAsZero aria-label="Nilai diskon nota" min="0" step="1" value={invoiceDiscount} onChange={event => setInvoiceDiscount(event.target.value)} /></label></div></div>}{optionalOpen==='notes'&&<div id="checkout-notes-fields" className="invoice-optional-fields"><label className="field"><span>Catatan pesanan</span><textarea aria-label="Catatan pesanan" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Catatan untuk pesanan ini" /></label></div>}{optionalOpen==='deadline'&&<div id="checkout-deadline-fields" className="invoice-optional-fields"><label className="field"><span>Tenggat waktu</span><input type="datetime-local" value={deadline} onChange={event => setDeadline(event.target.value)} /></label></div>}</section>
           {editing && !editing.draft ? <p className="payment-edit-note">Pembayaran tercatat {rupiah(paidValue)}. Gunakan menu Pembayaran untuk pelunasan.</p> : <>
             <fieldset className="payment-choice"><legend>Pembayaran</legend>{([{value:'paid',label:'Lunas'},{value:'partial',label:'DP / Sebagian'},{value:'unpaid',label:'Belum Bayar'}] as const).map(option=><label key={option.value}><input type="radio" name="payment-choice" checked={paymentChoice===option.value} onChange={()=>{setPaymentChoice(option.value);setPaidAmount(option.value==='paid'?String(grand):'0')}}/>{option.label}</label>)}</fieldset>
-            {paymentChoice !== 'unpaid' && <div className="checkout-payment-fields"><label className="field"><span>{paymentChoice === 'partial' ? 'Jumlah DP (Rp)' : 'Uang diterima (Rp)'}</span><NumberInput aria-label="Pembayaran diterima" min="0" step="1" value={paidAmount} onChange={event=>setPaidAmount(event.target.value)}/></label><label className="field"><span>Metode pembayaran</span><AppSelect value={method} onChange={event=>setMethod(event.target.value as Payment['method'])}><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option></AppSelect></label></div>}
+            {paymentChoice !== 'unpaid' && <div className="grid gap-2.5">
+              <label className="field"><span>Metode pembayaran</span><AppSelect value={method} onChange={event=>setMethod(event.target.value as Payment['method'])}><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option></AppSelect></label>
+              <label className="field"><span>{paymentChoice === 'partial' ? 'Jumlah DP (Rp)' : 'Uang diterima (Rp)'}</span>
+                <div className="flex items-center gap-2">
+                  <input type="text" inputMode="numeric" className="min-w-0 flex-1" aria-label="Pembayaran diterima" value={paidAmount ? Number(paidAmount).toLocaleString('id-ID') : ''} placeholder="0" onChange={event=>{const digits=event.target.value.replace(/\D/g,'');setPaidAmount(digits?String(Number(digits)):'0')}}/>
+                  {(!editing || editing.draft) && method === 'Tunai' && <Button variant="outline" className="exact-payment-button shrink-0 !border-emerald-200 !bg-emerald-50 !text-emerald-700 hover:!bg-emerald-100" onClick={()=>{setPaidAmount(String(grand));setPaymentChoice('paid')}}><Banknote size={15} aria-hidden="true"/>Uang Pas</Button>}
+                </div>
+              </label>
+            </div>}
           </>}
           {(!editing || editing.draft) && <div className="invoice-order-options"><label><input type="checkbox" checked={['Menunggu','Dalam proses'].includes(orderStatus)} onChange={e=>setOrderStatus(e.target.checked?'Menunggu':'Selesai')}/><Clock3 size={16} aria-hidden="true"/>Pesanan tertunda / dikerjakan nanti</label>{['Menunggu','Dalam proses'].includes(orderStatus)?<small>Dipantau di Pesanan. Status pembayaran tetap terpisah.</small>:<label><input type="checkbox" checked={orderStatus==='Sudah diambil'} onChange={e=>setOrderStatus(e.target.checked?'Sudah diambil':'Selesai')}/><PackageCheck size={16} aria-hidden="true"/>Pekerjaan sudah diserahkan ke pembeli</label>}</div>}
           <section className="checkout-receipt-card">
-          <div className="invoice-totals"><p>Subtotal <strong>{rupiah(subtotal)}</strong></p>{overallDiscount>0&&<p>Diskon <strong>− {rupiah(overallDiscount)}</strong></p>}{paidValue>0&&<p>Diterima <strong>{rupiah(Math.min(paidValue,grand))}</strong></p>}<p className={change>0?'change-row':''}>{change>0?'Kembalian':'Sisa tagihan'} <strong>{rupiah(change>0?change:remaining)}</strong></p><div className="invoice-grand-total"><span>Total tagihan</span><strong>{rupiah(grand)}</strong></div></div>
-          {(!editing || editing.draft) && paymentChoice!=='unpaid' && <Button variant="outline" className="exact-payment-button" onClick={()=>{setPaidAmount(String(grand));setPaymentChoice('paid')}}>Uang Pas</Button>}
+          <div className="invoice-totals"><p>Subtotal <strong>{rupiah(subtotal)}</strong></p>{overallDiscount>0&&<p>{invoiceDiscountType==='percent'?`Diskon (${invoiceDiscount}%)`:'Diskon'} <strong>− {rupiah(overallDiscount)}</strong></p>}{paidValue>0&&<p>Diterima <strong>{rupiah(Math.min(paidValue,grand))}</strong></p>}<p className={change>0?'change-row':''}>{change>0?'Kembalian':'Sisa tagihan'} <strong>{rupiah(change>0?change:remaining)}</strong></p><div className="invoice-grand-total"><span>Total tagihan</span><strong>{incompleteItems?'\u2014':rupiah(grand)}</strong></div></div>
           {error&&<p role="alert" className="calc-error">{error}</p>}
-          <div className="invoice-actions checkout-actions">{(!editing||editing.draft)&&<Button className="checkout-print-primary" onClick={()=>void persist(false,true)}><Printer size={16}/>Simpan &amp; Cetak Nota</Button>}<Button variant="outline" className="checkout-preview-action" onClick={()=>{setPrintAfterSave(false);setReceiptToPreview(null);setPreview(true)}}><FileText size={16}/>Preview Nota</Button><Button variant="outline" className="checkout-save-action" onClick={()=>void persist(false)}><Check size={16}/>{editing&&!editing.draft?'Simpan Perubahan':'Simpan tanpa Cetak'}</Button></div></section></div>
+          <div className="invoice-actions checkout-actions">{requestedDraft&&(!editing||editing.draft)&&<Button variant="outline" onClick={()=>void persist(true)}><FileText size={16}/>Simpan Draft</Button>}{(!editing||editing.draft)&&<Button className="checkout-print-primary" onClick={()=>void persist(false,true)}><Printer size={16}/>Simpan &amp; Cetak Nota</Button>}<Button variant="outline" className="checkout-preview-action" onClick={()=>{setCustomerAttempted(true);if(customerNameError(customer)){requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('input[aria-label="Nama pelanggan"]')?.focus());return}setPrintAfterSave(false);setReceiptToPreview(null);setPreview(true)}}><FileText size={16}/>Preview Nota</Button><Button variant="outline" className="checkout-save-action" onClick={()=>void persist(false)}><Check size={16}/>{editing&&!editing.draft?'Simpan Perubahan':'Simpan tanpa Cetak'}</Button></div></section></div>
         </aside></div>}
       </div>
-      {!smartMode && <div className="invoice-mobile-actions">{error && !checkout && <p role="alert" className="calc-error invoice-entry-error">{error}</p>}<div className="invoice-entry-total"><small>Total tagihan</small><strong>{rupiah(grand)}</strong></div><div className="invoice-entry-actions">{(!editing || editing.draft) && <Button variant="outline" disabled={!items.length} onClick={() => void persist(true)}><FileText size={16}/>Simpan Draft</Button>}<Button onClick={openCheckout}>Bayar / Simpan</Button></div></div>}
+      {!smartMode && <div className="invoice-mobile-actions">{error && !checkout && <p role="alert" className="calc-error invoice-entry-error">{error}</p>}<div className="invoice-entry-total"><small>Total tagihan</small><strong>{incompleteItems?'\u2014':rupiah(grand)}</strong></div><div className="invoice-entry-actions">{(!editing || editing.draft) && <Button variant="outline" disabled={!items.length || incompleteItems} onClick={() => void persist(true)}><FileText size={16}/>Simpan Draft</Button>}<Button disabled={!items.length || incompleteItems || isSaving} onClick={openCheckout}>Bayar / Simpan</Button></div></div>}
       {customerForm && <div className="preview-overlay"><section className="preview-paper"><h2>{customerEditId ? 'Ubah pelanggan' : 'Tambah pelanggan'}</h2><label className="field"><span>Nama</span><input autoFocus value={customerDraftName} onChange={event => setCustomerDraftName(event.target.value)}/></label><label className="field"><span>Jenis</span><AppSelect value={customerDraftKind} onChange={event => setCustomerDraftKind(event.target.value as Customer['kind'])}>{['Pelanggan','Sekolah','Kantor','Instansi'].map(kind => <option key={kind}>{kind}</option>)}</AppSelect></label><label className="field"><span>Nomor WhatsApp (opsional)</span><input value={customerDraftPhone} onChange={event => setCustomerDraftPhone(event.target.value)}/></label><div className="invoice-actions"><Button variant="outline" onClick={() => setCustomerForm(false)}>Batal</Button><Button onClick={() => void saveCustomerRecord()}>Simpan pelanggan</Button></div></section></div>}
       {preview && <div className="preview-overlay"><section role="dialog" aria-label="Preview nota" className="receipt-preview-modal"><div className="receipt-preview-body"><ReceiptView document={previewReceipt}/></div><div className="invoice-actions"><Button variant="outline" onClick={() => printReceipt()}>Cetak nota</Button><Button onClick={() => void saveReceiptPdf(previewReceipt, native).then(setPdfMessage).catch(failure => setPdfMessage(failure instanceof Error ? failure.message : String(failure)))}>Simpan PDF</Button>{isAndroidNative(native) && <Button variant="outline" onClick={() => void shareReceiptPdf(previewReceipt, native).then(setPdfMessage).catch(failure => setPdfMessage(failure instanceof Error ? failure.message : String(failure)))}>Bagikan PDF</Button>}<Button variant="outline" onClick={() => { setPreview(false); setPrintAfterSave(false); setReceiptToPreview(null) }}>Tutup</Button></div><small className="receipt-share-help">PDF dapat dilampirkan manual lewat WhatsApp. NotaCopy tidak mengirim pesan otomatis.</small>{pdfMessage && <p role="status">{pdfMessage}</p>}</section></div>}
     </div>

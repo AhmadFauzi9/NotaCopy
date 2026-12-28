@@ -8,6 +8,7 @@ export function validInlineService(value:unknown, id:string) {
 }
 
 export type InvoiceDraftItem = {
+  itemName?: string
   customService?: import('./models').Service
   freePriceConfirmation?: string
   id: string; serviceId: string; paperSize: string; mode: 'pages' | 'sheets'
@@ -49,7 +50,7 @@ export function isInvoiceSession(value: unknown): value is InvoiceSession {
     && (s.invoiceDiscountType === 'amount' || s.invoiceDiscountType === 'percent')
     && typeof s.checkout === 'boolean' && typeof s.dirty === 'boolean'
     && Array.isArray(s.items) && s.items.length <= 500 && s.items.every(item =>
-      item && ['id', 'serviceId', 'paperSize', 'quantity', 'doubleQuantity', 'pages', 'copies', 'manualSingle', 'manualDouble', 'manualUnit', 'discount'].every(key => typeof (item as Record<string, unknown>)[key] === 'string')
+      item && (item.itemName===undefined||typeof item.itemName==='string'&&item.itemName.length<=160) && ['id', 'serviceId', 'paperSize', 'quantity', 'doubleQuantity', 'pages', 'copies', 'manualSingle', 'manualDouble', 'manualUnit', 'discount'].every(key => typeof (item as Record<string, unknown>)[key] === 'string')
       && validInlineService(item.customService,item.serviceId) && (item.freePriceConfirmation===undefined||typeof item.freePriceConfirmation==='string')
       && ['pages', 'sheets'].includes(item.mode) && ['single', 'duplex'].includes(item.sidedness)
       && ['amount', 'percent'].includes(item.discountType))

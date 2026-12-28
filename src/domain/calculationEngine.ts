@@ -25,6 +25,8 @@ export interface CalculationResult {
 }
 export interface ValidationIssue { field: string; message: string }
 export function parseIntegerInput(value: string): number { if (value.trim() === '') return Number.NaN; return Number(value) }
+/** Jumlah/diskon kosong berarti nol. Jangan dipakai untuk tarif yang belum diatur. */
+export function parseQuantityInput(value:string):number { return value.trim()===''?0:parseIntegerInput(value) }
 const invalid = (field: string, message: string): never => { throw new Error(`${field}: ${message}`) }
 function integer(value: number, field: string, minimum: number) { if (!Number.isFinite(value) || !Number.isInteger(value) || value < minimum) invalid(field, `Masukkan bilangan bulat minimal ${minimum}.`) }
 function validateService(service: Service, expected: ServiceKind) {

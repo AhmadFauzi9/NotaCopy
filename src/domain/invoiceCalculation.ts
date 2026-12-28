@@ -1,4 +1,4 @@
-import { calculateCopy, calculatePrint, calculateUnit, parseIntegerInput, type CalculationInput } from './calculationEngine'
+import { calculateCopy, calculatePrint, calculateUnit, parseIntegerInput, parseQuantityInput, type CalculationInput } from './calculationEngine'
 import type { Discount, Service } from './models'
 import type { InvoiceDraftItem as DraftItem } from './invoiceSession'
 export const fresh = (serviceId = 'copy', paperSize = 'A4'): DraftItem => ({
@@ -19,19 +19,19 @@ export function itemCalculation(item: DraftItem, catalog: Service[]) {
   const service = serviceForPaper(baseService, item.paperSize)
   const common = {
     service,
-    discount: { type: item.discountType, value: parseIntegerInput(item.discount) } as Discount,
+    discount: { type: item.discountType, value: parseQuantityInput(item.discount) } as Discount,
   }
   const manualSingle = item.manualSingle === '' ? undefined : parseIntegerInput(item.manualSingle)
   const manualDouble = item.manualDouble === '' ? undefined : parseIntegerInput(item.manualDouble)
   const input: CalculationInput = baseService.kind === 'copy'
     ? item.mode === 'pages'
-      ? { ...common, kind: 'copy', mode: 'pages', pages: parseIntegerInput(item.pages), copies: parseIntegerInput(item.copies), sidedness: item.sidedness, ...(manualSingle === undefined ? {} : { manualSingleSidedPrice: manualSingle }), ...(manualDouble === undefined ? {} : { manualDoubleSidedPrice: manualDouble }) }
-      : { ...common, kind: 'copy', mode: 'sheets', singleSidedSheets: parseIntegerInput(item.quantity), doubleSidedSheets: parseIntegerInput(item.doubleQuantity), ...(manualSingle === undefined ? {} : { manualSingleSidedPrice: manualSingle }), ...(manualDouble === undefined ? {} : { manualDoubleSidedPrice: manualDouble }) }
+      ? { ...common, kind: 'copy', mode: 'pages', pages: parseQuantityInput(item.pages), copies: parseQuantityInput(item.copies), sidedness: item.sidedness, ...(manualSingle === undefined ? {} : { manualSingleSidedPrice: manualSingle }), ...(manualDouble === undefined ? {} : { manualDoubleSidedPrice: manualDouble }) }
+      : { ...common, kind: 'copy', mode: 'sheets', singleSidedSheets: parseQuantityInput(item.quantity), doubleSidedSheets: parseQuantityInput(item.doubleQuantity), ...(manualSingle === undefined ? {} : { manualSingleSidedPrice: manualSingle }), ...(manualDouble === undefined ? {} : { manualDoubleSidedPrice: manualDouble }) }
     : baseService.kind === 'print' && item.mode === 'sheets'
-      ? { ...common, service: { ...service, kind: 'copy' }, kind: 'copy', mode: 'sheets', singleSidedSheets: parseIntegerInput(item.quantity), doubleSidedSheets: parseIntegerInput(item.doubleQuantity), ...(manualSingle === undefined ? {} : { manualSingleSidedPrice: manualSingle }), ...(manualDouble === undefined ? {} : { manualDoubleSidedPrice: manualDouble }) }
+      ? { ...common, service: { ...service, kind: 'copy' }, kind: 'copy', mode: 'sheets', singleSidedSheets: parseQuantityInput(item.quantity), doubleSidedSheets: parseQuantityInput(item.doubleQuantity), ...(manualSingle === undefined ? {} : { manualSingleSidedPrice: manualSingle }), ...(manualDouble === undefined ? {} : { manualDoubleSidedPrice: manualDouble }) }
     : baseService.kind === 'print'
-      ? { ...common, kind: 'print', pages: parseIntegerInput(item.pages), copies: parseIntegerInput(item.copies), sidedness: item.sidedness, ...(manualSingle === undefined ? {} : { manualSingleSidedPrice: manualSingle }), ...(manualDouble === undefined ? {} : { manualDoubleSidedPrice: manualDouble }) }
-      : { ...common, kind: 'unit', quantity: parseIntegerInput(item.quantity), ...(item.manualUnit === '' ? {} : { manualUnitPrice: parseIntegerInput(item.manualUnit) }) }
+      ? { ...common, kind: 'print', pages: parseQuantityInput(item.pages), copies: parseQuantityInput(item.copies), sidedness: item.sidedness, ...(manualSingle === undefined ? {} : { manualSingleSidedPrice: manualSingle }), ...(manualDouble === undefined ? {} : { manualDoubleSidedPrice: manualDouble }) }
+      : { ...common, kind: 'unit', quantity: parseQuantityInput(item.quantity), ...(item.manualUnit === '' ? {} : { manualUnitPrice: parseIntegerInput(item.manualUnit) }) }
   try {
     const result=input.kind === 'copy' ? calculateCopy(input) : input.kind === 'print' ? calculatePrint(input) : calculateUnit(input)
     if(item.freePriceConfirmation)result.snapshot.freePriceConfirmation=item.freePriceConfirmation

@@ -1,9 +1,10 @@
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import type { ReceiptDocument } from '../domain/receiptDocument'
-import { receiptPageHeightMm, receiptPaperDimensions } from '../domain/receiptDocument'
+import { groupReceiptRows, receiptPageHeightMm, receiptPaperDimensions } from '../domain/receiptDocument'
 import { rupiah } from '../lib/format'
 
 interface PdfMakeBrowser {
+  addVirtualFileSystem?:(vfs:Record<string,string>)=>void
   createPdf(definition: TDocumentDefinitions): { getBlob(callback: (blob: Blob) => void): void }
   vfs: Record<string, string>
 }
@@ -27,7 +28,11 @@ export async function createReceiptPdf(document: ReceiptDocument): Promise<Blob>
   const pdfModule = await import('pdfmake/build/pdfmake') as unknown as { default?: PdfMakeBrowser } & PdfMakeBrowser
   const fontModule = await import('pdfmake/build/vfs_fonts') as unknown as { pdfMake?: { vfs?: Record<string, string> }; default?: { pdfMake?: { vfs?: Record<string, string> } } }
   const pdfMake = pdfModule.default ?? pdfModule
-  pdfMake.vfs = fontModule.pdfMake?.vfs ?? fontModule.default?.pdfMake?.vfs ?? {}
+  // pdfmake 0.2.20 mengekspor peta font langsung; edisi lama memakai pdfMake.vfs.
+  const vfs=fontModule.pdfMake?.vfs??fontModule.default?.pdfMake?.vfs??(fontModule.default??fontModule) as Record<string,string>
+  if(!vfs['Roboto-Regular.ttf'])throw new Error('Font PDF belum tersedia. Muat ulang aplikasi lalu coba lagi.')
+  pdfMake.vfs = vfs
+  pdfMake.addVirtualFileSystem?.(vfs)
   const [widthMm, normalHeight] = receiptPaperDimensions(document.paperFormat, document.customWidthMm, document.customHeightMm)
   const heightMm = receiptPageHeightMm(document) || normalHeight
   const mmToPt = (mm: number) => mm * 72 / 25.4
@@ -43,32 +48,37 @@ export async function createReceiptPdf(document: ReceiptDocument): Promise<Blob>
   if (document.customer) meta.push(`Pelanggan: ${document.customer}`)
   content.push({ text: meta.join('\n'), fontSize: 8, margin: [0, 0, 0, 4] })
   if (thermal) {
-    for (const row of document.rows) {
-      const grouped = row.lines.length > 1 || row.lines[0]?.label !== row.name
-      if (grouped) content.push({ text: row.name, bold: true, margin: [0, 3, 0, 1] })
+    for (const group of groupReceiptRows(document.rows)) {
+      content.push({text:group.name,bold:true,margin:[0,3,0,1]})
+      for(const row of group.rows){
+      if(row.itemName)content.push({text:row.itemName,bold:true,margin:[0,2,0,1]})
       for (const line of row.lines) {
-        if (!grouped) content.push({ text: line.label, bold: true, margin: [0, 3, 0, 1] })
-        else content.push({ text: line.label, bold: true, margin: [0, 2, 0, 0] })
+        if(line.label!==row.name)content.push({ text: line.label, bold: true, margin: [0, 2, 0, 0] })
         content.push({ text: `${line.quantity} ${line.unit} × ${rupiah(line.unitPrice)}`, fontSize: 8 })
         content.push({ text: rupiah(line.amount), alignment: 'right', fontSize: 9, bold: true, margin: [0, 0, 0, 2] })
       }
-      if (row.discount > 0) content.push({ text: `Diskon item: − ${rupiah(row.discount)}`, alignment: 'right', fontSize: 8, margin: [0, 0, 0, 2] })
+      if (row.discount > 0) content.push({ text: `${row.discountLabel??'Diskon item'}: − ${rupiah(row.discount)}`, alignment: 'right', fontSize: 8, margin: [0, 0, 0, 2] })
+      }
+      if(group.rows.length>1)content.push({text:`Subtotal ${group.name}: ${rupiah(group.amount)}`,bold:true,alignment:'right',margin:[0,2,0,3]})
     }
   } else {
     const body: NonNullable<Extract<Content, { table: unknown }>['table']>['body'] = [
       [{ text: 'Layanan', bold: true }, { text: 'Jumlah', bold: true, alignment: 'right' }, { text: 'Harga satuan', bold: true, alignment: 'right' }, { text: 'Jumlah harga', bold: true, alignment: 'right' }],
     ]
-    for (const row of document.rows) {
-      const grouped = row.lines.length > 1 || row.lines[0]?.label !== row.name
+    for (const group of groupReceiptRows(document.rows)) {
+      body.push([{text:group.name,bold:true,colSpan:4},'','',''])
+      for(const row of group.rows){
       for (const [index, line] of row.lines.entries()) {
         body.push([
-          { text: grouped ? `${index === 0 ? `${row.name}\n` : ''}${line.label}` : line.label, bold: grouped && index === 0 },
+          { text: `${index===0&&row.itemName?row.itemName+'\n':''}${line.label===row.name?'':line.label}`, bold: index === 0&&!!row.itemName },
           { text: `${line.quantity} ${line.unit}`, alignment: 'right' },
           { text: rupiah(line.unitPrice), alignment: 'right' },
           { text: rupiah(line.amount), alignment: 'right', bold: true },
         ])
       }
-      if (row.discount > 0) body.push([{ text: `${row.name} — Diskon item` }, { text: '', alignment: 'right' }, { text: '', alignment: 'right' }, { text: `− ${rupiah(row.discount)}`, alignment: 'right' }])
+      if (row.discount > 0) body.push([{ text: row.discountLabel??'Diskon item' }, { text: '', alignment: 'right' }, { text: '', alignment: 'right' }, { text: `− ${rupiah(row.discount)}`, alignment: 'right' }])
+      }
+      if(group.rows.length>1)body.push([{text:`Subtotal ${group.name}`,bold:true,colSpan:3},'','',{text:rupiah(group.amount),bold:true,alignment:'right'}])
     }
     content.push({ table: { headerRows: 1, widths: ['*', 'auto', 'auto', 'auto'], body }, layout: { hLineWidth: (index: number) => index === 0 || index === 1 ? .6 : .35, vLineWidth: () => 0, hLineColor: () => '#777777', paddingLeft: () => 5, paddingRight: () => 5, paddingTop: () => 3, paddingBottom: () => 3 }, fontSize: 8, margin: [0, 2, 0, 4] })
   }
@@ -76,7 +86,7 @@ export async function createReceiptPdf(document: ReceiptDocument): Promise<Blob>
   const totals: Content[] = [
     { text: `Subtotal: ${rupiah(document.subtotal)}`, alignment: 'right', margin: [0, 1, 0, 1] },
   ]
-  if (document.discount > 0) totals.push({ text: `Diskon: − ${rupiah(document.discount)}`, alignment: 'right', margin: [0, 1, 0, 1] })
+  if (document.discount > 0) totals.push({ text: `${document.discountLabel??'Diskon'}: − ${rupiah(document.discount)}`, alignment: 'right', margin: [0, 1, 0, 1] })
   totals.push({ text: `TOTAL TAGIHAN: ${rupiah(document.total)}`, alignment: 'right', bold: true, fontSize: 12, margin: [0, 3, 0, 4] })
   totals.push({ text: `Pembayaran diterima: ${rupiah(document.received)}`, alignment: 'right', margin: [0, 1, 0, 1] })
   if (document.change > 0) totals.push({ text: `Kembalian: ${rupiah(document.change)}`, alignment: 'right', margin: [0, 1, 0, 1] })
