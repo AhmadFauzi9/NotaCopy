@@ -1,5 +1,11 @@
 # Progress NotaCopy
 
+## Laporan pendamping QA 0.1.5 - 30 Desember 2026
+
+Ditambahkan `LAPORAN_PERKEMBANGAN_QA_0_1_5.md` sebagai pasangan panduan langkah demi langkah dan CSV hasil. Laporan menjelaskan fungsi tersedia, perubahan terbaru, hasil otomatis/build yang tercatat29 Desember, riwayat penerimaan versi lama, prioritas21 skenario/41 baris native dan batas yang belum diverifikasi. Panduan diberi tautan balik dan salinan laporan/panduan disertakan dalam folder delivery yang sama. Hanya dokumentasi; tidak mengubah fitur, versi, installer/APK, database atau status PASS manual.
+
+Verifikasi30 Desember: tautan dokumen lokal dan kecocokan checksum kedua installer terhadap manifest PASS; typecheck/lint/393 Vitest/build frontend PASS (warning chunk existing). Tidak menjalankan ulang Rust/native/Google nyata atau membangun EXE/APK. Helper delivery diperbarui agar laporan turut disalin saat paket pendamping disiapkan kembali.
+
 ## Delivery QA 0.1.5 - 29 Desember 2026
 
 Pengguna meminta build Windows/Android terbaru, dokumentasi/panduan detail dan push GitHub. QA dinaikkan0.1.5/code1006; identitas aplikasi/sertifikat QA dan identity production dipertahankan. Frontend dibekukan bersama untuk kedua paket; source-input hashes disimpan agar perubahan setelah pembekuan terdeteksi. Tidak memasang paket, reset atau menyentuh database pengguna. Panduan `UJI_NOTACOPY_QA_0_1_5.md` memuat21 skenario/41 baris CSV, langkah/kondisi/hasil dan batas per platform. Rincian cakupan: `RILIS_QA_0_1_5.md`. Status packaging dan manifest diisi setelah verifikasi; penerimaan native tetap menunggu pengguna.

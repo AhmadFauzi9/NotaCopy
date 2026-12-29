@@ -54,6 +54,8 @@ Skrip pengaturan diperbarui karena masih mengharapkan footer lama. Fixture pengu
 
 ## Cara memulai pengujian
 
+Baca [laporan perkembangan](LAPORAN_PERKEMBANGAN_QA_0_1_5.md) sebagai ringkasan status sebelum mengikuti langkah uji.
+
 Baca [panduan langkah demi langkah](UJI_NOTACOPY_QA_0_1_5.md), lalu isi [CSV hasil](HASIL_NOTACOPY_QA_0_1_5.csv). Terdapat21 skenario,41 baris perangkat. Kolom hasil awal semuanya BELUM DIUJI. Panduan memprioritaskan tampilan dan pengaturan terbaru serta memisahkan skenario lanjutan.
 
 SHA-256 dan ukuran file tersedia pada [manifest](QA_0_1_5_MANIFEST.json) serta [daftar checksum](SHA256SUMS_QA_0_1_5.txt). Pemeriksaan yang masih memerlukan perangkat tidak ditandai PASS hanya karena kompilasi berhasil.

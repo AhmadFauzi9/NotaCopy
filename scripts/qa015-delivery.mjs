@@ -30,7 +30,7 @@ for(const a of Object.values(artifacts)){fs.copyFileSync(a.source,out+'/'+a.file
 const logs=['typecheck','lint','vitest','rust','frontend','business-web','business-dark','oauth-web','smart-dark','price-dark','settings-web','service-selection','windows-build','android-build','android-authorized-build']
 for(const name of logs){const bytes=fs.readFileSync(`src-tauri/target/qa015-${name}.log`);const text=bytes.toString(bytes[0]===0xff&&bytes[1]===0xfe?'utf16le':'utf8').replace(/^\uFEFF/,'');fs.writeFileSync(`${out}/diagnostics/${name}.log`,text)}
 for(const [file,pattern]of [['vitest',/393 passed/],['rust',/67 passed; 0 failed; 1 ignored/]])assert.match(fs.readFileSync(`${out}/diagnostics/${file}.log`,'utf8'),pattern)
-for(const name of ['UJI_NOTACOPY_QA_0_1_5.md','HASIL_NOTACOPY_QA_0_1_5.csv','RILIS_QA_0_1_5.md'])fs.copyFileSync('docs/'+name,out+'/'+name)
+for(const name of ['LAPORAN_PERKEMBANGAN_QA_0_1_5.md','UJI_NOTACOPY_QA_0_1_5.md','HASIL_NOTACOPY_QA_0_1_5.csv','RILIS_QA_0_1_5.md'])fs.copyFileSync('docs/'+name,out+'/'+name)
 fs.copyFileSync('src-tauri/target/qa015/source-input-sha256.json',out+'/source-input-sha256.json')
 fs.copyFileSync('src-tauri/target/qa015-android-verification.json',out+'/diagnostics/android-verification.json')
 fs.copyFileSync('src-tauri/target/qa015-windows-verification.json',out+'/diagnostics/windows-verification.json')

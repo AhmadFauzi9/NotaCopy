@@ -1,5 +1,7 @@
 # Panduan pengujian NotaCopy Drive QA 0.1.5
 
+**Dokumen pendamping:** [Laporan perkembangan aplikasi](LAPORAN_PERKEMBANGAN_QA_0_1_5.md). Baca laporan untuk mengetahui yang sudah tersedia dan yang masih menunggu hasil Anda; gunakan panduan ini untuk langkah pengujiannya.
+
 Panduan ini untuk aplikasi **QA**, bukan data usaha asli. Versi Windows dan Android adalah **0.1.5**. Android memakai **versionCode 1006**. Hasil perangkat belum diisi PASS oleh pengembang; isi sesuai percobaan Anda sendiri.
 
 ## A. Arti hasil dan cara mencatat

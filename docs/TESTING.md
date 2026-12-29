@@ -1,5 +1,9 @@
 # Pengujian NotaCopy
 
+## Laporan pendamping QA 0.1.5 - 30 Desember 2026
+
+PASS pemeriksaan tautan laporan/panduan dan hash EXE/APK delivery tetap sesuai manifest29 Desember. Typecheck/lint/393 Vitest/build frontend diulang dan PASS; warning chunk existing tetap. Perubahan hanya dokumentasi dan daftar file pendamping dalam helper delivery. Tidak menguji ulang Rust, runtime native atau Google nyata, tidak build EXE/APK, dan tidak mengisi hasil manual yang belum dikirim pengguna.
+
 ## Delivery QA 0.1.5 - 29 Desember 2026
 
 PASS typecheck/lint/build frontend,393 Vitest/53 file,67 Rust host Windows/1 Credential Manager ignored, termasuk4 konkurensi deterministik. Regresi browser bisnis320/399/768/1440 terang dan399/1440 gelap, OAuth mock399/768/1440 Windows/Android, Smart Input20 keadaan dan editor tarif4 varian PASS. Skrip menu disesuaikan ke label Buang ke Sampah; skrip pengaturan lama tidak boleh mengembalikan footer yang sudah dihapus. Verifikasi packaging dan hasil pengaturan lanjutan dicatat setelah selesai. Native perangkat/Google nyata/printer fisik/update tanpa uninstall masih NOT VERIFIED. Checklist21 skenario/41 baris: `UJI_NOTACOPY_QA_0_1_5.md`, `HASIL_NOTACOPY_QA_0_1_5.csv`; hasil awal BELUM DIUJI.
