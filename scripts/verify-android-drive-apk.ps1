@@ -1,6 +1,7 @@
-param([Parameter(Mandatory=$true)][string]$ApkPath)
+param([Parameter(Mandatory=$true)][string]$ApkPath,[string]$FrontendPath,[string]$ExpectedVersion,[int]$ExpectedVersionCode)
 $ErrorActionPreference='Stop'
 $driveWorkspace=Split-Path -Parent $PSScriptRoot
+if(-not $FrontendPath){$FrontendPath=Join-Path $driveWorkspace 'dist'}
 $driveSdk=$env:ANDROID_HOME
 if(-not $driveSdk){throw 'ANDROID_HOME belum tersedia.'}
 $driveTools=Join-Path $driveSdk 'build-tools/37.0.0'
@@ -8,9 +9,22 @@ $driveApk=(Resolve-Path -LiteralPath $ApkPath).Path
 $badging=& (Join-Path $driveTools 'aapt.exe') dump badging $driveApk
 if($LASTEXITCODE -ne 0){throw 'Manifest APK tidak dapat diperiksa.'}
 if(-not ($badging -match "^package: name='id.notacopy.app.goal04qa' ")){throw 'APK bukan package QA.'}
+$versionLine=($badging | Where-Object {$_ -match '^package:'} | Select-Object -First 1)
+$actualVersion=[regex]::Match($versionLine,"versionName='([^']+)'").Groups[1].Value
+$actualCode=[int][regex]::Match($versionLine,"versionCode='([0-9]+)'").Groups[1].Value
+if($ExpectedVersion -and $actualVersion -ne $ExpectedVersion){throw 'Versi APK tidak sesuai delivery.'}
+if($ExpectedVersionCode -and $actualCode -ne $ExpectedVersionCode){throw 'Version code APK tidak sesuai delivery.'}
 if(-not ($badging -match "^native-code: 'arm64-v8a'$")){throw 'APK harus ARM64 saja.'}
-$signature=& (Join-Path $driveTools 'apksigner.bat') verify --verbose --print-certs $driveApk
-if($LASTEXITCODE -ne 0){throw 'Signature APK tidak valid.'}
+# Windows PowerShell turns Java stderr warnings into terminating errors under Stop,
+# even when apksigner exits successfully. Preserve warnings and check its exit code.
+$signaturePreference=$ErrorActionPreference
+try{
+ $ErrorActionPreference='Continue'
+ $signature=@(& (Join-Path $driveTools 'apksigner.bat') verify --verbose --print-certs $driveApk 2>&1)
+ $signatureExit=$LASTEXITCODE
+}finally{$ErrorActionPreference=$signaturePreference}
+foreach($notice in ($signature | Where-Object {$_ -is [Management.Automation.ErrorRecord]})){Write-Warning ([string]$notice)}
+if($signatureExit -ne 0){throw 'Signature APK tidak valid.'}
 if(-not ($signature -match 'certificate SHA-1 digest: d22f29f040b572ecad955183365e81a6f125318a')){throw 'Sertifikat APK tidak cocok OAuth Android QA.'}
 & (Join-Path $driveTools 'zipalign.exe') -c -P 16 4 $driveApk
 if($LASTEXITCODE -ne 0){throw 'Alignment APK tidak valid.'}
@@ -40,7 +54,7 @@ try{
  $symbols=[Text.Encoding]::ASCII.GetString($nativeBytes)
  if(-not $symbols.Contains('Java_id_notacopy_app_GoogleDriveAuthPlugin_initializeTls')){throw 'JNI verifier TLS Android tidak ditemukan.'}
  if(-not $symbols.Contains('https://www.googleapis.com/drive/v3/files')){throw 'Adapter Drive native tidak ditemukan.'}
- $asset=([regex]::Match([IO.File]::ReadAllText((Join-Path $driveWorkspace 'dist/index.html')),'/assets/(index-[^"]+.js)')).Groups[1].Value
+ $asset=([regex]::Match([IO.File]::ReadAllText((Join-Path $FrontendPath 'index.html')),'/assets/(index-[^"]+.js)')).Groups[1].Value
  if(-not $asset -or -not $symbols.Contains($asset)){throw 'Asset frontend APK tidak cocok dist terbaru.'}
  $combinedDex=''
  foreach($dex in ($entries | Where-Object FullName -match '^classes[0-9]*[.]dex$')){

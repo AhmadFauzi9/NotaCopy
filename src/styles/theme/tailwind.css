@@ -1,0 +1,9 @@
+/* Tailwind v4 dan CSS khusus menggunakan token semantik yang sama. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@theme inline {
+ --color-primary:var(--nc-action); --color-primary-hover:var(--nc-action-hover); --color-primary-foreground:var(--nc-on-action);
+ --color-surface:var(--nc-surface); --color-surface-hover:var(--nc-surface-hover); --color-canvas:var(--nc-canvas);
+ --color-foreground:var(--nc-text); --color-muted-foreground:var(--nc-text-muted); --color-border:var(--nc-border); --color-ring:var(--nc-focus);
+}
+
+@theme inline {--color-success-subtle:var(--nc-success-bg);--color-success-hover:var(--nc-success-hover);--color-success-foreground:var(--nc-success-ink);--color-success-border:var(--nc-success-border);}

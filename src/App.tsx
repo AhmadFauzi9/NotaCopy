@@ -19,9 +19,17 @@ import { ReceiptTemplatePage, ProfileSettingsPage } from './features/settings/Pe
 import { SettingsPage } from './features/settings/SettingsHub'
 import { TransactionWorkspace } from './features/invoice/TransactionWorkspace'
 import { ReportsPage } from './features/reports/ReportsPage'
+import {driveSchedule,startDriveScheduleTriggers} from './platform/driveSchedule'
+import {nativeDriveBackup} from './platform/nativeDriveBackup'
 const repositories = createRepositories(isTauri())
 function BackupScheduler() {
   const { native, loading, reportError } = useDemo()
+  useEffect(()=>{
+    if(!native||loading)return
+    let stop:(()=>void)|undefined,active=true
+    void nativeDriveBackup.available().then(result=>{if(active&&result.available)stop=startDriveScheduleTriggers(driveSchedule)}).catch(()=>{})
+    return()=>{active=false;stop?.()}
+  },[native,loading])
   useEffect(() => {
     if (!native || loading) return
     let active = true

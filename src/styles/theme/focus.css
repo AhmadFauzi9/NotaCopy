@@ -1,0 +1,44 @@
+/* Lapisan important fokus mendahului override legacy tanpa menaikkan specificity per halaman. */
+@layer nc-form-focus {
+/* Fokus form gelap: satu border biru dan satu halo lembut, tanpa outline terang ganda. */
+html[data-theme="dark"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]),textarea,select,.choice-select-trigger):not(:disabled):not(.receipt-print-root):not(.receipt-print-root *):is(:focus,:focus-visible){
+ outline:none!important;
+ border-color:var(--nc-focus)!important;
+ box-shadow:0 0 0 3px var(--nc-focus-halo)!important;
+}
+
+/* Kolom dengan ikon memakai halo pada wadah, bukan pada wadah dan input sekaligus. */
+html[data-theme="dark"] :is(.manager-search,.service-search-control,.search-field,.checkout-customer-search,.input-with-icon,.service-search):has(>input:focus):not(.receipt-print-root):not(.receipt-print-root *),
+html[data-theme="dark"] .period-select:focus-within:not(.receipt-print-root):not(.receipt-print-root *){
+ outline:none!important;
+ border-color:var(--nc-focus)!important;
+ box-shadow:0 0 0 3px var(--nc-focus-halo)!important;
+}
+html[data-theme="dark"] :is(.manager-search,.service-search-control,.search-field,.checkout-customer-search,.input-with-icon,.service-search)>input:is(:focus,:focus-visible):not(:disabled):not(.receipt-print-root):not(.receipt-print-root *),
+html[data-theme="dark"] .period-select .choice-select-trigger:is(:focus,:focus-visible):not(:disabled):not(.receipt-print-root):not(.receipt-print-root *){
+ outline:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+
+/* Validasi tetap terlihat walau kolom sedang diketik. */
+html[data-theme="dark"] :where(input,textarea,select,.choice-select-trigger)[aria-invalid="true"]:not(:disabled):not(.receipt-print-root):not(.receipt-print-root *):is(:focus,:focus-visible){
+ border-color:var(--nc-danger-border)!important;
+ box-shadow:0 0 0 3px var(--nc-danger-focus-halo)!important;
+}
+html[data-theme="dark"] :is(.manager-search,.service-search-control,.search-field,.checkout-customer-search,.input-with-icon,.service-search):has(>input[aria-invalid="true"]:focus):not(.receipt-print-root):not(.receipt-print-root *){
+ border-color:var(--nc-danger-border)!important;
+ box-shadow:0 0 0 3px var(--nc-danger-focus-halo)!important;
+}
+html[data-theme="dark"] :is(.manager-search,.service-search-control,.search-field,.checkout-customer-search,.input-with-icon,.service-search)>input[aria-invalid="true"]:focus:not(:disabled):not(.receipt-print-root):not(.receipt-print-root *){
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+
+html[data-theme="dark"] :is(input[type="checkbox"],input[type="radio"],input[type="range"],input[type="color"],input[type="file"]):focus-visible:not(:disabled):not(.receipt-print-root):not(.receipt-print-root *){
+ outline:2px solid var(--nc-focus)!important;
+ outline-offset:2px;
+ box-shadow:none!important;
+}
+
+}

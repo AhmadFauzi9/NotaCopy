@@ -1,0 +1,19 @@
+/* Modul feedback; semua warna berasal dari tokens.css. */
+
+
+html[data-theme="dark"] .app-feedback:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface)!important;border:0!important;color:var(--nc-text)!important;box-shadow:0 12px 28px -6px var(--nc-shadow-color),0 4px 10px -2px var(--nc-shadow-color)!important;}
+html[data-theme="dark"] .app-feedback p:not(.receipt-print-root):not(.receipt-print-root *){color:inherit!important;opacity:.88;}
+html[data-theme="dark"] .app-feedback>button:not(.receipt-print-root):not(.receipt-print-root *){color:inherit!important;opacity:.7;}
+html[data-theme="dark"] .app-feedback>button:hover:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface-hover)!important;opacity:1;}
+html[data-theme="dark"] :is(.app-shell .field-feedback-success,.app-shell .settings-success,.app-shell .settings-save-feedback,.field-feedback-success):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-success-bg)!important;border-color:var(--nc-success-border)!important;color:var(--nc-success-ink)!important;}
+html[data-theme="dark"] .app-feedback-success:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-success-bg)!important;border:0!important;color:var(--nc-success-ink)!important;}
+html[data-theme="dark"] .app-feedback-success .app-feedback-icon:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-success-bg)!important;color:var(--nc-success-ink)!important;}
+html[data-theme="dark"] :is(.app-shell .field-feedback-error,.app-shell .form-error,.app-shell .calc-error,.field-feedback-error,.native-drive-feedback.error):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-danger-bg)!important;border-color:var(--nc-danger-border)!important;color:var(--nc-danger-ink)!important;}
+html[data-theme="dark"] .app-feedback-error:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-danger-bg)!important;border:0!important;color:var(--nc-danger-ink)!important;}
+html[data-theme="dark"] .app-feedback-error .app-feedback-icon:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-danger-bg)!important;color:var(--nc-danger-ink)!important;}
+html[data-theme="dark"] :is(.app-shell .field-feedback-warning,.field-feedback-warning):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-warning-bg)!important;border-color:var(--nc-warning-border)!important;color:var(--nc-warning-ink)!important;}
+html[data-theme="dark"] .app-feedback-warning:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-warning-bg)!important;border:0!important;color:var(--nc-warning-ink)!important;}
+html[data-theme="dark"] .app-feedback-warning .app-feedback-icon:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-warning-bg)!important;color:var(--nc-warning-ink)!important;}
+html[data-theme="dark"] :is(.app-shell .field-feedback-info,.field-feedback-info,.native-drive-feedback,.native-drive-connecting):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-accent-bg)!important;border-color:var(--nc-action-hover)!important;color:var(--nc-link)!important;}
+html[data-theme="dark"] :is(.app-feedback-info,.app-feedback-pending):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-accent-bg)!important;border:0!important;color:var(--nc-accent-ink)!important;}
+html[data-theme="dark"] :is(.app-feedback-info,.app-feedback-pending) .app-feedback-icon:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-accent-bg)!important;color:var(--nc-link)!important;}

@@ -1,0 +1,7 @@
+import {AlertCircle,CheckCircle2,Clock3,Trash2} from 'lucide-react'
+import {Button} from '../../components/ui/button'
+import {dateTime} from '../../lib/format'
+export type BackupItem = { path: string; name: string; bytes: number; modifiedAtUnix: number | null; automatic: boolean; safety: boolean; valid: boolean }
+const dateLabel=(seconds?:number|null)=>seconds?dateTime(new Date(seconds*1000).toISOString()):'Belum ada'
+const sizeLabel=(bytes:number)=>bytes<1024*1024?`${Math.max(1,Math.round(bytes/1024))} KB`:`${(bytes/1024/1024).toFixed(1)} MB`
+export function LocalBackupHistory({items,busy,onDelete}:{items:BackupItem[];busy:boolean;onDelete:(item:BackupItem)=>void}){return <div className="backup-history-list">{items.map(item => <article className="backup-history-row" key={item.path}><span className={`backup-file-state ${item.valid ? 'valid' : 'invalid'}`}>{item.valid ? <CheckCircle2 size={16}/> : <AlertCircle size={16}/>}</span><div><strong>{item.name}</strong><small><Clock3 size={13}/>{dateLabel(item.modifiedAtUnix)} · {item.automatic ? 'Otomatis' : item.safety ? 'Pengaman' : 'Manual'}</small>{!item.valid && <small className="backup-invalid-note">Manifest tidak cocok atau tidak ada</small>}</div><span>{sizeLabel(item.bytes)}</span><Button variant="outline" size="compact" className="text-red-600 border-red-200 hover:bg-red-50" disabled={busy} aria-label={`Hapus backup ${item.name}`} onClick={()=>onDelete(item)}><Trash2 size={14}/>Hapus</Button></article>)}</div>}

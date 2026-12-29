@@ -1,12 +1,14 @@
+import {financialReport,financialReportCsv} from '../../domain/financialReport'
+import {exportReportCsv} from '../../platform/reportExport'
+import {feedback} from '../../platform/feedback'
 import { useMemo, useState } from 'react'
 import { Button } from '../../components/ui/button'
+import { Pagination } from '../../components/ui/pagination'
+import { paginateItems } from '../../lib/pagination'
 import { MetricCard } from '../../components/ui/metric-card'
-import { isFinancialTransaction } from '../../domain/transactionLifecycle'
-import { debt, total } from '../../domain/calculations'
 import { rupiah } from '../../lib/format'
 import { useDemo } from '../../state/demo-context'
 import { Download, Info } from 'lucide-react'
-import { notifyDialog } from '../../platform/appDialog'
 
 type ChartRow = { label: string; amount: number; detail?: string }
 
@@ -31,8 +33,8 @@ function FinancialGaugeChart({ amount, receipts, debts }: { amount: number; rece
     <section className="panel report-chart-card">
       <div className="report-chart-heading">
         <div>
-          <h2>Rasio Penerimaan Kas</h2>
-          <p>Pembayaran diterima vs sisa tagihan</p>
+          <h2>Rasio Pelunasan Transaksi</h2>
+          <p>Pembayaran aktif dan sisa kelompok nota periode ini, berdasarkan kondisi terkini</p>
         </div>
       </div>
       {totalBase === 0 ? (
@@ -53,12 +55,12 @@ function FinancialGaugeChart({ amount, receipts, debts }: { amount: number; rece
               </div>
             </div>
             <svg viewBox="0 0 220 120" className="w-full max-w-[230px] -mt-6 overflow-visible" aria-label={`Diterima ${rupiah(receipts)} (${receivedPct}%), Piutang ${rupiah(debts)} (${debtPct}%)`}>
-              <path d="M 26 108 A 84 84 0 0 1 194 108" fill="none" stroke="#f1f5f9" strokeWidth="22" strokeLinecap="butt" />
+              <path d="M 26 108 A 84 84 0 0 1 194 108" fill="none" stroke="var(--nc-chart-track)" strokeWidth="22" strokeLinecap="butt" />
               {receivedLen > 0 && (
                 <path
                   d="M 26 108 A 84 84 0 0 1 194 108"
                   fill="none"
-                  stroke="#10b981"
+                  stroke="var(--nc-chart-paid)"
                   strokeWidth="22"
                   strokeDasharray={`${receivedLen} ${arcLen}`}
                 />
@@ -67,7 +69,7 @@ function FinancialGaugeChart({ amount, receipts, debts }: { amount: number; rece
                 <path
                   d="M 26 108 A 84 84 0 0 1 194 108"
                   fill="none"
-                  stroke="#f59e0b"
+                  stroke="var(--nc-chart-debt)"
                   strokeWidth="22"
                   strokeDasharray={`${debtLen} ${arcLen}`}
                   strokeDashoffset={-receivedLen}
@@ -125,9 +127,10 @@ function TopServicesChart({ rows, formatValue }: {
 }
 
 export function ReportsPage() {
-  const { transactions } = useDemo()
+  const { transactions,native } = useDemo()
   const [range, setRange] = useState('Bulan ini')
   const [tab, setTab] = useState<'Ringkasan' | 'Layanan' | 'Tabel'>('Ringkasan')
+  const [servicePage, setServicePage] = useState(1)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [now] = useState(() => new Date())
@@ -154,11 +157,8 @@ export function ReportsPage() {
     const date = new Date(value)
     return date >= bounds.start && date < bounds.end
   }
-  const eligible = transactions.filter(isFinancialTransaction)
-  const rows = eligible.filter(transaction => inRange(transaction.date))
-  const receipts = eligible.reduce((sum, transaction) => sum + transaction.payments.filter(payment => !payment.cancelled && inRange(payment.date)).reduce((subtotal, payment) => subtotal + payment.amount, 0), 0)
-  const amount = rows.reduce((sum, transaction) => sum + total(transaction), 0)
-  const debts = rows.reduce((sum, transaction) => sum + debt(transaction), 0)
+  const report=financialReport(transactions,inRange)
+  const {rows,amount,cohortPaid,debts,receipts}=report
   const services = new Map<string, { quantity: number; amount: number }>()
   for (const transaction of rows) for (const item of transaction.items) {
     const current = services.get(item.name) ?? { quantity: 0, amount: 0 }
@@ -169,7 +169,7 @@ export function ReportsPage() {
   const topServices = [...services].map(([name, service]) => ({ label: name, amount: service.amount, detail: `Jumlah ${service.quantity}` })).sort((a, b) => b.amount - a.amount).slice(0, 5)
 
   return <main className="page-content reports-page">
-    <div className="page-heading"><div><div className="eyebrow">RINGKASAN USAHA</div><h1>Laporan</h1><p>Nilai transaksi, pembayaran diterima, dan piutang ditampilkan terpisah.</p></div><Button variant="outline" onClick={() => void notifyDialog('Ekspor laporan', 'Ekspor file laporan belum tersedia. Data tetap dapat dilihat pada halaman ini.')}><Download size={16} aria-hidden="true"/>Ekspor laporan</Button></div>
+    <div className="page-heading"><div><div className="eyebrow">RINGKASAN USAHA</div><h1>Laporan</h1><p>Nilai transaksi, pembayaran diterima, dan piutang ditampilkan terpisah.</p></div><Button variant="outline" onClick={()=>void exportReportCsv(financialReportCsv(report,bounds.start.toLocaleDateString('id-ID')+' - '+new Date(bounds.end.getTime()-1).toLocaleDateString('id-ID')),native).then(message=>feedback.info(message,'report-export')).catch(reason=>feedback.error('Ekspor laporan gagal: '+String(reason),'report-export'))}><Download size={16} aria-hidden="true"/>Ekspor laporan</Button></div>
     <section className="panel filter-panel !w-full flex flex-wrap !items-center justify-between gap-3">
       <div className="flex w-full sm:w-auto items-center gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Pilihan cepat periode">
         {(['Hari ini', 'Minggu ini', 'Bulan ini', 'Rentang tanggal'] as const).map(option => (
@@ -207,18 +207,22 @@ export function ReportsPage() {
     </div>
     <div className="sm:hidden">
       {tab === 'Ringkasan' && (
-        <div className="report-visuals"><FinancialGaugeChart amount={amount} receipts={receipts} debts={debts} /></div>
+        <div className="report-visuals"><FinancialGaugeChart amount={amount} receipts={cohortPaid} debts={debts} /></div>
       )}
       {tab === 'Layanan' && (
         <div className="report-visuals"><TopServicesChart rows={topServices} formatValue={rupiah} /></div>
       )}
-      {tab === 'Tabel' && (
-        <section className="panel report-services-table"><h2>Rincian layanan</h2><div className="table-scroll"><table><thead><tr><th>Layanan</th><th>Kuantitas</th><th>Nilai item</th></tr></thead><tbody>{[...services].map(([name, service]) => <tr key={name}><td>{name}</td><td>{service.quantity}</td><td>{rupiah(service.amount)}</td></tr>)}</tbody></table></div>{!services.size && <p className="report-services-empty">Belum ada transaksi pada periode ini.</p>}</section>
-      )}
+      {tab === 'Tabel' && (() => {
+        const pagedServices = paginateItems([...services], servicePage)
+        return <section className="panel report-services-table"><h2>Rincian layanan</h2><div className="table-scroll"><table><thead><tr><th>Layanan</th><th>Kuantitas</th><th>Nilai item</th></tr></thead><tbody>{pagedServices.items.map(([name, service]) => <tr key={name}><td>{name}</td><td>{service.quantity}</td><td>{rupiah(service.amount)}</td></tr>)}</tbody></table></div>{!services.size && <p className="report-services-empty">Belum ada transaksi pada periode ini.</p>}<Pagination page={pagedServices.page} totalItems={services.size} onPageChange={setServicePage} itemLabel="layanan"/></section>
+      })()}
     </div>
     <div className="hidden sm:block">
       <div className="report-visuals"><FinancialGaugeChart amount={amount} receipts={receipts} debts={debts} /><TopServicesChart rows={topServices} formatValue={rupiah} /></div>
-      <section className="panel report-services-table"><h2>Rincian layanan</h2><div className="table-scroll"><table><thead><tr><th>Layanan</th><th>Kuantitas</th><th>Nilai item</th></tr></thead><tbody>{[...services].map(([name, service]) => <tr key={name}><td>{name}</td><td>{service.quantity}</td><td>{rupiah(service.amount)}</td></tr>)}</tbody></table></div>{!services.size && <p className="report-services-empty">Belum ada transaksi pada periode ini.</p>}</section>
+      {(() => {
+        const pagedServices = paginateItems([...services], servicePage)
+        return <section className="panel report-services-table"><h2>Rincian layanan</h2><div className="table-scroll"><table><thead><tr><th>Layanan</th><th>Kuantitas</th><th>Nilai item</th></tr></thead><tbody>{pagedServices.items.map(([name, service]) => <tr key={name}><td>{name}</td><td>{service.quantity}</td><td>{rupiah(service.amount)}</td></tr>)}</tbody></table></div>{!services.size && <p className="report-services-empty">Belum ada transaksi pada periode ini.</p>}<Pagination page={pagedServices.page} totalItems={services.size} onPageChange={setServicePage} itemLabel="layanan"/></section>
+      })()}
     </div>
   </main>
 }

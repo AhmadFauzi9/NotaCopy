@@ -1,0 +1,7 @@
+.invoice-item-service{min-width:0;display:grid;align-content:start;gap:6px;}
+.invoice-service-caption{font-size:12px;font-weight:500;color:#64748b;}
+.invoice-item-service-selected{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid #dfe5ed;border-radius:7px;background:#f8fafc;}
+.invoice-item-service-selected>div{min-width:0;}
+.invoice-item-service-selected strong{display:block;font-size:13px;color:#334155;overflow-wrap:anywhere;}
+.invoice-item-service-selected small{display:block;margin-top:3px;font-size:11px;color:#64748b;overflow-wrap:anywhere;}
+.invoice-item-service .invoice-service-change{flex:none;min-height:36px;font-size:12px;white-space:normal;text-align:left;}

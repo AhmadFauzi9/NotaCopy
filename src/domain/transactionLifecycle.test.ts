@@ -27,16 +27,16 @@ describe('Soft delete dan pemulihan transaksi', () => {
   })
   it('menolak pembayaran aktif termasuk nominal nol, menerima pembayaran yang dibatalkan', () => {
     const original = invoice()
-    for (const amount of [0, 1000, 7770]) expect(() => moveToTrash({ ...original, payments: [{ id: 'p', date: original.date, method: 'Tunai', amount }] })).toThrow('Batalkan pembayaran')
+    for (const amount of [0, 1000, 7770]) expect(() => moveToTrash({ ...original, payments: [{ id: 'p', date: original.date, method: 'Tunai', amount }] })).toThrow('pembayaran aktif')
     const cancelled: Transaction = { ...original, status: 'Dibatalkan', payments: [{ id: 'p', date: original.date, method: 'Tunai', amount: 1000, cancelled: true }] }
-    expect(restoreFromTrash(moveToTrash(cancelled)).status).toBe('Dibatalkan')
-    expect(restoreFromTrash(moveToTrash(cancelled)).payments).toEqual(cancelled.payments)
-    expect(isFinancialTransaction(restoreFromTrash(moveToTrash(cancelled)))).toBe(false)
-    expect(() => moveToTrash({ ...original, draft: true })).toThrow('Hapus draft')
+    expect(restoreFromTrash(moveToTrash(cancelled,'QA')).status).toBe('Dibatalkan')
+    expect(restoreFromTrash(moveToTrash(cancelled,'QA')).payments).toEqual(cancelled.payments)
+    expect(isFinancialTransaction(restoreFromTrash(moveToTrash(cancelled,'QA')))).toBe(false)
+    expect(moveToTrash({ ...original, draft: true }).deletedAt).toBeTruthy()
   })
   it('mock menolak edit terselubung, purge tanpa trash/salah konfirmasi dan penggunaan ulang ID', () => {
     const repository = new MockTransactionRepository()
-    const t = invoice()
+    const t = {...invoice(),draft:true}
     repository.save(t)
     expect(() => repository.purgeFromTrash(t.id, t.id)).toThrow('Tempat Sampah')
     repository.moveToTrash(t.id)

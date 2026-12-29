@@ -1,3 +1,4 @@
+import {useBackLayer} from './useBackLayer'
 import { useState, useSyncExternalStore } from 'react'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { currentDialog, resolveDialog, subscribeDialog, type AppDialogRequest } from '../../platform/appDialog'
@@ -6,6 +7,7 @@ import { Button } from './button'
 function DialogContent({ request }: { request: AppDialogRequest }) {
   const [value, setValue] = useState('')
   const finish = (result: string | boolean | null) => resolveDialog(request.id, result)
+  useBackLayer(true,()=>finish(null))
   return <AlertDialog.Root open onOpenChange={open => { if (!open) finish(null) }}><AlertDialog.Portal>
     <AlertDialog.Overlay className="dialog-overlay"/>
     <AlertDialog.Content className="dialog-content app-message-dialog" onEscapeKeyDown={() => finish(null)}>

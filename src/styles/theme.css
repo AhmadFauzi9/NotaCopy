@@ -1,0 +1,13 @@
+/* Titik masuk tema. Ubah palet di theme/tokens.css agar seluruh modul mengikuti. */
+@import './theme/tokens.css';
+@import './theme/base.css';
+@import './theme/surfaces.css';
+@import './theme/controls.css';
+@import './theme/overlays.css';
+@import './theme/utilities.css';
+@import './theme/feedback.css';
+@import './theme/status.css';
+@import './theme/paper.css';
+@import './theme/toggle.css';
+@import './theme/focus.css';
+@import './theme/smart-input.css';

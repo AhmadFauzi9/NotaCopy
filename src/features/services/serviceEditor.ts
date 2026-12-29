@@ -1,4 +1,5 @@
 import type { PaperSize, Service } from '../../domain/models'
+import {defaultServiceCode,uniqueServiceCode} from '../../domain/serviceCode'
 
 /** Tarif dasar dan rentang pertama berbagi nilai; rentang berikutnya tetap mandiri. */
 export function syncFirstTierRate(tiers:Service['tiers'],field:'price'|'duplexPrice',value:number):Service['tiers'] {
@@ -12,7 +13,7 @@ export function baseRateFromFirstTier(rate:{price:number;duplexPrice?:number},ti
 
 /** Template editor saja: bukan tarif tersimpan, harga kosong wajib dilengkapi. */
 export function initialWholesaleRanges(duplex: boolean, price?:number, duplexPrice?:number): Service['tiers'] {
-  return [[1,100],[101,500],[501,null]].map(([minimumQuantity,maximumQuantity],index)=>({
+  return [[1,100],[101,null]].map(([minimumQuantity,maximumQuantity],index)=>({
     minimumQuantity:minimumQuantity!,maximumQuantity,price:index===0&&Number.isSafeInteger(price)&&price!>0?price!:Number.NaN,...(duplex?{duplexPrice:index===0&&Number.isSafeInteger(duplexPrice)&&duplexPrice!>0?duplexPrice!:Number.NaN}:{})
   }))
 }
@@ -35,8 +36,6 @@ export function serviceEditorPaper(service: Service | undefined, papers: PaperSi
 }
 
 export function newEditorService(services: Service[]): Service {
-  const usedCodes = new Set(services.map(service => service.code.toUpperCase()))
-  let number = services.length + 1
-  while (usedCodes.has(`CUS-${number}`)) number++
-  return { id: `custom-${crypto.randomUUID()}`, code: `CUS-${number}`, name: 'Layanan baru', category: 'Fotokopi', unit: 'lembar', kind: 'copy', price: 0, duplexPrice: 0, volumePricingEnabled: false, tiers: [], active: true }
+  const code=uniqueServiceCode(defaultServiceCode({kind:'copy',name:'Layanan baru'}),services)
+  return { id: `custom-${crypto.randomUUID()}`, code, name: 'Layanan baru', category: 'Fotokopi', unit: 'lembar', kind: 'copy', price: 0, duplexPrice: 0, volumePricingEnabled: false, tiers: [], active: true }
 }

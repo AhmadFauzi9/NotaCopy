@@ -1,3 +1,4 @@
+import {useBackLayer} from '../../components/ui/useBackLayer'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { Button } from '../../components/ui/button'
 import { StatusBadge } from '../../components/ui/status-badge'
@@ -5,6 +6,7 @@ import type { Transaction } from '../../domain/models'
 import { debt, paid, paymentStatus, total } from '../../domain/calculations'
 import { dateTime, rupiah } from '../../lib/format'
 export function TransactionDetail({ transaction: t, close }: { transaction: Transaction | null; close: () => void }) {
+  useBackLayer(!!t,close)
   return <AlertDialog.Root open={!!t} onOpenChange={open => { if (!open) close() }}><AlertDialog.Portal><AlertDialog.Overlay className="dialog-overlay" /><AlertDialog.Content className="dialog-content !p-0 overflow-hidden">{t && <>
     <header className="px-5 pt-5 pb-3.5 border-b border-slate-100">
       <AlertDialog.Title className="text-xl font-semibold text-[#1e3a5f]">{t.id}</AlertDialog.Title>

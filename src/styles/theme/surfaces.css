@@ -1,0 +1,94 @@
+/* Modul surfaces; semua warna berasal dari tokens.css. */
+
+/* Editor tarif yang dipakai bersama oleh input cepat dan item nota. */
+html[data-theme="dark"] .price-override-box{
+ background:var(--nc-surface-muted)!important;
+ color:var(--nc-text)!important;
+ border-color:var(--nc-border)!important;
+}
+html[data-theme="dark"] .price-override-box .field>span{color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] .price-override-box .field>small{color:var(--nc-text-muted)!important;}
+
+html[data-theme="dark"] :is(.settings-page .settings-navigation,.settings-page .settings-content-panel,.settings-service-page .service-editor-panel):not(.receipt-print-root):not(.receipt-print-root *){background:transparent!important;border:0!important;box-shadow:none!important;}
+html[data-theme="dark"] :where(th,thead,.table-header):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface-muted);color:var(--nc-text-muted)!important;border-color:var(--nc-border);}
+html[data-theme="dark"] :where(table,th,td,hr,.divider):not(.receipt-print-root):not(.receipt-print-root *){border-color:var(--nc-border);}
+html[data-theme="dark"] .settings-nav-item:not(.receipt-print-root):not(.receipt-print-root *){background-color:transparent!important;border-color:transparent!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] :is(.transaction-table .invoice-link,.transactions-panel .invoice-link,.text-link,.queue-footer):not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-link)!important;}
+html[data-theme="dark"] :is(.transactions-panel .customer-name,.transaction-table .customer-name):not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-text-muted)!important;}
+html[data-theme="dark"] :is(.transactions-panel .transaction-date,.transaction-table .transaction-date):not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-text-subtle)!important;}
+html[data-theme="dark"] :is(.transaction-table .transaction-money,.invoice-item-copy strong,.transaction-primary-actions strong,.settings-nav-copy strong,.service-choice strong,.filter-panel summary,.orders-table .transaction-identity strong):not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] .stat-icon.blue:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-accent-bg)!important;color:var(--nc-link)!important;}
+html[data-theme="dark"] .stat-icon.violet:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-violet-bg)!important;color:var(--nc-violet-ink)!important;}
+html[data-theme="dark"] .stat-icon.green:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-success-bg)!important;color:var(--nc-success-ink)!important;}
+html[data-theme="dark"] .stat-icon.orange:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-warning-bg)!important;color:var(--nc-warning-ink)!important;}
+html[data-theme="dark"] .stat-icon.gray:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-border)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] .count-badge:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface-hover)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] :is(.stat-icon,.badge,.mobile-service-icon,.business-avatar):not(.receipt-print-root):not(.receipt-print-root *){color-scheme:light;}
+html[data-theme="dark"] .invoice-row-number:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-input)!important;border-color:var(--nc-border)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] .badge :is(strong,small,span):not(.receipt-print-root):not(.receipt-print-root *){color:inherit;}
+
+html[data-theme="dark"] :is(.transaction-table,.orders-table) .transaction-mobile-summary-box:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-input)!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] :is(.transaction-table,.orders-table) .transaction-mobile-summary-box strong:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-link)!important;}
+html[data-theme="dark"] .orders-table .customer-name:not(.receipt-print-root):not(.receipt-print-root *),
+html[data-theme="dark"] .orders-table td[data-label="Tenggat / pengingat"]:not(.receipt-print-root):not(.receipt-print-root *)::before{color:var(--nc-text-subtle)!important;}
+html[data-theme="dark"] .orders-table td.transaction-actions:not(.receipt-print-root):not(.receipt-print-root *){border-top-color:var(--nc-border)!important;}
+html[data-theme="dark"] :is(tr.is-pinned,.transaction-history-v014 .transaction-table tr.is-pinned):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-warning-bg)!important;border-color:var(--nc-warning-border)!important;}
+html[data-theme="dark"] .transaction-row.is-recent-copy:not(.receipt-print-root):not(.receipt-print-root *){background:color-mix(in srgb,var(--nc-success-bg) 50%,var(--nc-surface))!important;outline:0!important;box-shadow:inset 3px 0 0 var(--nc-success-border)!important;}
+
+html[data-theme="dark"] .bottom-nav > .bottom-create:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-text)!important;}
+html[data-theme="dark"] .bottom-nav > .bottom-create.active:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-link)!important;}
+html[data-theme="dark"] .bottom-create:not(.active) > svg:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface)!important;border-color:var(--nc-border)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] .bottom-create.active > svg:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-action)!important;border-color:var(--nc-action)!important;color:var(--nc-on-action)!important;}
+
+html[data-theme="dark"] .customer-setting-row:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] .customer-setting-row:hover:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface-hover)!important;border-color:var(--nc-border-strong)!important;}
+html[data-theme="dark"] .customer-setting-row > .customer-setting-icon:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-accent-bg)!important;color:var(--nc-link)!important;}
+html[data-theme="dark"] .customer-setting-copy strong:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-text)!important;}
+html[data-theme="dark"] .customer-setting-copy small:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-text-subtle)!important;}
+
+html[data-theme="dark"] .native-drive-status:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-input)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] .native-drive-status small:not(.receipt-print-root):not(.receipt-print-root *),
+html[data-theme="dark"] .native-drive-history small:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-text-subtle)!important;}
+html[data-theme="dark"] .native-drive-local:not(.receipt-print-root):not(.receipt-print-root *){border-top-color:var(--nc-border)!important;}
+html[data-theme="dark"] .pull-refresh:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface)!important;border-color:var(--nc-border-strong)!important;color:var(--nc-link)!important;}
+
+html[data-theme="dark"] :is(.order-status-filters,.service-filter-tabs,.workspace-tabs,.segmented-control,.segmented):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-canvas)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] .nav-item.active:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-accent-bg)!important;color:var(--nc-accent-ink)!important;}
+
+html[data-theme="dark"] .settings-mobile-back:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-link)!important;}
+html[data-theme="dark"] .settings-accordion-item:hover:not(.receipt-print-root):not(.receipt-print-root *){border-color:var(--nc-accent-border)!important;}
+
+/* Komponen yang mewarnai diri lewat @apply tetap memakai kontrak permukaan bersama. */
+html[data-theme="dark"] :is(.smart-input-panel,.smart-form-record,.smart-dynamic-form,.smart-message,.invoice-item,.invoice-item-editor,.invoice-item-service-selected,.checkout-customer-card,.checkout-body .invoice-optional,.checkout-receipt,.invoice-order-options,.payment-choice label,.checkout-body .payment-choice label,.checkout-header,.checkout-body,.receipt-numbering,.service-list-panel,.paper-settings-panel,.customer-balance-card,.ui-record,.ui-card,.drive-schedule-state,.backup-empty):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface)!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] :is(.smart-conversation,.smart-message-form,.invoice-item-editor,.checkout-overlay .invoice-summary,.service-paper-value,.invoice-order-options,.checkout-receipt-summary,.pricing-range-summary,.paper-format-preference):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface-muted)!important;}
+html[data-theme="dark"] .smart-message.user{background:var(--nc-accent-bg)!important;color:var(--nc-accent-ink)!important;}
+html[data-theme="dark"] :is(.smart-record-fields dd,.invoice-item-service-selected strong,.invoice-item-price,.invoice-entry-total strong,.calc-total strong,.checkout-total strong,.invoice-total strong,.settings-preference-field,.payment-summary-heading h2,.checkout-back,.checkout-optional-heading):not(.receipt-print-root *){color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] :is(.smart-record-fields dt,.invoice-service-caption,.smart-help,.checkout-optional-heading small,.checkout-customer-card .field>span,.smart-form-record small):not(.receipt-print-root *){color:var(--nc-text-muted)!important;}
+html[data-theme="dark"] :is(.checkout-header,.smart-message-form,.smart-input-panel>header){border-color:var(--nc-border)!important;}
+html[data-theme="dark"] :is(.checkout-total,.checkout-receipt)::before,
+html[data-theme="dark"] :is(.checkout-total,.checkout-receipt)::after{background:var(--nc-canvas)!important;}
+
+html[data-theme="dark"] :is(.demo-banner,.mobile-service-summary,.trash-view-notice,.calculator-input-summary,.smart-pricing-notice,.license-page .license-package>strong){background:var(--nc-accent-bg)!important;border-color:var(--nc-accent-border)!important;color:var(--nc-accent-ink)!important;}
+html[data-theme="dark"] :is(.demo-banner,.mobile-service-summary,.trash-view-notice,.calculator-input-summary,.smart-pricing-notice,.license-page .license-package>strong) :is(p,span,strong,b,small,a){color:inherit!important;}
+html[data-theme="dark"] .panel-heading{background:transparent!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] :is(.payments-search,.customer-setting-row,.period-select,.calculator-wholesale-link,.service-favorite-control,.license-page .license-form>[role="status"]){background:var(--nc-surface)!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] :is(.business-avatar,.mobile-service-count,.service-card-meta>span,.service-list-mark,.paper-size-icon,.mobile-service-icon){background:var(--nc-neutral-bg)!important;color:var(--nc-neutral-ink)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] .service-choice.selected .mobile-service-icon{background:var(--nc-action)!important;color:var(--nc-on-action)!important;border-color:var(--nc-action)!important;}
+html[data-theme="dark"] .mobile-service-summary .mobile-service-icon{background:var(--nc-accent-hover)!important;color:var(--nc-link)!important;}
+html[data-theme="dark"] .service-color-glyph .service-glyph-detail{background:var(--nc-surface-raised)!important;color:var(--nc-violet-ink)!important;}
+html[data-theme="dark"] .service-choice.selected .service-color-glyph .service-glyph-detail{background:var(--nc-action)!important;color:var(--nc-on-action)!important;}
+html[data-theme="dark"] :is(.backup-status-icon,.license-package-icon){background:var(--nc-accent-bg)!important;color:var(--nc-accent-ink)!important;}
+html[data-theme="dark"] :is(.backup-status-card strong,.license-price){color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] :is(.service-card-prices,.order-summary-card>div>span){color:var(--nc-text-muted)!important;}
+html[data-theme="dark"] :is(.service-card-prices b,.calc-breakdown strong,.calc-formula strong){color:var(--nc-text)!important;}
+
+html[data-theme="dark"] .pricing-preview>[role="status"]{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:10px 12px;border-radius:8px;background:var(--nc-surface-muted)!important;color:var(--nc-text)!important;border:1px solid var(--nc-border)!important;}
+html[data-theme="dark"] .pricing-preview>[role="status"]>strong{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--nc-success-bg)!important;color:var(--nc-success-ink)!important;}
+/* Ringkasan pembayaran dan scheduler memakai peran kartu yang sama. */
+html[data-theme="dark"] :is(.checkout-receipt-card,.drive-schedule){background:var(--nc-surface)!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] :is(.item-total,.drive-schedule-summary){background:var(--nc-surface-muted)!important;color:var(--nc-text-muted)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] .settings-inline-notice{background:transparent!important;border:0!important;color:var(--nc-text-muted)!important;}
+html[data-theme="dark"] .checkout-body .payment-summary-heading{color:var(--nc-text-muted)!important;}
+html[data-theme="dark"] .checkout-receipt-card .invoice-grand-total strong{color:var(--nc-link)!important;}
+html[data-theme="dark"] .checkout-receipt-card .invoice-grand-total{color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] .checkout-actions::before,html[data-theme="dark"] .checkout-actions::after{background:var(--nc-surface)!important;}

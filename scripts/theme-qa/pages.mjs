@@ -1,0 +1,2 @@
+export const routes=['/','/kalkulator','/buat-nota','/transaksi','/pesanan','/pembayaran','/laporan','/pengaturan?bagian=profile','/pengaturan?bagian=services','/pengaturan?bagian=paper','/pengaturan?bagian=customers','/pengaturan?bagian=receipt','/pengaturan?bagian=printer','/pengaturan?bagian=backup','/pengaturan?bagian=license','/pengaturan?bagian=about']
+export const slug=route=>route==='/'?'beranda':route.replaceAll(/[/?=]/g,'-')

@@ -15,15 +15,19 @@ use std::{
     path::{Path, PathBuf},
 };
 use tauri::{AppHandle, Manager, State};
+#[path="native_drive_scheduler.rs"]
+mod scheduler;
+use std::sync::atomic::{AtomicU64,Ordering};
 
 #[derive(Default)]
-pub struct NativeDriveState(pub tokio::sync::Mutex<Runtime>);
+pub struct NativeDriveState(pub tokio::sync::Mutex<Runtime>, pub AtomicU64, pub crate::oauth_attempt::Control);
 #[derive(Default)]
 pub struct Runtime {
     session: Option<oauth::Session>,
     downloads: HashMap<String, PathBuf>,
 }
 const API: &str = "https://www.googleapis.com/drive/v3/files";
+const SESSION_EXPIRED:&str="Sesi Google perlu diperbarui. Permintaan akan dicoba kembali.";
 const PLATFORM: &str = if cfg!(target_os = "android") {
     "Android"
 } else {
@@ -58,7 +62,7 @@ fn metadata(path: &Path) -> Result<Value, String> {
         Ok(value)
     }
 }
-fn persist(path: &Path, value: &Value) -> Result<(), String> {
+pub(crate) fn persist(path: &Path, value: &Value) -> Result<(), String> {
     let bytes = serde_json::to_vec(value).map_err(|_| "Metadata tidak dapat disimpan.")?;
     // Atomic replacement on Windows through rename after temporary write (no token in this file).
     let temp = path.with_extension("tmp");
@@ -71,7 +75,7 @@ async fn accepted(response: reqwest::Response) -> Result<reqwest::Response, Stri
         return Ok(response);
     }
     Err(match status.as_u16() {
-        401 => "Izin Google berakhir. Hubungkan akun kembali.",
+        401 => SESSION_EXPIRED,
         403 => "Google menolak akses. Periksa izin drive.file dan akun penguji.",
         404 => "File atau folder tidak ditemukan di Drive akun ini.",
         429 => "Google sedang membatasi permintaan. Coba beberapa saat lagi.",
@@ -221,6 +225,7 @@ async fn folder(
     directory: &Path,
 ) -> Result<(String, String), String> {
     let info = account(client, token).await?;
+    crate::drive_identity::remember(directory,&info)?;
     let account = info["user"]["permissionId"]
         .as_str()
         .ok_or("Identitas akun Google tidak tersedia.")?;
@@ -229,6 +234,14 @@ async fn folder(
     ensure_folder(client, token, &path, &mut meta, account, false).await?;
     let id = ensure_folder(client, token, &path, &mut meta, account, true).await?;
     Ok((id, meta["deviceId"].as_str().unwrap_or_default().to_owned()))
+}
+fn validate_deletable_backup(info:&Value,parent:&str,device:&str)->Result<(),String>{
+ if info["trashed"]==true || info["mimeType"]=="application/vnd.google-apps.folder"
+  || !info["parents"].as_array().is_some_and(|items|items.iter().any(|v|v==parent))
+  || info["appProperties"]["application"]!="NotaCopy" || info["appProperties"]["environment"]!="qa" || info["appProperties"]["deviceId"]!=device {
+  return Err("Hanya backup NotaCopy pada folder QA perangkat ini yang dapat dihapus.".into());
+ }
+ Ok(())
 }
 async fn download(
     client: &reqwest::Client,
@@ -267,6 +280,9 @@ async fn download(
     if size == 0 || size > MAX_ARCHIVE {
         return Err("Ukuran backup tidak didukung (maksimal 128 MB).".into());
     }
+    let original_name = crate::backup_filename::downloaded_name(
+        info["name"].as_str().ok_or("Nama file backup tidak tersedia.")?,
+    )?;
     let mut response = accepted(
         client
             .get(format!("{API}/{id}"))
@@ -289,10 +305,11 @@ async fn download(
     }
     fs::write(path, &bytes).map_err(|_| "Unduhan tidak dapat disimpan.")?;
     let result = async {
-        let checked = engine.inspect(path, &oauth::random_id()).await?;
+        let mut checked = engine.inspect(path, &oauth::random_id()).await?;
         if checked["sha256"] != info["appProperties"]["sha256"] {
             return Err("Checksum unduhan tidak cocok. Backup tidak dapat dipakai.".into());
         }
+        checked["name"] = json!(original_name);
         Ok(checked)
     }
     .await;
@@ -308,10 +325,23 @@ pub async fn native_drive(
     path: Option<String>,
     id: Option<String>,
     confirmed: Option<bool>,
+    config: Option<crate::drive_schedule::Config>,
     app: AppHandle,
     db: State<'_, Database>,
     state: State<'_, NativeDriveState>,
 ) -> Result<Value, String> {
+    let interactive=action=="connect";
+    let result=native_drive_action(action,path,id,confirmed,config,app.clone(),&db,&state).await;
+    // A cancelled/failed candidate must never disconnect a valid previously connected account.
+    if !interactive && result.as_ref().is_err_and(|error|error==SESSION_EXPIRED){
+        state.0.lock().await.session=None;
+        #[cfg(target_os="android")]
+        let _=oauth::clear_access(&app).await;
+    }
+    result
+}
+#[allow(clippy::too_many_arguments)]
+async fn native_drive_action(action:String,path:Option<String>,id:Option<String>,confirmed:Option<bool>,config:Option<crate::drive_schedule::Config>,app:AppHandle,db:&Database,state:&NativeDriveState)->Result<Value,String>{
     #[cfg(target_os = "android")]
     let _ = &path;
     #[cfg(target_os = "android")]
@@ -331,17 +361,43 @@ pub async fn native_drive(
         return Err("Google Drive Android hanya tersedia pada aplikasi QA.".into());
     }
     let directory = guard(&app)?;
-    let mut runtime = state.0.lock().await;
-    let client = oauth::http()?;
-    if action == "status" {
-        #[cfg(target_os = "android")]
+    if action=="scheduleStatus" {return scheduler::view(&directory);}
+    // Cached account status must not wait for an upload/history network request.
+    if action=="status" {
+        #[cfg(target_os="android")]
         return Ok(android_status);
-        #[cfg(target_os = "windows")]
-        return Ok(
-            json!({"configured":oauth::configured()?,"connected":oauth::load("refresh")?.is_some(),"environment":"QA","directory":directory}),
-        );
+        #[cfg(target_os="windows")]
+        return crate::drive_identity::status(&directory,oauth::configured()?,oauth::load("refresh")?.is_some());
     }
+    if action=="cancelConnect" {
+        let id=id.ok_or("Identitas login tidak tersedia.")?;
+        if let Some(attempt)=state.2.cancel(&id) {
+            #[cfg(target_os="android")]
+            oauth::cancel_attempt(&app,&id).await?;
+            attempt.wait_finished().await?;
+            return Ok(json!({"cancelled":true}));
+        }
+        return Ok(json!({"cancelled":false}));
+    }
+    if action=="connect" {
+        return connect_account(&app,db,state,&directory,&id.ok_or("Identitas login tidak tersedia.")?).await;
+    }
+    // Cancellation is signalled before waiting for an existing network operation.
+    if ["disconnect","configure","scheduleSave"].contains(&action.as_str()) {state.1.fetch_add(1,Ordering::SeqCst);}
+    if action=="scheduleTick" {
+        let mut schedule=crate::drive_schedule::load(&directory)?;
+        let clock_changed=schedule.normalize_clock(chrono::Local::now().timestamp());
+        if !schedule.due(chrono::Local::now().fixed_offset())&&!clock_changed {return scheduler::view(&directory);}
+        if state.0.try_lock().is_err(){return scheduler::view(&directory);}
+    }
+    // Competing manual/automatic uploads do not queue a second snapshot after the first one.
+    let mut runtime = if action=="upload"||action=="scheduleTick" {
+        match state.0.try_lock(){Ok(guard)=>guard,Err(_)=>{if action=="scheduleTick"{return scheduler::view(&directory);}return Err("Permintaan Drive sedang berjalan. Tunggu hingga selesai sebelum membuat backup lagi.".into());}}
+    }else{state.0.lock().await};
+    let _execution=if action=="status"{None}else{match crate::drive_schedule::claim(&directory){Ok(lock)=>Some(lock),Err(error)=>{if action=="scheduleTick" {return scheduler::view(&directory);}return Err(error);}}};
+    let client = oauth::http()?;
     if action == "configure" {
+        scheduler::stop(&directory)?;
         #[cfg(target_os = "android")]
         return Err(
             "Android memakai konfigurasi package/SHA-1 Google Cloud, bukan JSON Desktop.".into(),
@@ -361,19 +417,25 @@ pub async fn native_drive(
             let client_id =
                 oauth::import(&fs::read(file).map_err(|_| "Konfigurasi tidak dapat dibaca.")?)?;
             runtime.session = None;
+            crate::drive_identity::forget(&directory)?;
             return Ok(json!({"configured":true,"clientId":client_id}));
         }
     }
     if action == "disconnect" {
+        scheduler::stop(&directory)?;
         #[cfg(target_os = "windows")]
         oauth::disconnect()?;
         #[cfg(target_os = "android")]
         oauth::disconnect(&app).await?;
         runtime.session = None;
         runtime.downloads.clear();
+        crate::drive_identity::forget(&directory)?;
         return Ok(json!({"connected":false}));
     }
     let engine = BackupEngine::new(db.0.clone(), directory.join("archives"))?;
+    if ["scheduleSave","scheduleTick","scheduleRetry","upload"].contains(&action.as_str()) {
+        return scheduler::run(&action,config,&app,&db,&state,&mut runtime,&client,&directory,&engine).await;
+    }
     if action == "restore" || action == "restoreLocal" {
         if confirmed != Some(true) {
             return Err(
@@ -432,45 +494,18 @@ pub async fn native_drive(
             return Ok(created);
         }
     }
-    if action == "connect" {
-        #[cfg(target_os = "android")]
-        {
-            runtime.downloads.clear();
-            runtime.session = Some(oauth::authorize(&app, true).await?);
-        }
-        #[cfg(target_os = "windows")]
-        {
-            runtime.session = Some(oauth::connect(&client).await?);
-            if oauth::load("refresh")?.is_none() {
-                runtime.session = None;
-                return Err("Google belum memberi izin pembaruan sesi. Hubungkan kembali dan setujui izin backup.".into());
-            }
-        }
-    }
-    // Connect already obtained an interactive token; later actions ask Google Play Services silently.
-    let token = if action == "connect" {
-        runtime
-            .session
-            .as_ref()
-            .ok_or("Izin Google belum tersedia.")?
-            .access
-            .clone()
-    } else {
-        access(&mut runtime, &client, &app).await?
-    };
-    if action == "connect" {
-        let info = account(&client, &token).await?;
-        #[cfg(target_os = "android")]
-        oauth::bind(
-            &app,
-            info["user"]["emailAddress"]
-                .as_str()
-                .ok_or("Email akun Google belum tersedia.")?,
-        )
-        .await?;
-        return Ok(json!({"connected":true,"email":info["user"]["emailAddress"]}));
-    }
+    let token = access(&mut runtime, &client, &app).await?;
     let (folder, device) = folder(&client, &token, &directory).await?;
+    if action == "trash" {
+        if confirmed!=Some(true) { return Err("Konfirmasi penghapusan diperlukan.".into()); }
+        let file_id=id.ok_or("Pilih backup dari riwayat.")?;
+        if file_id.is_empty() || !file_id.chars().all(|c|c.is_ascii_alphanumeric()||c=='-'||c=='_') { return Err("ID backup tidak valid.".into()); }
+        let info=value(client.get(format!("{API}/{file_id}")).bearer_auth(&token).query(&[("fields","id,mimeType,parents,appProperties,trashed")])).await?;
+        validate_deletable_backup(&info,&folder,&device)?;
+        value(client.patch(format!("{API}/{file_id}")).bearer_auth(&token).json(&json!({"trashed":true}))).await?;
+        runtime.downloads.clear();
+        return Ok(json!({"trashed":true}));
+    }
     if action == "history" {
         let query=format!("trashed = false and '{folder}' in parents and appProperties has {{ key='environment' and value='qa' }}");
         let mut files = Vec::new();
@@ -514,49 +549,12 @@ pub async fn native_drive(
         return Ok(json!({"files":files,"deviceId":device,"folderId":folder}));
     }
     let operation = oauth::random_id();
-    let local = directory.join(format!("download-{operation}.notacopy"));
-    let file_id = if action == "upload" {
-        let created = {
-            let _lock = db.1.lock().await;
-            engine.create(&operation).await?
-        };
-        let source = PathBuf::from(created["path"].as_str().ok_or("Cadangan tidak tersedia.")?);
-        let body = json!({"name":source.file_name().and_then(|s|s.to_str()),"parents":[folder],"appProperties":{"application":"NotaCopy","environment":"qa","deviceId":device,"sha256":created["sha256"].as_str()}});
-        let form = reqwest::multipart::Form::new()
-            .part(
-                "metadata",
-                reqwest::multipart::Part::text(body.to_string())
-                    .mime_str("application/json")
-                    .map_err(|_| "Metadata backup tidak valid.")?,
-            )
-            .part(
-                "file",
-                reqwest::multipart::Part::bytes(
-                    fs::read(source).map_err(|_| "Backup tidak dapat dibaca.")?,
-                )
-                .mime_str("application/octet-stream")
-                .map_err(|_| "Format backup tidak valid.")?,
-            );
-        let result = value(
-            client
-                .post("https://www.googleapis.com/upload/drive/v3/files")
-                .bearer_auth(&token)
-                .query(&[("uploadType", "multipart"), ("fields", "id")])
-                .multipart(form),
-        )
-        .await?;
-        result["id"]
-            .as_str()
-            .ok_or(
-                "Google belum mengembalikan ID backup. Muat ulang riwayat sebelum mencoba ulang.",
-            )?
-            .to_owned()
-    } else if action == "download" {
-        id.ok_or("Pilih backup dari riwayat.")?
-    } else {
-        return Err("Aksi backup tidak dikenal.".into());
-    };
-    let checked = download(&client, &token, &file_id, &folder, &local, &engine).await?;
+    // Isolate repeated downloads by operation, retaining the original filename inside each one.
+    let downloads=directory.join("downloads").join(&operation);fs::create_dir_all(&downloads).map_err(|_|"Folder unduhan tidak dapat dibuat.")?;
+    let staged = downloads.join("download.part");
+    let file_id=if action=="download"{id.ok_or("Pilih backup dari riwayat.")?}else{return Err("Aksi backup tidak dikenal.".into());};
+    let checked = download(&client, &token, &file_id, &folder, &staged, &engine).await?;
+    let local = finish_download(&staged, checked["name"].as_str().ok_or("Nama file backup tidak tersedia.")?)?;
     let verified_path = directory.join("verified.json");
     let mut verified: Value = fs::read(&verified_path)
         .ok()
@@ -570,15 +568,121 @@ pub async fn native_drive(
     )
 }
 
+async fn connect_account(app:&AppHandle,_db:&Database,state:&NativeDriveState,directory:&Path,id:&str)->Result<Value,String> {
+    #[cfg(target_os="windows")]
+    let _=app;
+    let lease=state.2.begin(id)?;
+    let attempt=lease.attempt.clone();
+    let result=async {
+        let mut runtime=state.0.try_lock().map_err(|_|"Permintaan Drive sedang berjalan. Tunggu hingga selesai sebelum menghubungkan akun.")?;
+        let _execution=crate::drive_schedule::claim(directory)?;
+        let client=oauth::http()?;
+        #[cfg(target_os="windows")]
+        let grant=oauth::connect(&client,attempt.clone()).await?;
+        #[cfg(target_os="windows")]
+        let token=grant.session.access.clone();
+        #[cfg(target_os="android")]
+        let candidate=attempt.run(oauth::authorize_attempt(app,id)).await?;
+        #[cfg(target_os="android")]
+        let token=candidate.access.clone();
+        let info=attempt.run(account(&client,&token)).await?;
+        let account_id=info["user"]["permissionId"].as_str().filter(|s|!s.is_empty()).ok_or("Identitas akun Google belum tersedia.")?;
+        let _email=info["user"]["emailAddress"].as_str().filter(|s|!s.is_empty()).ok_or("Email akun Google belum tersedia.")?;
+        lease.committing()?;
+        // Account consent is changed only for a successful new account, never for cancellation.
+        let schedule=crate::drive_schedule::load(directory)?;
+        if schedule.account.as_deref().is_some_and(|old|old!=account_id) {scheduler::stop(directory)?;}
+        let identity_path=directory.join("account.json");
+        let previous=fs::read(&identity_path).ok();
+        crate::drive_identity::remember(directory,&info)?;
+        #[cfg(target_os="windows")]
+        let committed=lease.commit(||oauth::commit(grant));
+        #[cfg(target_os="android")]
+        let committed=tokio::time::timeout(std::time::Duration::from_secs(10),oauth::bind_attempt(app,_email,id)).await
+            .map_err(|_|"Konfirmasi akun Google belum selesai. Coba hubungkan kembali.".to_string())
+            .and_then(|r|r).map(|_|candidate);
+        match committed {
+            Ok(session)=>runtime.session=Some(session),
+            Err(error)=>{
+                if let Some(bytes)=previous {let _=fs::write(identity_path,bytes);}else{let _=crate::drive_identity::forget(directory);}
+                return Err(error);
+            }
+        }
+        runtime.downloads.clear();state.1.fetch_add(1,Ordering::SeqCst);
+        Ok(json!({"connected":true,"configured":true,"email":info["user"]["emailAddress"],"accountId":account_id,"authState":"connected"}))
+    }.await;
+    #[cfg(target_os="android")]
+    if result.is_err() {let _=oauth::cancel_attempt(app,id).await;}
+    drop(lease);
+    result
+}
+
+fn finish_download(staged: &Path, original_name: &str) -> Result<PathBuf, String> {
+    let name = crate::backup_filename::downloaded_name(original_name)?;
+    let local = staged.parent().ok_or("Folder unduhan tidak tersedia.")?.join(name);
+    fs::rename(staged, &local).map_err(|_| "Unduhan tidak dapat disimpan dengan nama aslinya.")?;
+    Ok(local)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn android_cancellation_is_scoped_and_never_discards_connected_account() {
+        let source=include_str!("../gen/android/app/src/main/java/id/notacopy/app/GoogleDriveAuthPlugin.kt");
+        let cancel=source.split("fun cancelAuthorization").nth(1).unwrap().split("override fun onDestroy").next().unwrap();
+        assert!(cancel.contains("id == pendingAttemptId")&&cancel.contains("id == candidateAttemptId"));
+        assert!(!cancel.contains("prefs.edit()")&&!cancel.contains("accessToken = null")&&!cancel.contains("clearToken("));
+        let complete=source.split("private fun complete").nth(1).unwrap().split("private fun fail").next().unwrap();
+        assert!(complete.contains("pending !== invoke")&&complete.contains("candidateToken = token"));
+        let bind=source.split("fun bindAccount").nth(1).unwrap().split("fun cancelAuthorization").next().unwrap();
+        assert!(bind.contains("args.attemptId != candidateAttemptId")&&bind.contains("candidateEmail"));
+        assert!(source.contains("handler.removeCallbacks(timeout)"));
+    }
+    #[test]
+    fn verified_download_preserves_original_name_without_overwriting_previous_ticket() {
+        let directory = crate::tests::test_directory("original-download-name");
+        let original = "NotaCopy_2026-12-29_12-54.notacopy";
+        for operation in ["first-download-at-1256", "second-download-at-1300"] {
+            let isolated = directory.join(operation);
+            fs::create_dir_all(&isolated).unwrap();
+            let staged = isolated.join("download.part");
+            fs::write(&staged, operation.as_bytes()).unwrap();
+            let local = finish_download(&staged, original).unwrap();
+            assert_eq!(local.file_name().unwrap().to_str().unwrap(), original);
+            assert_eq!(fs::read(local).unwrap(), operation.as_bytes());
+            assert!(!staged.exists());
+        }
+        assert_eq!(fs::read(directory.join("first-download-at-1256").join(original)).unwrap(), b"first-download-at-1256");
+        fs::remove_dir_all(directory).unwrap();
+    }
+    #[test]fn expired_access_is_retryable_but_revoked_permission_requires_reconnect(){
+        let mut state=crate::drive_schedule::Schedule::default();state.fail(SESSION_EXPIRED,100);assert_eq!(state.status,"deferred");assert!(!state.blocked);assert_eq!(state.retry_at,Some(160));
+        state.fail("Izin Google berakhir. Hubungkan akun kembali.",100);assert_eq!(state.status,"reconnect");assert!(state.blocked);assert_eq!(state.retry_at,None);
+    }
+    #[test]fn android_interactive_chooser_contract_does_not_sign_out_google_globally(){
+        let source=include_str!("../gen/android/app/src/main/java/id/notacopy/app/GoogleDriveAuthPlugin.kt");
+        let interactive=source.split("if (args.interactive) {").nth(1).unwrap().split("} else {").next().unwrap();
+        assert!(interactive.contains("setAlwaysShowAccountPicker(true)"));assert!(interactive.contains("accountChosen"));assert!(!interactive.contains("requestAuthorization(invoke"));
+        assert!(source.contains(".setAccount(Account(email, \"com.google\"))"));assert!(source.contains("email.equals(candidateEmail"));
+        assert!(!source.contains(".signOut("));assert!(!source.contains(".revokeAccess("));
+        let cancel=source.split("private fun accountChosen").nth(1).unwrap().split("private fun requestAuthorization").next().unwrap();assert!(cancel.contains("Activity.RESULT_OK"));assert!(!cancel.contains("putBoolean(\"connected\", true)"));
+    }
+    #[test]
+    fn delete_rejects_other_device_foreign_folder_and_folders() {
+      let owned=json!({"parents":["folder"],"mimeType":"application/octet-stream","appProperties":{"application":"NotaCopy","environment":"qa","deviceId":"device"}});
+      assert!(validate_deletable_backup(&owned,"folder","device").is_ok());
+      for field in ["folder","device","application","folder-type"] {
+        let mut foreign=owned.clone();match field {"folder"=>foreign["parents"]=json!(["other"]),"device"=>foreign["appProperties"]["deviceId"]=json!("other"),"application"=>foreign["appProperties"]["application"]=json!("Other"),_=>foreign["mimeType"]=json!("application/vnd.google-apps.folder")};
+        assert!(validate_deletable_backup(&foreign,"folder","device").is_err());
+      }
+    }
     use std::io::{Read, Write};
     #[test]
     fn api_failures_have_simple_messages_without_response_secrets() {
         tauri::async_runtime::block_on(async {
             for (status, expected) in [
-                (401, "Izin Google berakhir"),
+                (401, "Sesi Google perlu diperbarui"),
                 (403, "menolak akses"),
                 (429, "membatasi"),
                 (500, "gagal"),

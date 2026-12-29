@@ -1,5 +1,9 @@
 # Konfirmasi dan pengujian yang masih terbuka
 
+## Penerimaan 0.1.1 dan revisi berikutnya — 29 Desember 2026
+
+Tujuh kelompok uji 0.1.1 dilaporkan pengguna PASS, termasuk update kedua platform dan restore merge Windows; jangan tetap mencatat Windows merge 0.1.1 sebagai belum diuji. Hapus backup, nama hanya NotaCopy_Datetime, status/nomor draft, urutan kartu dan Kembali modal merupakan revisi sesudah laporan itu: web/tes/compile-only sudah diperiksa, tetapi installer/APK revisi belum dibuild dan uji perangkat berikutnya belum dilakukan. Rincian: [HASIL_QA_0_1_1_DAN_REVISI_2026_12_29.md](HASIL_QA_0_1_1_DAN_REVISI_2026_12_29.md). Status pending versi lama di bawah merupakan riwayat.
+
 ## Hasil Android Drive nyata terbaru - 28 Desember 2026
 
 G01-G09 dan uji restore baru pada data QA **PASS menurut pengguna**. Konfigurasi package Cloud telah diperbaiki dan login/transfer nyata berhasil dalam cakupan panduan. Pernyataan Android belum diuji/package belum cocok di bagian lama merupakan riwayat. Tidak menutup semua AD01-AD11 atau uji Windows merge terbaru. Perubahan feedback/nama backup terbaru menunggu tinjauan web; belum build native. Laporan: [HASIL_UJI_ANDROID_DRIVE_2026_12_28.md](HASIL_UJI_ANDROID_DRIVE_2026_12_28.md).
@@ -191,3 +195,6 @@ Pengguna memperjelas: bukan memulai Goal5, melainkan daftar sisa pengujian yang 
 
 ## Laporan penerimaan web pengguna - 28 Desember 2026
 W01, W02paketlayanan/Kalkulator, W03langkah1-7 dan W04 dilaporkan PASS melalui lampiran pengguna. Hasil dan keterbatasan dicatat HASIL_UJI_MANUAL_PENUTUPAN.csv. Tambahan template tersedia di TEMPLATE_PERCAKAPAN_SMART_INPUT.md; belum otomatis PASSmanual. Pengguna menunda tahapWindowsAndroid (N01-N13), maka jangan build/install atau memulai QA native berdasarkan laporan web ini saja. N01/T08 tetapBELUMDIUJI, bukan goalbaru.
+# Penyerahan QA 0.1.5 — 29 Desember 2026
+
+Panduan terbaru: [UJI_NOTACOPY_QA_0_1_5.md](UJI_NOTACOPY_QA_0_1_5.md), hasil per perangkat [HASIL_NOTACOPY_QA_0_1_5.csv](HASIL_NOTACOPY_QA_0_1_5.csv). Semua41 baris native baru BELUM DIUJI; hasil PASS historis di bawah tetap berlaku sesuai cakupan asalnya. Prioritas: update tanpa uninstall, tema/fokus/Smart Input/Ubah Harga, installer/printer fisik Windows, padding/sentuh Android, serta penerimaan alur satu pintu dan isolasi akun Google yang belum tuntas. Tidak meminta uji konkurensi melalui gerak cepat UI; empat skenario engine host telah otomatis.

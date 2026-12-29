@@ -1,3 +1,8 @@
+import {canEditTransaction} from '../../domain/transactionPolicy'
+import {CancelTransactionDialog} from './CancelTransactionDialog'
+import {TransactionLifecycleButton} from './TransactionLifecycleButton'
+import {feedback} from '../../platform/feedback'
+import {useBackLayer} from '../../components/ui/useBackLayer'
 import { PaymentsPage } from '../payments/PaymentsPage'
 import {duplicateAsDraft} from '../../domain/transactionEditing'
 import { AppSelect } from '../../components/ui/app-select'
@@ -10,6 +15,8 @@ import { debt, paid, paymentStatus, total } from '../../domain/calculations'
 import type { Transaction, TransactionHistoryEvent } from '../../domain/models'
 import { rupiah, transactionLabel } from '../../lib/format'
 import { useDemo } from '../../state/demo-context'
+import { Pagination } from '../../components/ui/pagination'
+import { paginateItems } from '../../lib/pagination'
 import { Button } from '../../components/ui/button'
 import { Disclosure } from '../../components/ui/disclosure'
 import { StatusBadge } from '../../components/ui/status-badge'
@@ -50,26 +57,30 @@ function ReceiptInternalPricing({ transaction }: { transaction: Transaction }) {
     </section>
   </>
 }
-export function InvoiceList({ initialFilter = 'all', afterHeading }: { initialFilter?: string; afterHeading?: ReactNode }) {
-  const { transactions, save, removeDraft, settings, native } = useDemo()
+export function InvoiceList({ initialFilter = 'all', afterHeading, onDuplicateCreated, highlightedId }: { initialFilter?: string; afterHeading?: ReactNode; onDuplicateCreated?:(id:string)=>void; highlightedId?:string }) {
+  const { transactions, save, saveAndGet, settings, native } = useDemo()
   const navigate = useNavigate()
+  const [recentCopy,setRecentCopy]=useState(highlightedId??'')
   const [search, setSearch] = useState('')
   const [paymentFilter, setPaymentFilter] = useState(initialFilter)
   const [orderFilter, setOrderFilter] = useState('all')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [sort, setSort] = useState<SortMode>('newest')
+  const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<Transaction | null>(null)
   const [paymentHistoryOpen,setPaymentHistoryOpen]=useState(false)
   const [confirmDelete, setConfirmDelete] = useState<Transaction | null>(null)
   const [pdfMessage, setPdfMessage] = useState('')
   const printPending = useRef(false)
   useEffect(() => { if (printPending.current && selected) { printPending.current = false; printReceipt() } }, [selected])
+  useBackLayer(!!selected&&!paymentHistoryOpen,()=>setSelected(null))
+  useBackLayer(!!confirmDelete,()=>setConfirmDelete(null))
   const trashView = initialFilter === 'trash'
   const currentSelected=selected?transactions.find(t=>t.id===selected.id)??selected:null
   const selectedReceipt = currentSelected ? createReceiptDocument(currentSelected, settings) : null
   const filtered = useMemo(() => transactions.filter(transaction => {
-    const text = `${transaction.id} ${transactionLabel(transaction)} ${transaction.customer ?? ''}`.toLowerCase()
+    const text = `${transaction.id} ${transactionLabel(transaction)} ${transaction.customer ?? ''} ${transaction.draftNumber??''} ${transaction.items.map(item=>item.itemName??item.name).join(' ')}`.toLowerCase()
     const status = transaction.draft ? 'Draft' : paymentStatus(transaction)
     return isTrashed(transaction) === (initialFilter === 'trash') && text.includes(search.toLowerCase())
       && (paymentFilter === 'trash' || paymentFilter === 'all' || (paymentFilter === 'unpaid' ? ['Belum bayar','Bayar sebagian'].includes(status) : status === paymentFilter))
@@ -83,16 +94,18 @@ export function InvoiceList({ initialFilter = 'all', afterHeading }: { initialFi
     if (sort === 'customer') return (a.customer ?? '').localeCompare(b.customer ?? '')
     return b.date.localeCompare(a.date)
   }), [transactions, search, paymentFilter, orderFilter, from, to, sort, initialFilter])
+  const paged = paginateItems(filtered, page)
   const record = (transaction: Transaction, type: TransactionHistoryEvent['type'], description: string, patch: Partial<Transaction>) => {
     save({ ...transaction, ...patch, history: [...(transaction.history ?? []), event(type, description)] })
   }
-  const duplicate = (transaction: Transaction) => {
-    void save(duplicateAsDraft(transaction))
+  const duplicate = async (transaction: Transaction) => {
+    const copy=await saveAndGet(duplicateAsDraft(transaction))
+    if(!copy)return
+    setSearch('');setFrom('');setTo('');setOrderFilter('all');setPaymentFilter('Draft');setSort('newest');setRecentCopy(copy.id);onDuplicateCreated?.(copy.id)
+    feedback.success(`${transactionLabel(copy)} berhasil disalin dari ${transactionLabel(transaction)}.`,'transaction-save')
+    requestAnimationFrame(()=>document.querySelector<HTMLElement>(`tr[data-transaction-id="${copy.id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}))
   }
-  const cancel = async (transaction: Transaction) => {
-    const ok = await save({ ...transaction, status: 'Dibatalkan', draft: false, history: [...(transaction.history ?? []), event('dibatalkan', 'Nota ditandai dibatalkan; pembayaran historis tetap disimpan.')] })
-    if (ok) setConfirmDelete(null)
-  }
+
   return <div className="dashboard">
     <div className="page-heading"><div><div className="eyebrow">ARSIP NOTA</div><h1>Daftar Transaksi</h1><p>Cari dan kelola nota pelanggan.</p></div><Button size="prominent" asChild><Link to="/buat-nota"><ReceiptText size={16}/>Buat Nota</Link></Button></div>
     {afterHeading}
@@ -106,16 +119,25 @@ export function InvoiceList({ initialFilter = 'all', afterHeading }: { initialFi
         <label className="field"><span>Sampai tanggal</span><input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label>
         <label className="field"><span>Urutkan</span><AppSelect value={sort} onChange={e=>setSort(e.target.value as SortMode)}><option value="newest">Terbaru</option><option value="oldest">Terlama</option><option value="largest">Nilai terbesar</option><option value="customer">Nama pelanggan</option></AppSelect></label>
       </div></Disclosure>
-      {filtered.length ? <div className="table-scroll transaction-table-scroll"><table className="transaction-table"><thead><tr><th>Nota / pelanggan</th><th>Tanggal</th><th>Total</th><th>Dibayar</th><th>Sisa</th><th>Status bayar</th><th>Status pesanan</th><th>Aksi</th></tr></thead><tbody>{filtered.map(t => <tr key={t.id} data-transaction-id={t.id} className={`transaction-row ${t.pinned ? 'is-pinned' : ''}`} tabIndex={0} onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==='Enter'||e.key===' ')){e.preventDefault();setSelected(t)}}} onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,.preview-overlay,[role=menu]'))setSelected(t)}}>
-        <td className="transaction-identity"><button className="invoice-link" data-transaction-id={t.id} onClick={() => setSelected(t)}>{t.customer || 'Pelanggan umum'}</button><span className="customer-name">{transactionLabel(t)}</span>{t.draft && <span className="badge orange">Draft</span>}{t.deletedAt && <small>Dihapus {new Date(t.deletedAt).toLocaleString('id-ID')}</small>}</td>
-        <td data-label="Tanggal">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(t.date))}</td>
-        <td className="transaction-money" data-label="Total">{rupiah(total(t))}</td>
-        <td className="transaction-money" data-label="Dibayar">{rupiah(paid(t))}</td>
-        <td className="transaction-money" data-label="Sisa">{rupiah(debt(t))}</td>
-        <td data-label="Status bayar"><StatusBadge label={t.draft ? 'Draft' : paymentStatus(t)} kind="payment"/></td>
-        <td data-label="Status pesanan"><StatusBadge label={t.status} kind="order"/></td>
+      {filtered.length ? <div className="table-scroll transaction-table-scroll"><table className="transaction-table"><thead><tr><th>Nota / pelanggan</th><th>Tanggal</th><th>Total</th><th>Dibayar</th><th>Sisa</th><th>Status bayar</th><th>Status pesanan</th><th>Aksi</th></tr></thead><tbody>{paged.items.map((t,index) => {
+        const rowNumber = paged.startIndex + index + 1
+        const tTotal = total(t)
+        const tPaid = paid(t)
+        const tDebt = debt(t)
+        const shortDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(t.date))
+        return <tr key={t.id} data-transaction-id={t.id} className={`transaction-row ${t.pinned ? 'is-pinned' : ''} ${recentCopy===t.id?'is-recent-copy':''}`}  tabIndex={0} onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==='Enter'||e.key===' ')){e.preventDefault();setSelected(t)}}} onClick={e=>{if(!(e.target as Element).closest('button,a,input,select,textarea,.preview-overlay,[role=menu]'))setSelected(t)}}>
+        <td className="transaction-identity"><span className="invoice-identity-heading"><span className="invoice-row-number" aria-label={`Urutan ${rowNumber}`}>#{rowNumber}</span><button className="invoice-link" data-transaction-id={t.id} onClick={() => setSelected(t)}>{t.customer || 'Pelanggan umum'}</button>{t.draft && <span className="badge orange">Draft</span>}{recentCopy===t.id&&<span className="badge blue">Baru disalin</span>}</span><span className="customer-name">{transactionLabel(t)}{!t.draft && ` · ${shortDate}`}</span>{t.deletedAt && <small>Dihapus {new Date(t.deletedAt).toLocaleString('id-ID')}</small>}</td>
+        <td data-label="Tgl Nota">{shortDate}</td>
+        <td className="transaction-money transaction-col-total" data-label="Total">{rupiah(tTotal)}</td>
+        <td className={`transaction-money ${tPaid === 0 ? 'is-zero' : ''}`} data-label="Dibayar">{rupiah(tPaid)}</td>
+        <td className="transaction-money transaction-col-summary" data-label="Sisa"><span>{t.status==='Dibatalkan'?'—':rupiah(tDebt)}</span></td>
+        <td className="transaction-status-cell" data-label="Status bayar"><StatusBadge label={t.draft ? 'Draft' : paymentStatus(t)} kind="payment"/></td>
+        <td className="transaction-status-cell" data-label="Status pesanan"><StatusBadge label={t.status} kind="order"/></td>
+        <td className="transaction-mobile-badges-cell" aria-hidden="true"><div className="flex flex-col items-start gap-1.5"><StatusBadge label={t.draft ? 'Draft' : paymentStatus(t)} kind="payment" prefix="Bayar:"/><StatusBadge label={t.status} kind="order" prefix="Pesanan:"/></div></td>
+        <td className="transaction-mobile-summary-box" aria-hidden="true"><div className="transaction-mobile-total-card"><span>Total:</span><strong>{rupiah(tTotal)}</strong><small>Dibayar: {rupiah(tPaid)}</small><small className="is-debt">Sisa: {t.status==='Dibatalkan'?'\u2014':rupiah(tDebt)}</small></div></td>
         <td className="transaction-actions"><div className="inline-flex items-center gap-1">{t.pinned && <Pin size={15} className="text-amber-500 shrink-0" aria-label="Dipin"/>}<InvoiceActionMenu transaction={t} detail={() => setSelected(t)} edit={() => navigate('/buat-nota',{state:{transaction:t}})} print={() => { printPending.current=true; setSelected(t) }} pin={() => record(t,'dipin',t.pinned?'Pin dilepas':'Transaksi dipin',{pinned:!t.pinned})} duplicate={() => duplicate(t)} cancel={() => setConfirmDelete(t)} deleteDraft={() => setConfirmDelete(t)}/></div></td>
-      </tr>)}</tbody></table></div> : <div className="empty-state"><ReceiptText/><h3>Tidak ada transaksi yang cocok</h3><p>Ubah pencarian atau filter tanggal/status.</p></div>}
+      </tr>})}</tbody></table></div> : <div className="empty-state"><ReceiptText/><h3>Tidak ada transaksi yang cocok</h3><p>Ubah pencarian atau filter tanggal/status.</p></div>}
+      <Pagination page={paged.page} totalItems={filtered.length} onPageChange={setPage} itemLabel="transaksi"/>
       <div className="manager-foot"><span>{filtered.length} transaksi</span><span>Nota final yang dibatalkan tetap tersimpan sebagai arsip.</span></div>
     </section>
     {selected&&selectedReceipt&&!paymentHistoryOpen&&<div className="preview-overlay"><section className="w-full max-w-[440px] md:max-w-[900px] max-h-[90dvh] flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_370px] md:grid-rows-[auto_minmax(0,1fr)_auto] rounded-2xl bg-white shadow-2xl overflow-hidden" role="dialog" aria-label="Detail nota">
@@ -149,9 +171,9 @@ export function InvoiceList({ initialFilter = 'all', afterHeading }: { initialFi
       <footer className="p-4 pt-3 border-t border-slate-100 bg-white grid gap-2 shrink-0 md:col-start-2 md:row-start-3 md:px-5">
         {!selected.deletedAt && <Button className="w-full" onClick={()=>void saveReceiptPdf(selectedReceipt,native).then(setPdfMessage).catch(failure=>setPdfMessage(failure instanceof Error?failure.message:String(failure)))}><Download size={16}/>Simpan PDF</Button>}
         {!selected.deletedAt ? (
-          <div className="grid grid-cols-2 gap-2">
+          <div className={canEditTransaction(selected) ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'}>
             <Button variant="outline" className="w-full !px-3 !gap-1.5 text-xs whitespace-nowrap" onClick={()=>printReceipt()}><Printer size={14}/>Cetak Ulang</Button>
-            <Button variant="outline" className="w-full !px-3 !gap-1.5 text-xs whitespace-nowrap" onClick={()=>{setSelected(null);navigate('/buat-nota',{state:{transaction:selected}})}}><Pencil size={14}/>Edit Nota</Button>
+            {canEditTransaction(selected)&&<Button variant="outline" className="w-full !px-3 !gap-1.5 text-xs whitespace-nowrap" onClick={()=>{setSelected(null);navigate('/buat-nota',{state:{transaction:selected}})}}><Pencil size={14}/>Edit Nota</Button>}
           </div>
         ) : (
           <Button variant="outline" className="w-full text-xs" onClick={()=>setSelected(null)}><X size={14}/>Tutup</Button>
@@ -163,7 +185,7 @@ export function InvoiceList({ initialFilter = 'all', afterHeading }: { initialFi
       </footer>
     </section></div>}
     {paymentHistoryOpen&&selected&&<PaymentsPage transactionId={selected.id} onClose={()=>{setSelected(currentSelected);setPaymentHistoryOpen(false);requestAnimationFrame(()=>document.querySelector<HTMLElement>('[role="dialog"] button')?.focus())}}/>}
-    {confirmDelete&&<div className="preview-overlay"><section className="preview-paper"><h2>{confirmDelete.draft?'Hapus draft?':'Batalkan nota?'}</h2><p>{confirmDelete.draft?'Draft akan dihapus.':'Nota final tetap diarsipkan dan tidak dihapus permanen. Pembayaran historis tetap tercatat.'}</p><div className="invoice-actions"><Button variant="outline" onClick={()=>setConfirmDelete(null)}>Batal</Button><Button onClick={()=>{if(confirmDelete.draft){void removeDraft(confirmDelete.id).then(ok=>{if(ok)setConfirmDelete(null)})}else void cancel(confirmDelete)}}>Konfirmasi</Button></div></section></div>}
+    {confirmDelete&&(confirmDelete.draft?<TransactionLifecycleButton transaction={confirmDelete} action="trash" dialogOnly onClose={()=>setConfirmDelete(null)}/>:<CancelTransactionDialog transaction={confirmDelete} onClose={()=>setConfirmDelete(null)}/>)}
   </div>
 }
 

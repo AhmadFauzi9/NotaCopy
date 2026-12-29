@@ -7,9 +7,9 @@ import type { Payment, Transaction } from '../../domain/models'
 import { rupiah } from '../../lib/format'
 import type { PaymentGroup } from './paymentGroups'
 
-export type PaymentPanelMode='detail'|'pay'|'history'|'cancel'
-export function PaymentGroupDialog({group,mode,onClose,onDetail,onAdd,onCancel}:{group:PaymentGroup;mode:PaymentPanelMode;onClose:()=>void;onDetail:(t:Transaction)=>void;onAdd:(t:Transaction)=>void;onCancel:(t:Transaction,p:Payment)=>void}){
- const title=mode==='pay'?'Pilih nota untuk dibayar':mode==='cancel'?'Pilih pembayaran untuk dibatalkan':mode==='history'?'Riwayat pembayaran':'Detail piutang'
+export type PaymentPanelMode='detail'|'pay'|'history'|'cancel'|'bills'
+export function PaymentGroupDialog({group,mode,onClose,onDetail,onAdd,onCancel,readOnly=false}:{readOnly?:boolean;group:PaymentGroup;mode:PaymentPanelMode;onClose:()=>void;onDetail:(t:Transaction)=>void;onAdd:(t:Transaction)=>void;onCancel:(t:Transaction,p:Payment)=>void}){
+ const title=mode==='bills'?'Daftar tagihan pelanggan':mode==='pay'?'Pilih nota untuk dibayar':mode==='cancel'?'Pilih pembayaran untuk dibatalkan':mode==='history'?'Riwayat pembayaran':'Detail piutang'
  const rows=group.transactions.filter(t=>mode==='pay'?isFinancialTransaction(t)&&debt(t)>0:mode==='cancel'?t.payments.some(p=>!p.cancelled):true)
  return (
   <div className="preview-overlay">
@@ -34,9 +34,9 @@ export function PaymentGroupDialog({group,mode,onClose,onDetail,onAdd,onCancel}:
        <dl className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs">
         <div><dt className="text-slate-500">Total</dt><dd className="mt-0.5 font-bold text-slate-900 tabular-nums">{rupiah(total(t))}</dd></div>
         <div><dt className="text-slate-500">Dibayar</dt><dd className="mt-0.5 font-bold text-slate-900 tabular-nums">{rupiah(paid(t))}</dd></div>
-        <div><dt className="text-slate-500">Sisa</dt><dd className="mt-0.5 font-bold text-slate-900 tabular-nums">{rupiah(debt(t))}</dd></div>
+        <div><dt className="text-slate-500">Sisa</dt><dd className="mt-0.5 font-bold text-slate-900 tabular-nums">{t.status==='Dibatalkan'?'—':rupiah(debt(t))}</dd></div>
        </dl>
-       {mode==='pay'?<Button className="w-full" onClick={()=>onAdd(t)}><Banknote size={16}/>Catat pembayaran</Button>:mode==='detail'?<Button variant="outline" className="w-full" onClick={()=>onDetail(t)}><Eye size={16}/>Lihat detail</Button>:(
+       {mode==='bills'?<div className="flex flex-wrap gap-2">{!readOnly&&isFinancialTransaction(t)&&debt(t)>0&&<Button onClick={()=>onAdd(t)}><Banknote size={16}/>Bayar</Button>}<Button variant="outline" onClick={()=>onDetail(t)}><Eye size={16}/>Detail dan riwayat</Button></div>:mode==='pay'?<Button className="w-full" onClick={()=>onAdd(t)}><Banknote size={16}/>Catat pembayaran</Button>:mode==='detail'?<Button variant="outline" className="w-full" onClick={()=>onDetail(t)}><Eye size={16}/>Lihat detail</Button>:(
         <div className="grid gap-2">
          {t.payments.filter(p=>mode!=='cancel'||!p.cancelled).map(p=>(
           <div key={p.id} className={`rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2.5 flex items-center justify-between gap-3 ${p.cancelled?'opacity-70':''}`}>
@@ -46,8 +46,9 @@ export function PaymentGroupDialog({group,mode,onClose,onDetail,onAdd,onCancel}:
              <span className={`badge ${p.cancelled?'red':'green'}`}>{p.cancelled?'Dibatalkan':p.method}</span>
             </div>
             <small className="text-xs text-slate-500">{new Date(p.date).toLocaleDateString('id-ID')}{p.cancelled&&` · ${p.method}`}</small>
+            {p.cancelled&&<small className="text-xs">{p.cancellationReason??'Alasan tidak tercatat pada data lama.'}{p.cancellationNote&&': '+p.cancellationNote}{p.cancelledAt&&' / '+new Date(p.cancelledAt).toLocaleString('id-ID')}</small>}
            </div>
-           {!p.cancelled&&<button type="button" className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer" aria-label={`Batalkan pembayaran ${rupiah(p.amount)} pada ${t.id}`} onClick={()=>onCancel(t,p)}><XCircle size={14}/>Batalkan</button>}
+           {!readOnly&&!p.cancelled&&isFinancialTransaction(t)&&<button type="button" className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer" aria-label={`Batalkan pembayaran ${rupiah(p.amount)} pada ${t.id}`} onClick={()=>onCancel(t,p)}><XCircle size={14}/>Batalkan</button>}
           </div>
          ))}
          {!t.payments.length&&<p className="text-xs text-slate-500">Belum ada pembayaran.</p>}

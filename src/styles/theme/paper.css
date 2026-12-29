@@ -1,0 +1,9 @@
+/* Isolasi dokumen pelanggan: kertas/logo/PDF tidak mengikuti panel aplikasi. */
+html[data-theme="dark"] .receipt-print-root {
+ color-scheme:light;background:var(--nc-paper-bg);color:var(--nc-paper-ink);
+ --nc-canvas:var(--nc-paper-bg);--nc-surface:var(--nc-paper-bg);--nc-input:var(--nc-paper-bg);--nc-surface-raised:var(--nc-paper-bg);--nc-surface-muted:var(--nc-paper-surface-muted);
+ --nc-text:var(--nc-paper-text);--nc-text-strong:var(--nc-paper-ink);--nc-text-muted:var(--nc-paper-muted);--nc-border:var(--nc-paper-border);
+ --nc-action:var(--nc-paper-action);--nc-action-hover:var(--nc-paper-action-hover);--nc-on-action:var(--nc-paper-bg);
+}
+html[data-theme="dark"] .receipt-preview-frame{background:var(--nc-paper-bg);}
+@media print{html[data-theme="dark"],html[data-theme="dark"] body{background:var(--nc-paper-bg)!important;color:var(--nc-paper-ink)!important;color-scheme:light;}}

@@ -1,0 +1,49 @@
+/* Warna Smart Input saja; geometri dan alur percakapan tetap di modul fiturnya. */
+html[data-theme="dark"] .smart-input-panel :is(.smart-follow-up,.smart-dynamic-form,.smart-form-record,.smart-message:not(.user)){
+ background:var(--nc-surface)!important;
+ border-color:var(--nc-border)!important;
+ color:var(--nc-text)!important;
+}
+html[data-theme="dark"] .smart-input-panel .smart-follow-up>p,
+html[data-theme="dark"] .smart-input-panel .smart-dynamic-form :is(h3,legend),
+html[data-theme="dark"] .smart-input-panel .smart-form-record>header>strong{
+ color:var(--nc-text-strong)!important;
+}
+html[data-theme="dark"] .smart-input-panel :is(.smart-text-button,.smart-price-options>summary,.smart-voice>summary){
+ color:var(--nc-link)!important;
+}
+html[data-theme="dark"] .smart-input-panel :is(.smart-text-button,.smart-known-fields>button):hover:not(:disabled){
+ background:var(--nc-surface-hover)!important;
+ color:var(--nc-accent-ink)!important;
+}
+html[data-theme="dark"] .smart-input-panel .smart-known-fields>button{
+ background:var(--nc-accent-bg)!important;
+ color:var(--nc-accent-ink)!important;
+ border-color:var(--nc-accent-border)!important;
+}
+html[data-theme="dark"] .smart-input-panel :is(.smart-known-fields small,.smart-clarification,.smart-help,.smart-acknowledge,.smart-item-result){
+ color:var(--nc-text-muted)!important;
+}
+html[data-theme="dark"] .smart-input-panel .smart-radio-group>label{
+ background:var(--nc-input)!important;
+ color:var(--nc-text)!important;
+ border-color:var(--nc-border-strong)!important;
+}
+html[data-theme="dark"] .smart-input-panel .smart-radio-group>label:has(input:checked){
+ background:var(--nc-accent-bg)!important;
+ color:var(--nc-accent-ink)!important;
+ border-color:var(--nc-accent-border)!important;
+}
+html[data-theme="dark"] .smart-input-panel .smart-item-result>strong{
+ color:var(--nc-text-strong)!important;
+}
+html[data-theme="dark"] .smart-input-panel .smart-dynamic-form .form-error{
+ color:var(--nc-danger-ink)!important;
+}
+html[data-theme="dark"] .smart-input-panel .smart-message-list>[role="separator"]>span:empty{
+ background:var(--nc-border)!important;
+}
+html[data-theme="dark"] .smart-workspace .smart-total>strong,
+html[data-theme="dark"] .smart-workspace .smart-recap-toggle{
+ color:var(--nc-link)!important;
+}

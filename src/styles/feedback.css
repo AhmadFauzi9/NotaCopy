@@ -1,6 +1,24 @@
-.app-feedback-host{position:fixed;z-index:160;top:80px;right:20px;width:min(380px,calc(100vw - 24px));display:grid;gap:9px;max-height:45vh;overflow-y:auto;pointer-events:none;padding:3px}
-.app-feedback{display:flex;align-items:flex-start;gap:10px;border:1px solid;border-left-width:4px;border-radius:12px;background:#fff;box-shadow:0 6px 24px #16386122;padding:12px;pointer-events:none;min-width:0}
-.app-feedback>svg{flex-shrink:0;margin-top:2px}.app-feedback>div{min-width:0;flex:1}.app-feedback strong{font-size:13px}.app-feedback p{font-size:13px;line-height:1.5;margin:3px 0 0;overflow-wrap:anywhere;color:#334155}
-.app-feedback>button{pointer-events:auto;display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;border:0;background:transparent;color:#64748b;border-radius:7px;cursor:pointer}.app-feedback>button:hover{background:#e2e8f0}.app-feedback>button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-.app-feedback-success{border-color:#a7dfc2;color:#167348;background:#f3fcf7}.app-feedback-error{border-color:#f0b6b6;color:#b22f39;background:#fff6f6}.app-feedback-warning{border-color:#efd09b;color:#98600e;background:#fffbef}.app-feedback-info,.app-feedback-pending{border-color:#b5cef5;color:#2459a2;background:#f2f7ff}
-@media(max-width:1023px){.app-feedback-host{top:64px;right:9px;width:calc(100vw - 18px);max-height:38vh}.app-feedback{padding:10px;gap:8px}}
+@keyframes app-feedback-in{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes app-feedback-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateX(18px) scale(.96)}}
+.app-feedback-host{position:fixed;z-index:160;top:64px;right:4px;width:min(412px,calc(100vw - 8px));display:grid;gap:8px;overflow:visible;pointer-events:none;padding:8px 16px 24px}
+.app-feedback{display:flex;align-items:flex-start;gap:11px;border:0;border-radius:14px;background:#f8fafc;box-shadow:0 12px 24px -8px rgba(15,23,42,.14),0 4px 10px -2px rgba(15,23,42,.06);padding:12px 13px;pointer-events:auto;min-width:0;animation:app-feedback-in .24s cubic-bezier(.16,1,.3,1)}
+.app-feedback.is-leaving{pointer-events:none;animation:app-feedback-out .22s ease-in forwards}
+.app-feedback-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;flex-shrink:0}
+.app-feedback>div{min-width:0;flex:1;padding-top:1px}.app-feedback strong{display:block;font-size:13px;font-weight:700;line-height:1.25}.app-feedback p{font-size:12.5px;line-height:1.45;margin:3px 0 0;overflow-wrap:anywhere;color:inherit;opacity:.86}
+.app-feedback>button{pointer-events:auto;display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border:0;background:transparent;color:inherit;opacity:.6;border-radius:8px;cursor:pointer;transition:background-color .15s,opacity .15s}.app-feedback>button:hover{background:rgba(15,23,42,.08);opacity:1}.app-feedback>button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.app-feedback-success{background:#e6f7ee;color:#14532d}.app-feedback-success .app-feedback-icon{background:#cbeedd;color:#15803d}
+.app-feedback-error{background:#fdeaea;color:#7f1d1d}.app-feedback-error .app-feedback-icon{background:#fad1d1;color:#dc2626}
+.app-feedback-warning{background:#fef3dc;color:#78350f}.app-feedback-warning .app-feedback-icon{background:#fde3b0;color:#d97706}
+.app-feedback-info,.app-feedback-pending{background:#e8f1ff;color:#1e3a8a}.app-feedback-info .app-feedback-icon,.app-feedback-pending .app-feedback-icon{background:#d2e3fe;color:#2563eb}
+@media(max-width:1023px){.app-feedback-host{top:56px;left:0;right:0;width:auto;padding:6px 10px 22px}.app-feedback{padding:10px 12px;gap:9px;border-radius:12px}}
+@media(prefers-reduced-motion:reduce){.app-feedback,.app-feedback.is-leaving{animation:none}}
+.app-shell .field-feedback,.app-shell .form-error,.app-shell .calc-error,.app-shell .settings-success,.app-shell .settings-save-feedback{border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.5}
+.app-shell .field-feedback-error,.app-shell .form-error,.app-shell .calc-error{border:1px solid #fecaca;background:#fef2f2;color:#b91c1c}
+.app-shell .field-feedback-warning{border:1px solid #fde68a;background:#fffbeb;color:#92400e}
+.app-shell .field-feedback-success,.app-shell .settings-success,.app-shell .settings-save-feedback{border:1px solid #bbf7d0;background:#f0fdf4;color:#166534}
+.app-shell .field-feedback-info{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8}
+.invoice-row-number{display:inline-flex;align-items:center;justify-content:center;min-width:25px;padding:2px 5px;margin-right:6px;border:1px solid #dbe3ee;border-radius:6px;background:#f1f5f9;color:#64748b;font-size:10px;font-weight:600;vertical-align:middle}
+.transaction-row.is-recent-copy{background:#f2fbf6;box-shadow:inset 3px 0 0 #22c55e}
+.native-drive-history article,.drive-file-row{gap:8px}.native-drive-history article>div,.drive-file-row>div{min-width:0;flex:1}
+.invoice-identity-heading{display:flex;align-items:center;gap:4px;min-width:0}.invoice-identity-heading>.invoice-row-number{flex-shrink:0;margin:0}.invoice-identity-heading>.invoice-link{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){.native-drive-history article,.drive-file-row{display:grid;grid-template-columns:minmax(0,1fr) auto}.native-drive-history article>div,.drive-file-row>div{grid-column:1/-1}.native-drive-history article>button,.drive-file-row>button{width:auto}}

@@ -87,7 +87,7 @@ export function CalculatorPage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className={service.kind !== 'unit' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}>
               <label className="field">
                 <span>Layanan</span>
                 <AppSelect aria-label="Layanan" value={serviceId} onChange={event => chooseService(event.target.value)}>

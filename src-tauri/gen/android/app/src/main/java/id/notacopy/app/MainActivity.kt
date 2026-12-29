@@ -16,13 +16,33 @@ import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
+import androidx.activity.OnBackPressedCallback
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
+  override val handleBackNavigation: Boolean = false
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+      private var checking = false
+      override fun handleOnBackPressed() {
+        if (checking) return
+        checking = true
+        webView.evaluateJavascript("Boolean(window.__notacopyDismissTopLayer && window.__notacopyDismissTopLayer())") { handled ->
+          checking = false
+          if (handled != "true") {
+            if (webView.canGoBack()) webView.goBack()
+            else {
+              isEnabled = false
+              onBackPressedDispatcher.onBackPressed()
+              isEnabled = true
+            }
+          }
+        }
+      }
+    })
     webView.addJavascriptInterface(object {
       @JavascriptInterface
       fun sharePdf(encoded: String, requestedName: String) {

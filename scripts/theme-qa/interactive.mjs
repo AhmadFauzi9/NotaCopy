@@ -1,0 +1,25 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {mkdir,writeFile} from 'node:fs/promises'
+import {audit} from './audit.mjs'
+const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
+await mkdir('artifacts/dark-theme/interactive',{recursive:true});const results=[]
+try{for(const width of [320,399,768,1440]){
+ const p=await browser.newPage({viewport:{width,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>localStorage.setItem('notacopy-demo-theme-v1','Gelap'))
+ await p.goto('http://localhost:5173/transaksi');await p.locator('.invoice-link').first().click();const receipt=p.locator('article.receipt-print-root');await receipt.waitFor()
+ await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'})
+ const fingerprint=()=>receipt.evaluate(root=>[root,...root.querySelectorAll('*')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return [e.tagName,e.textContent,s.color,s.backgroundColor,s.borderColor,s.font,s.width,s.height,r.width,r.height]}))
+ const dark=await fingerprint();await p.evaluate(()=>document.documentElement.dataset.theme='light');assert.deepEqual(await fingerprint(),dark,'Receipt remains identical');await p.evaluate(()=>document.documentElement.dataset.theme='dark');await p.screenshot({path:'artifacts/dark-theme/interactive/receipt-'+width+'.png'})
+ await p.goto('http://localhost:5173/');await p.locator('main').waitFor();await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'})
+ await p.evaluate(async()=>{const f=await import('/scripts/theme-qa/fixture.ts');const host=document.createElement('section');host.id='theme-gallery';host.style.cssText='position:relative;padding:16px;display:grid;gap:12px;background:var(--nc-surface)';document.querySelector('main').replaceChildren(host);const h=f.createElement;f.createRoot(host).render(h('div',{style:{display:'grid',gap:12}},h(f.Button,{id:'qa-primary'},'Simpan perubahan'),h(f.Button,{variant:'outline',id:'qa-outline'},'Batal'),h('label',{className:'field'},h('span',{},'Nama pelanggan'),h('input',{id:'qa-input',defaultValue:'MTsA'})),h('textarea',{id:'qa-textarea',defaultValue:'Catatan'}),h('input',{id:'qa-invalid','aria-invalid':true}),h(f.ChoiceSelect,{label:'Ukuran kertas QA',value:'a4',options:[{value:'a4',label:'A4 (210 x 297 mm)'},{value:'f4',label:'F4 (210 x 330 mm)'}],onValueChange:()=>{}}),...['Lunas','Bayar sebagian','Belum bayar','Draft'].map(label=>h(f.StatusBadge,{key:label,label,kind:'payment'})),...['error','warning','success','info'].map(tone=>h(f.FieldFeedback,{key:tone,tone},'Informasi '+tone))))})
+ await p.locator('#qa-primary').waitFor();const unfocused=await p.locator('#qa-input').evaluate(e=>getComputedStyle(e).boxShadow);await p.locator('#qa-input').focus();const focus=await p.locator('#qa-input').evaluate(e=>({outline:getComputedStyle(e).outlineColor,shadow:getComputedStyle(e).boxShadow}));assert.notEqual(focus.shadow,unfocused);assert.equal(await p.locator('#qa-invalid').evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(146, 90, 103)')
+ let a=await audit(p);assert.deepEqual(a.issues,[],JSON.stringify(a.issues));assert.equal(a.overflow,false)
+ const normal=await p.locator('#qa-primary').evaluate(e=>getComputedStyle(e).backgroundColor);await p.locator('#qa-primary').hover();assert.notEqual(await p.locator('#qa-primary').evaluate(e=>getComputedStyle(e).backgroundColor),normal)
+ await p.getByRole('combobox',{name:'Ukuran kertas QA'}).click();await p.getByRole('option').last().hover();a=await audit(p);assert.deepEqual(a.issues,[],JSON.stringify(a.issues));await p.screenshot({path:'artifacts/dark-theme/interactive/options-'+width+'.png'});await p.getByRole('option').last().click()
+ // One token changes both Tailwind controls and legacy surfaces.
+ await p.mouse.move(0,0);await p.evaluate(()=>document.documentElement.style.setProperty('--nc-action','rgb(93, 58, 180)'));assert.equal(await p.locator('#qa-primary').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(93, 58, 180)')
+ await p.evaluate(()=>document.documentElement.style.setProperty('--nc-input','rgb(30, 35, 50)'));assert.equal(await p.locator('#qa-input').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(30, 35, 50)');assert.equal(await p.locator('#qa-textarea').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(30, 35, 50)')
+ await p.evaluate(()=>document.documentElement.style.setProperty('--nc-success-bg','rgb(25, 60, 45)'));for(const s of ['.badge.green','.field-feedback-success'])assert.equal(await p.locator(s).evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(25, 60, 45)')
+ assert.deepEqual(errors,[]);results.push({width,result:'PASS',receipt:'identical',controls:'hover focus selected dialog contrast',tokens:'shared'});await p.close();console.log('PASS interactive',width)
+}}finally{await browser.close()}
+await writeFile('artifacts/dark-theme/interactive/results.json',JSON.stringify(results,null,2))

@@ -7,9 +7,9 @@ import {services,paperSizes} from '../repositories/mock/data'
 const CLIENT='123-qa.apps.googleusercontent.com',TOKEN='TEST_TOKEN_MEMORY_ONLY'
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}})
 const data:BrowserBackupData={transactions:[],customers:[],services,paperSizes,settings:demoSettings,workspace:null}
-function harness(options:{cancel?:boolean;scope?:string;popup?:boolean}={}){
+function harness(options:{cancel?:boolean;scope?:string;popup?:boolean;foreignBackup?:boolean}={}){
  const requests:{url:string;init?:RequestInit}[]=[],ids=new Map<string,string>()
- let folder=false,creates=0,fail=0,lost=false,corrupt=false
+ let folder=false,creates=0,fail=0,lost=false,corrupt=false,trashed=false
  let fileBytes=new Uint8Array(new ArrayBuffer(0)),file:Record<string,unknown>|undefined
  const transport=vi.fn(async(input:RequestInfo|URL,init?:RequestInit)=>{
   const url=new URL(String(input));requests.push({url:url.pathname+url.search,init})
@@ -17,6 +17,8 @@ function harness(options:{cancel?:boolean;scope?:string;popup?:boolean}={}){
   if(url.pathname.endsWith('/about'))return json({user:{emailAddress:'qa@example.test',permissionId:'qa-account'}})
   if(url.pathname.endsWith('/generateIds'))return json({ids:['folder-id']})
   if(url.pathname.endsWith('/files/folder-id'))return folder?json({id:'folder-id',name:'NotaCopy QA',mimeType:'application/vnd.google-apps.folder'}):json({},404)
+  if(url.pathname.endsWith('/files/file-qa')&&init?.method==='PATCH'){trashed=true;return json({id:'file-qa',trashed:true})}
+  if(url.pathname.endsWith('/files/file-qa')&&url.searchParams.get('alt')!=='media')return json({id:'file-qa',mimeType:'application/json',parents:[options.foreignBackup?'other-folder':'folder-id'],appProperties:{notacopy:'browser-qa-v1'},trashed})
   if(url.searchParams.get('alt')==='media')return new Response(corrupt?new Uint8Array([1,2,3]):fileBytes)
   if(url.pathname==='/upload/drive/v3/files')return json(file)
   if(init?.method==='POST'){
@@ -25,7 +27,7 @@ function harness(options:{cancel?:boolean;scope?:string;popup?:boolean}={}){
    return json({id:'folder-id'})
   }
   if(url.searchParams.get('q')?.includes('mimeType'))return json({files:folder?[{id:'folder-id'}]:[]})
-  return json({files:file?[file]:[]})
+  return json({files:file&&!trashed?[file]:[]})
  }) as unknown as typeof fetch
  const oauth:GoogleOAuth={initTokenClient:config=>({requestAccessToken:()=>{
   expect(config.scope).toBe(DRIVE_SCOPE);expect(config.include_granted_scopes).toBe(false)
@@ -38,6 +40,11 @@ function harness(options:{cancel?:boolean;scope?:string;popup?:boolean}={}){
 }
 afterEach(()=>vi.restoreAllMocks())
 describe('Google Drive backup adapter (API tiruan, bukan akun nyata)',()=>{
+ it('hapus hanya memindahkan backup milik aplikasi ke Sampah; file asing ditolak sebelum PATCH',async()=>{
+  const h=harness();await h.connect();await h.client.upload(await h.payload());const file=(await h.client.history())[0]!;await h.client.remove(file)
+  const patch=h.requests.find(r=>r.init?.method==='PATCH')!;expect(JSON.parse(String(patch.init?.body))).toEqual({trashed:true});expect((await h.client.history())).toEqual([]);expect(h.requests.some(r=>r.init?.method==='DELETE')).toBe(false)
+  const foreign=harness({foreignBackup:true});await foreign.connect();await foreign.client.upload(await foreign.payload());await expect(foreign.client.remove((await foreign.client.history())[0]!)).rejects.toThrow(/riwayat/);expect(foreign.requests.some(r=>r.init?.method==='PATCH')).toBe(false)
+ })
  it('token hanya dalam closure, status publik hanya akun/masa berlaku dan disconnect revoke',async()=>{
   const h=harness();await h.connect()
   expect(h.client.snapshot()).toMatchObject({status:'connected',account:'qa@example.test'})

@@ -154,6 +154,15 @@ export class GoogleDriveBackup {
     return this.list("trashed = false and '"+folder.replace(/'/g,"\\'")+"' in parents and appProperties has { key='notacopy' and value='browser-qa-v1' }")
   }
   isVerified(file:DriveFile){return this.verified.get(file.id)===(file.sha256Checksum??file.appProperties?.sha256)&&this.verified.has(file.id)}
+  async remove(file:DriveFile){
+    const epoch=this.epoch,folder=await this.folder()
+    this.checkEpoch(epoch)
+    const info=await(await this.api('/files/'+encodeURIComponent(file.id)+'?fields=id,mimeType,parents,appProperties,trashed')).json() as {mimeType?:string;parents?:string[];appProperties?:Record<string,string>;trashed?:boolean}
+    this.checkEpoch(epoch)
+    if(info.trashed||info.mimeType==='application/vnd.google-apps.folder'||!info.parents?.includes(folder)||info.appProperties?.notacopy!=='browser-qa-v1')throw new Error('Pilih backup NotaCopy dari riwayat akun ini.')
+    await this.api('/files/'+encodeURIComponent(file.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})
+    this.checkEpoch(epoch);this.verified.delete(file.id);this.verificationFailures.delete(file.id)
+  }
   verificationFailed(file:DriveFile){return this.verificationFailures.has(file.id)}
   async download(file:DriveFile):Promise<Uint8Array<ArrayBuffer>>{
     const epoch=this.epoch

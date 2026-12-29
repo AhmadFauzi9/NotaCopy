@@ -11,7 +11,7 @@ export function notifyFeedback(tone:FeedbackTone,message:string,key?:string){
  if(!message.trim())return 0
  const old=key?items.find(item=>item.key===key):undefined
  if(old?.tone===tone&&old.message===message)return old.id
- const duration=tone==='success'?5500:tone==='info'?7000:undefined
+ const duration=tone==='success'?4000:tone==='info'?5000:tone==='warning'?6000:undefined
  const item:FeedbackItem={id:old?.id??++nextId,tone,message,key,...(duration?{expiresAt:Date.now()+duration}:{})}
  items=[...items.filter(entry=>entry.id!==item.id),item].slice(-3);emit();return item.id
 }

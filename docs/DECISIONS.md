@@ -1,5 +1,75 @@
 # Keputusan dan asumsi NotaCopy
 
+## Delivery QA 0.1.5 - 29 Desember 2026
+
+Atas permintaan build/push pengguna, revisi terbaru dipaketkan sebagai QA0.1.5, Android code1006 (sebelumnya1005), tanpa mengganti package/sertifikat atau versi production. Kedua platform memakai aset frontend beku yang sama dan daftar SHA256 input source. EXE/APK/log/screenshot tetap lokal di target/qa-delivery, bukan binary Git. Source/dokumentasi/checklist/CSV/manifest diterbitkan melalui GitHub. Build dan tes host tidak mengesahkan update native, cetak fisik atau Google nyata. Tidak membuka fase baru atau mengubah aturan bisnis saat menyiapkan delivery.
+
+## QA 0.1.4 - satu pintu pembayaran, keputusan terbaru 29 Desember 2026
+
+Spesifikasi terbaru pengguna menggantikan keputusan lama yang bertentangan: desktop arsip tetap tabel; pembayaran tambahan/koreksi hanya Pembayaran & Piutang; Edit final tidak menambah pembayaran; lunas terkunci, DP minimal pembayaran aktif; batal wajib alasan/tanpa pembayaran aktif; purge hanya draft eligible. Model status existing dan calculation engine dipertahankan. Tombstone draft memakai app_settings existing, tanpa migrasi/schema baru. Restore current-wins hanya menambah record belum ada, tombstone mencegah resurrect draft purge baru. OAuth cancellation existing dipertahankan, tombol Batal. Laporan rasio kelompok nota dan ekspor CSV membedakan tanggal nota/pembayaran. Rincian: [PERBAIKAN_QA_0_1_4.md](PERBAIKAN_QA_0_1_4.md).
+
+Hasil pengguna: Uji08 Windows PASS; Uji12 Android/Windows diterima; hambatan403 teratasi melalui Test Users. Uji11 penuh belum diterima. Otomatis393 Vitest/53 file,67 Rust/1ignored, empat konkurensi host Windows PASS, typecheck/lint/build frontend PASS. Browser bisnis320/399/768/1440 dan OAuth adapter399/768/1440 PASS. Build Windows x64 dan APK ARM64 revisi PASS; folder src-tauri/target/qa-delivery/qa-0.1.4-single-door-2026-12-29, manifest/SHA256SUMS tersedia. Package/sertifikat Android lama, alignment16KB dan aset frontend sama PASS. Native runtime, Google nyata dan update perangkat NOT VERIFIED. Android versionName0.1.4/code1005 karena code1004 sudah dipakai paket lama. Checklist15 skenario x2platform: UJI_NOTACOPY_QA_0_1_4.md dan HASIL_NOTACOPY_QA_0_1_4.csv. Tidak menandai penerimaan native atau milestone selesai.
+
+## Kategori dan reset nomor berkala - 29 Desember 2026
+
+- Setelah pengguna meminta rekomendasi, Berlanjut terus dipilih sebagai default yang aman. Reset harian/bulanan/tahunan bersifat pilihan, hanya memengaruhi penerbitan nota baru dan memakai tanggal penerbitan lokal, bukan tanggal edit/backdate.
+- Format native lama prefix-8digit/counter global dipertahankan untuk continuous. Metode berkala memakai prefix-periode-8digit dan app_settings key invoice_sequence:metode:prefix:periode. Kembali ke scope lama tidak mengulang nomor yang pernah terbit. Issued registry existing tetap pagar unik termasuk setelah restore/purge; draft tetap DRF.
+- Kategori usaha berada pada BusinessProfile di domain dan app_settings business_category di SQLite, agar tidak memerlukan schema baru. Penyimpanan metadata atomik dengan pengaturan lain. Kategori/counter periode ditambahkan ke fingerprint bisnis; backup/restore engine tidak diganti.
+- Browser memakai allocator mock dengan clock/preferensi terisolasi, alias request dan counter dalam sesi demo. Native tetap allocator otoritatif; kode UI tidak mengakses storage. Request UUID internal mencegah benturan timestamp dan bukan nomor nota pelanggan.
+
+## Pemilik pengaturan profil dan desain nota - 29 Desember 2026
+
+Profil Usaha menyimpan businessProfile (identitas/logo). Desain Nota menyimpan receiptTemplate dan preferences.invoicePrefix dengan menggabungkan preferensi terbaru. Kunci storage dan aturan penomoran tidak berubah; preview contoh dapat mengikuti prefix tanpa mengalokasikan nomor atau menyentuh nota nyata.
+
+## Pengaturan dan printer Windows - 29 Desember 2026
+
+- Versi tampilan tidak ditulis manual: getVersion native, konfigurasi QA untuk web. Paket QA0.1.4 historis tidak diperbarui tanpa build baru.
+- Nama printer opsional dalam app_preferences JSON existing; kosong berarti default Windows. EnumPrintersW + WebView2 PrintSettings2 tidak mengubah default OS dan selalu meminta konfirmasi UI. PDF/printer gagal tidak dialihkan otomatis agar tidak mencetak dua kali. Windows bindings memakai versi yang sudah ada pada lockfile.
+- Tema mengubah warna panel/kontrol saja; ukuran/layout terang yang disetujui dan kertas nota putih dipertahankan. Tidak menambah aturan transaksi.
+- Inset bawah dihitung dari bilah fixed yang terlihat, bukan menjumlah padding tetap di setiap menu. Observer dibersihkan saat route berganti.
+- Installer memakai template upstream yang dipin CLI2.13.1, patch hanya maintenance-page wrapper. Review ulang template saat upgrade CLI; same-version reinstall/upgrade NSIS tidak memanggil uninstall; downgrade diblokir, MSI legacy tetap jalur upstream. Belum membangun installer baru.
+
+
+## Kode default layanan — 29 Desember 2026
+
+Komponen kode standar: FC untuk Fotocopy/Fotokopi, PR untuk Print, BW untuk hitam putih, C untuk warna. Contoh FC-A4, PR-BW-A4, PR-C-A4; ukuran menjadi suffix bila ada pada nama. Saran otomatis hanya untuk layanan yang baru dibuat pada sesi editor tersebut, berhenti bila kode diedit manual. Kode tersimpan/custom dan snapshot nota tidak diganti otomatis; tidak melakukan migrasi massal katalog pengguna. Hindari duplikasi kode dengan suffix angka bila diperlukan. Smart Input menggunakan kode katalog aktual, sehingga kode lama tetap valid bagi layanan lama.
+
+## QA 0.1.4 — cancellation dan riwayat, 29 Desember 2026
+
+Terima laporan terbaru 0.1.3 untuk 08 Windows, 12 kedua platform, Drive manual/restore merge/no loss/no duplication. Keberhasilan akun kedua setelah ditambahkan sebagai Test user menutup hambatan konfigurasi 403, bukan otomatis meluluskan seluruh Uji11. Konkurensi runtime terpasang tetap NOT VERIFIED. Google OAuth Production tetap di roadmap; tidak mengubah client ID, project, scope atau publishing status.
+
+Cancellation bukan disconnect. Satu lease/ID interaktif lintas frontend/Rust/Android, pending/kandidat dipisah dari akun valid. Windows baru menyimpan refresh setelah validasi; Android baru bind selector setelah ID/email kandidat cocok. Cancel menghentikan percobaan native dan menunggu cleanup; callback lama tidak berlaku, akun/credential lama tetap tersedia. Seluruh percobaan 180 detik; Windows browser tertutup tanpa callback memakai cancel/timeout. OS/Google UI tidak ditutup paksa/global signOut. Commit vs cancel dilinearisasi: cancel menang → tidak persist; commit sudah menang → cancel melaporkan sedang diselesaikan, tanpa sukses pembatalan palsu. Akun berbeda yang berhasil dikonfirmasi menonaktifkan consent jadwal tanpa memindahkan jurnal per-akun; cancel tidak mengubah consent lama.
+
+Riwayat menggunakan kalkulasi/status/action/renderer existing. Tombol Bayar memanggil dialog Catat pembayaran existing `PaymentsPage` untuk satu nota, melalui parameter mode awal; tidak mengubah penyimpanan/DP/cicilan/perhitungan. Detail dan Cetak langsung, menu lain tetap. Perubahan pembayaran final (dialog baru, lock edit/cancel lunas, edit DP, refund, riwayat cicilan, filter/ringkasan/modul piutang/schema) hanya **usulan menunggu persetujuan**, tidak dibuat pada batch ini. [Rincian](QA_0_1_4.md).
+
+Izinkan hanya build QA0.1.4 Windows x64/Android ARM64 code1004 dengan identitas/signing lama; tidak instal/reset atau lanjut scheduler OS/WorkManager/licensing/AI/Voice/sync. Source/test konkurensi dan nama unduhan setelah build0.1.3 ikut penyerahan. Native Google/update tetap menunggu checklist pengguna, bukan hasil compile.
+
+## Perbaikan akun dan offline Scheduler QA 0.1.3 — 29 Desember 2026
+
+Pertahankan 19 PASS laporan 0.1.2; tiga kegagalan dan dua pengujian12 yang belum dilakukan tidak dijadikan PASS dari build/test otomatis. Nomor08/11/12 mengikuti judul laporan terbaru. Scope hanya bug backup/auth/status, tanpa pemicu OS/retensi/licensing/AI/Voice/sync.
+
+Android memakai Google AccountPicker yang selalu tampil pada connect interaktif, kemudian AuthorizationRequest untuk akun pilihan dan validasi email hasil Drive. Windows tetap OAuth system-browser/PKCE/state; select_account **sudah ada**, sehingga tidak mengklaim parameter itu penyebab hilangnya chooser. Helper URL/fresh local-session/cancel diperkuat dan Google UI nyata tetap perlu uji ulang. Disconnect hanya credential/cache aplikasi, tidak signOut/revoke global atau menghapus akun Google.
+
+Email/permissionId terakhir disimpan sebagai metadata nonsecret di konfigurasi QA, bukan token/database/backup. Status Windows membaca cache dan keberadaan credential tanpa menunggu mutex jaringan. `execution.lock` tetap mengunci aksi dan `upload.lock` khusus indikator upload; history/connect tidak dianggap backup berjalan. Hasil tick/memberikan feedback memperbarui panel dan membersihkan error terkait; hasil akun lama tidak menimpa akun baru. Token akses401 diperbarui dengan mekanisme existing; revoke/invalid_grant meminta hubung ulang, jaringan sementara tetap retry. Awal+3 retry tetap dibatasi dan persisten, tanpa mengandalkan Muat Ulang; kasus pra-snapshot dan slot tertangani ikut diperiksa. Keberhasilan terverifikasi membersihkan retry akun terkait; pergantian akun mencabut consent tanpa menghapus jurnal/verifikasi per akun. Versi QA0.1.3/code1003, identitas/signing produksi/QA existing dipertahankan. Rincian dan batas bukti: [PERBAIKAN_SCHEDULER_QA_0_1_3.md](PERBAIKAN_SCHEDULER_QA_0_1_3.md).
+
+Paket perbaikan selesai dibangun dan diperiksa pada folder QA delivery `scheduler-fix-0.1.3-2026-12-29`. Kecocokan versi/identifier/sertifikat/permission/payload merupakan verifikasi file, bukan bukti update dan pemilih Google nyata sudah lulus. Source final tetap mencakup guard QA saat membersihkan kandidat credential yang gagal. Tidak memasang aplikasi atau mengganti key untuk membuat update lulus. Seluruh hasil uji ulang08/11/12 versi0.1.3 tetap menunggu pengguna; tidak melanjutkan fitur lain.
+
+## Paket Native QA Scheduler 0.1.2 — 29 Desember 2026
+
+Pengguna mengizinkan build installer Windows x64 dan APK ARM64 untuk Native QA In-App Scheduler. Versi QA 0.1.1 → **0.1.2** (Android versionCode 1001 → 1002); versi production tetap 0.1.0. Pertahankan nama/identifier Windows `NotaCopy Drive QA`/`id.notacopy.driveqa`, installMode currentUser, package Android `id.notacopy.app.goal04qa`, sertifikat QA, direktori database/config dan namespace Credential Manager/Google Play Services. Tidak memasang, uninstall/reset atau membuka database pengguna. Pengujian update nyata serta scheduler akun nyata **NOT VERIFIED** sampai pengguna melaporkan hasil.
+
+Kedua paket selesai dibangun dan diverifikasi di `src-tauri/target/qa-delivery/scheduler-0.1.2-2026-12-29/`. Metadata paket, hash, kesamaan sertifikat/permission, scheduler dan aset dibedakan dari penerimaan runtime. Windows NotSigned dan signing QA Android existing dipertahankan, bukan mengganti key agar build lulus. Build tidak memberikan izin otomatis untuk instalasi atau memulai Task Scheduler/WorkManager/fitur baru. N01–N12 tetap BELUM DIUJI di CSV penyerahan.
+
+Regresi sebelum build menemukan label kartu draft masih memakai Draft+datetime, sehingga tes referensi tetap DRF gagal. Koreksi hanya cabang label draft agar memakai `transactionLabel(t)`/DRF; tanggal nota final, desain kartu lain, perhitungan, penyimpanan dan fitur PASS lainnya dipertahankan. Tes web terkait lulus setelah koreksi. Checklist khusus scheduler/update: [UJI_NATIVE_SCHEDULER_0_1_2.md](UJI_NATIVE_SCHEDULER_0_1_2.md). Tidak melanjutkan pemicu OS/fitur baru sebelum Native QA Scheduler selesai.
+
+## In-app Drive Scheduler — 29 Desember 2026
+
+Pengguna menyetujui fondasi Hybrid Automatic Backup hanya pemicu dalam aplikasi. Default harian 21.00 lokal **OFF**, aktivasi memerlukan persetujuan akun; jadwal sebelum persetujuan tidak dikejar. Policy/jurnal persisten Rust di konfigurasi Drive QA di luar SQLite/backup, tanpa credential. Trigger UI terpisah (buka/resume/online/60 detik); platform/transfer port dan BackupEngine existing menjadi jalur bersama manual/otomatis. Kunci file OS dan mutex mencegah pekerjaan bersamaan; ID remote persisten direkonsiliasi sebelum upload ulang. Fingerprint konten bisnis dari snapshot konsisten mengecualikan metadata backup/scheduler/timestamp teknis, bukan memakai hash file SQLite hidup. Retry maksimal 4 percobaan termasuk awal, backoff 1/5/30 menit; auth/revoke berhenti untuk tindakan pengguna. Slot lokal/deduplikasi dan penyesuaian retry menangani perubahan jam/offset. Akun berubah menghentikan jadwal dan pending tetap milik akun semula; permintaan HTTP yang sudah terkirim dapat selesai, tetapi tahap berikutnya dibatalkan dan jurnal dipertahankan. Tidak menambah scheduler OS, backend atau retensi Drive. Batas dan hasil aktual: [GOAL05_PHASE08_IN_APP_SCHEDULER.md](GOAL05_PHASE08_IN_APP_SCHEDULER.md).
+
+## Hapus backup, referensi draft dan navigasi Kembali — 29 Desember 2026
+
+Permintaan pengguna mengizinkan fitur hapus backup dengan konfirmasi, bukan penghapusan otomatis saat pengujian. Drive memakai `trashed=true` untuk backup aplikasi pada folder akun/perangkat terkait, bukan DELETE permanen/folder/file asing. Lokal hanya file backup valid dalam folder terpilih beserta manifest; data transaksi tidak dihapus. Nama file baru hanya `NotaCopy_` dan datetime lokal termasuk milidetik, tanpa kata/ID acak; format dan backup lama tetap didukung. Duplikat mempertahankan Menunggu/Dalam proses/Selesai sumber, sedangkan sumber Sudah diambil/Dibatalkan dimulai Menunggu; pembayaran dan ID item lama tidak dibawa. Draft diberi referensi tetap DRF dengan sequence terpisah pada metadata existing, tanpa mengambil nomor nota final lebih awal. Referensi kini dapat dicari; urutan # pada kartu adalah posisi daftar, bukan nomor nota tetap. Back native menutup satu lapisan UI dahulu dan hanya menavigasi bila tidak ada lapisan; refresh memakai ikon/spinner dan status aksesibel. Tinjauan web dahulu; tidak build otomatis. Keputusan ini menggantikan nama backup dengan ID pada catatan sebelumnya.
+
 ## Feedback tindakan dan nama cadangan - 28 Desember 2026
 
 Permintaan validasi sukses/gagal diartikan sebagai feedback hasil tindakan, tanpa mengganti business rules. Sukses simpan muncul setelah repository selesai; sukses backup setelah engine/readback/integritas selesai. Kegagalan memuat riwayat sesudah upload tidak mengubah backup berhasil menjadi gagal. Unduhan browser/cetak/berbagi memakai pesan informasi sesuai hasil yang benar-benar diketahui. Gunakan tanggal dan jam lokal dengan zona waktu serta ID pada nama backup baru, pertahankan format dan kompatibilitas nama lama. Flash restore sekali setelah reload memakai marker sementara nonsecret, tanpa menyimpan data pengguna/token pada notifikasi.

@@ -28,7 +28,7 @@ try{
     assert.equal(url.searchParams.get('kertas'),paper)
     await page.locator('.service-volume-heading').waitFor()
     assert.equal(await page.locator('.service-list-row.selected').count(),1)
-    assert.equal(await page.locator('.service-editor-form').getByLabel('Kode layanan',{exact:true}).inputValue(),service==='copy'?'FC-A4':service==='color'?'PR-W-A4':'JLD-SP')
+    assert.equal(await page.locator('.service-editor-form').getByLabel('Kode layanan',{exact:true}).inputValue(),service==='copy'?'FC-A4':service==='color'?'PR-C-A4':'JLD-SP')
     assert.equal(await page.locator('.service-rate-heading select').inputValue(),paper)
     const toggle=page.getByRole('switch',{name:'Aktifkan harga grosir',exact:true})
     assert.equal(await toggle.getAttribute('aria-checked'),stateBefore==='Aktif'?'true':'false','Navigasi tidak boleh mengubah konfigurasi')

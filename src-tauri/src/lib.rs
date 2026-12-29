@@ -6,12 +6,23 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_fs::FsExt;
 use tauri_plugin_sql::{Migration, MigrationKind};
 mod android_files;
+mod windows_printer;
 mod backup;
 mod backup_filename;
+mod draft_reference;
+mod business_fingerprint;
+mod business_category;
+mod invoice_numbering;
+mod drive_schedule;
+mod drive_transfer;
 #[cfg(any(target_os = "windows", target_os = "android"))]
 mod native_backup_engine;
 #[cfg(any(target_os = "windows", target_os = "android"))]
 mod native_drive;
+#[cfg(any(target_os = "windows", target_os = "android"))]
+mod oauth_attempt;
+#[cfg(any(target_os = "windows", target_os = "android"))]
+mod drive_identity;
 #[cfg(target_os = "android")]
 mod native_drive_android;
 #[cfg(target_os = "windows")]
@@ -26,6 +37,7 @@ fn native_drive() -> Result<Value, String> {
 }
 mod startup;
 mod transaction_trash;
+mod transaction_policy;
 
 struct Database(SqlitePool, tokio::sync::Mutex<()>);
 
@@ -333,6 +345,27 @@ async fn list_local_backups(db: State<'_, Database>) -> Result<Vec<Value>, Strin
     Ok(backups)
 }
 
+fn remove_managed_local_backup(directory:&Path,path:&Path)->Result<bool,String>{
+    let metadata=fs::symlink_metadata(path).map_err(|_|"Backup tidak ditemukan.")?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() { return Err("Pilih file backup aplikasi.".into()); }
+    let directory=directory.canonicalize().map_err(|_|"Folder backup tidak ditemukan.")?;
+    let path=path.canonicalize().map_err(|_|"Backup tidak ditemukan.")?;
+    if path.parent()!=Some(directory.as_path()) || path.extension().and_then(|v|v.to_str())!=Some("sqlite") || backup::manifest_backup_type(&path).is_none() {
+        return Err("Hanya backup NotaCopy dari folder cadangan terpilih yang dapat dihapus.".into());
+    }
+    fs::remove_file(&path).map_err(|_|"Backup belum dapat dihapus. File mungkin sedang digunakan.")?;
+    Ok(fs::remove_file(backup::manifest_path(&path)).is_ok())
+}
+#[tauri::command]
+async fn delete_local_backup(path:String,confirmed:bool,db:State<'_,Database>)->Result<Value,String>{
+    if !confirmed { return Err("Konfirmasi penghapusan diperlukan.".into()); }
+    let _guard=db.1.lock().await;
+    let config=read_backup_config(&db.0).await?;
+    let directory=config["directory"].as_str().ok_or("Folder backup belum dipilih.")?;
+    let cleaned=remove_managed_local_backup(Path::new(directory),Path::new(&path))?;
+    Ok(serde_json::json!({"deleted":true,"metadataRemoved":cleaned}))
+}
+
 #[tauri::command]
 async fn run_scheduled_backup(
     _app: AppHandle,
@@ -530,6 +563,13 @@ fn exported_file_exists(path: String, app: AppHandle) -> Result<bool, String> {
 }
 
 #[tauri::command]
+fn save_report_csv(path:String,text:String,overwrite:bool,app:AppHandle)->Result<(),String>{
+ if text.len()>20*1024*1024{return Err("Laporan terlalu besar.".into())}
+ #[cfg(target_os="android")] {let _=overwrite;return android_files::write_all(&app,&path,text.as_bytes())}
+ #[cfg(not(target_os="android"))] {use std::io::Write;let path=PathBuf::from(path);require_dialog_granted_path(&app,&path)?;if path.extension().and_then(|v|v.to_str())!=Some("csv"){return Err("Pilih file CSV.".into())}let mut options=fs::OpenOptions::new();options.write(true);if overwrite{options.create(true).truncate(true);}else{options.create_new(true);}let mut file=options.open(path).map_err(|e|e.to_string())?;file.write_all(text.as_bytes()).map_err(|e|e.to_string())?;file.sync_all().map_err(|e|e.to_string())?;Ok(())}
+}
+
+#[tauri::command]
 fn save_pdf_file(
     path: String,
     bytes: Vec<u8>,
@@ -616,6 +656,8 @@ fn transaction_total(transaction: &Value) -> (i64, i64) {
 
 #[tauri::command]
 async fn load_transactions(db: State<'_, Database>) -> Result<Vec<Value>, String> {
+    let _guard = db.1.lock().await;
+    draft_reference::ensure(&db.0).await?;
     let rows = sqlx::query_scalar::<_, String>("SELECT value_json FROM app_settings WHERE key LIKE 'transaction:%' ORDER BY updated_at DESC")
         .fetch_all(&db.0).await.map_err(|error| error.to_string())?;
     rows.into_iter()
@@ -673,6 +715,19 @@ async fn save_transaction(transaction: Value, db: State<'_, Database>) -> Result
     save_serialized(&db, transaction).await
 }
 
+async fn payment_operation(db:&Database,request:Value,cancel:bool)->Result<(),String>{
+    let _guard=db.1.lock().await;
+    let id=request["transactionId"].as_str().ok_or("Nomor nota wajib.")?;
+    let raw:String=sqlx::query_scalar("SELECT value_json FROM app_settings WHERE key=?").bind(format!("transaction:{id}")).fetch_optional(&db.0).await.map_err(|e|e.to_string())?.ok_or("Nota tidak ditemukan.")?;
+    let current:Value=serde_json::from_str(&raw).map_err(|e|e.to_string())?;
+    let next=transaction_policy::payment_change(&current,&request,cancel)?;
+    if next!=current{persist_transaction_intent(&db.0,next,true).await?;}Ok(())
+}
+#[tauri::command]
+async fn add_transaction_payment(request:Value,db:State<'_,Database>)->Result<(),String>{payment_operation(&db,request,false).await}
+#[tauri::command]
+async fn cancel_transaction_payment(request:Value,db:State<'_,Database>)->Result<(),String>{payment_operation(&db,request,true).await}
+
 #[tauri::command]
 async fn move_transaction_to_trash(
     id: String,
@@ -702,48 +757,8 @@ async fn save_serialized(db: &Database, transaction: Value) -> Result<String, St
     persist_transaction(&db.0, transaction).await
 }
 
-async fn next_invoice_number(
-    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
-) -> Result<String, String> {
-    let raw_prefix: Option<String> =
-        sqlx::query_scalar("SELECT value_json FROM app_settings WHERE key = 'invoice_prefix'")
-            .fetch_optional(&mut **tx)
-            .await
-            .map_err(|error| error.to_string())?;
-    let prefix = raw_prefix
-        .and_then(|value| serde_json::from_str::<String>(&value).ok())
-        .unwrap_or_else(|| "NC".to_owned());
-    let raw_sequence: Option<String> =
-        sqlx::query_scalar("SELECT value_json FROM app_settings WHERE key = 'invoice_sequence'")
-            .fetch_optional(&mut **tx)
-            .await
-            .map_err(|error| error.to_string())?;
-    let mut sequence = raw_sequence
-        .and_then(|value| serde_json::from_str::<i64>(&value).ok())
-        .unwrap_or(1)
-        .max(1);
-    loop {
-        let candidate = format!("{prefix}-{sequence:08}");
-        let exists: i64 = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM transactions WHERE invoice_number = ? UNION ALL SELECT 1 FROM issued_invoice_numbers WHERE invoice_number = ?)",
-        )
-        .bind(&candidate)
-        .bind(&candidate)
-        .fetch_one(&mut **tx)
-        .await
-        .map_err(|error| error.to_string())?;
-        if exists == 0 {
-            let next = sequence
-                .checked_add(1)
-                .ok_or("Nomor nota mencapai batas maksimum")?;
-            sqlx::query("INSERT INTO app_settings (key, value_json, updated_at) VALUES ('invoice_sequence', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json, updated_at=excluded.updated_at")
-                .bind(serde_json::json!(next).to_string()).execute(&mut **tx).await.map_err(|error| error.to_string())?;
-            return Ok(candidate);
-        }
-        sequence = sequence
-            .checked_add(1)
-            .ok_or("Nomor nota mencapai batas maksimum")?;
-    }
+async fn next_invoice_number(tx:&mut sqlx::Transaction<'_,sqlx::Sqlite>)->Result<String,String>{
+    invoice_numbering::next_at(tx,chrono::Local::now().date_naive()).await
 }
 
 async fn clear_invoice_workspace(
@@ -755,7 +770,8 @@ async fn clear_invoice_workspace(
     Ok(())
 }
 
-async fn persist_transaction(pool: &SqlitePool, mut transaction: Value) -> Result<String, String> {
+async fn persist_transaction(pool:&SqlitePool,transaction:Value)->Result<String,String>{persist_transaction_intent(pool,transaction,false).await}
+async fn persist_transaction_intent(pool: &SqlitePool, mut transaction: Value,payment_operation:bool) -> Result<String, String> {
     let original_id = string(&transaction, "id", "");
     if original_id.is_empty() {
         return Err("ID transaksi wajib diisi".into());
@@ -765,6 +781,12 @@ async fn persist_transaction(pool: &SqlitePool, mut transaction: Value) -> Resul
         .and_then(Value::as_bool)
         .unwrap_or(false);
     let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let old:Option<String>=sqlx::query_scalar("SELECT value_json FROM app_settings WHERE key=?").bind(format!("transaction:{original_id}")).fetch_optional(&mut *tx).await.map_err(|e|e.to_string())?;
+    let old:Option<Value>=old.map(|v|serde_json::from_str(&v)).transpose().map_err(|e|e.to_string())?;
+    transaction_policy::validate(&transaction,old.as_ref(),payment_operation)?;
+    let purged:i64=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM app_settings WHERE key=?)").bind(format!("purged_draft:{original_id}")).fetch_one(&mut *tx).await.map_err(|e|e.to_string())?;
+    if purged!=0{return Err("Draft telah dihapus permanen.".into())}
+    draft_reference::prepare(&mut tx, &mut transaction, &original_id).await?;
     let blocked: i64 = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM transactions WHERE id = ? AND deleted_at IS NOT NULL UNION ALL SELECT 1 FROM issued_invoice_numbers WHERE transaction_id = ? AND purged_at IS NOT NULL)")
         .bind(&original_id).bind(&original_id).fetch_one(&mut *tx).await.map_err(|e|e.to_string())?;
     if blocked != 0
@@ -853,7 +875,7 @@ async fn persist_transaction(pool: &SqlitePool, mut transaction: Value) -> Resul
     let note = transaction.get("notes").and_then(Value::as_str);
     let due = transaction.get("deadline").and_then(Value::as_str);
     let cancelled_at = if status == "Dibatalkan" {
-        Some(date.as_str())
+        Some(transaction.get("cancelledAt").and_then(Value::as_str).or_else(||old.as_ref().and_then(|t|t.get("cancelledAt")).and_then(Value::as_str)).unwrap_or(date.as_str()))
     } else {
         None
     };
@@ -972,7 +994,7 @@ async fn persist_transaction(pool: &SqlitePool, mut transaction: Value) -> Resul
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
             sqlx::query("INSERT INTO payments (id, transaction_id, amount, method, paid_at, cancelled_at, cancellation_reason) VALUES (?, ?, ?, ?, ?, ?, ?)")
-                .bind(payment_id).bind(&id).bind(integer(payment, "amount")).bind(string(payment, "method", "Tunai")).bind(string(payment, "date", &date)).bind(if cancelled { Some(string(payment, "date", &date)) } else { None::<String> }).bind(if cancelled { Some("Dibatalkan pada aplikasi") } else { None }).execute(&mut *tx).await.map_err(|error| error.to_string())?;
+                .bind(payment_id).bind(&id).bind(integer(payment, "amount")).bind(string(payment, "method", "Tunai")).bind(string(payment, "date", &date)).bind(if cancelled { Some(string(payment, "cancelledAt", &string(payment,"date",&date))) } else { None::<String> }).bind(if cancelled { payment.get("cancellationReason").and_then(Value::as_str) } else { None }).execute(&mut *tx).await.map_err(|error| error.to_string())?;
         }
     }
     if let Some(events) = transaction.get("history").and_then(Value::as_array) {
@@ -996,45 +1018,7 @@ async fn persist_transaction(pool: &SqlitePool, mut transaction: Value) -> Resul
 #[tauri::command]
 async fn delete_draft(id: String, db: State<'_, Database>) -> Result<(), String> {
     let _guard = db.1.lock().await;
-    let mut tx = db.0.begin().await.map_err(|error| error.to_string())?;
-    let is_draft: Option<i64> =
-        sqlx::query_scalar("SELECT is_draft FROM transactions WHERE id = ?")
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(|error| error.to_string())?;
-    match is_draft {
-        Some(1) => {}
-        Some(_) => return Err("Nota final tidak dapat dihapus sebagai draft".into()),
-        None => return Ok(()),
-    }
-    sqlx::query("DELETE FROM transaction_items WHERE transaction_id = ?")
-        .bind(&id)
-        .execute(&mut *tx)
-        .await
-        .map_err(|error| error.to_string())?;
-    sqlx::query("DELETE FROM payments WHERE transaction_id = ?")
-        .bind(&id)
-        .execute(&mut *tx)
-        .await
-        .map_err(|error| error.to_string())?;
-    sqlx::query("DELETE FROM transaction_history WHERE transaction_id = ?")
-        .bind(&id)
-        .execute(&mut *tx)
-        .await
-        .map_err(|error| error.to_string())?;
-    sqlx::query("DELETE FROM transactions WHERE id = ?")
-        .bind(&id)
-        .execute(&mut *tx)
-        .await
-        .map_err(|error| error.to_string())?;
-    sqlx::query("DELETE FROM app_settings WHERE key = ?")
-        .bind(format!("transaction:{id}"))
-        .execute(&mut *tx)
-        .await
-        .map_err(|error| error.to_string())?;
-    tx.commit().await.map_err(|error| error.to_string())?;
-    Ok(())
+    transaction_trash::apply(&db.0,&id,transaction_trash::Action::Trash(None)).await
 }
 
 #[tauri::command]
@@ -1241,6 +1225,7 @@ async fn save_invoice_session(session: Value, db: State<'_, Database>) -> Result
 
 #[tauri::command]
 async fn load_settings(db: State<'_, Database>) -> Result<Value, String> {
+    let category = business_category::load(&db.0).await?;
     let profile = sqlx::query_as::<_, (String, String, String, Option<String>)>(
         "SELECT name, address, whatsapp, logo_data_url FROM business_profile WHERE id = 'local'",
     )
@@ -1255,7 +1240,7 @@ async fn load_settings(db: State<'_, Database>) -> Result<Value, String> {
     .map_err(|error| error.to_string())?;
     let receipt = sqlx::query_as::<_, (String, String, String, String, i64, i64, i64, i64)>("SELECT paper_format, margin_json, header, footer, show_customer, show_note, custom_width_mm, custom_height_mm FROM receipt_settings WHERE id = 'default'").fetch_optional(&db.0).await.map_err(|error| error.to_string())?;
     Ok(serde_json::json!({
-        "businessProfile": profile.map(|(name, address, whatsapp, logo)| serde_json::json!({"name":name,"address":address,"whatsapp":whatsapp,"logoDataUrl":logo})),
+        "businessProfile": profile.map(|(name, address, whatsapp, logo)| serde_json::json!({"name":name,"address":address,"whatsapp":whatsapp,"logoDataUrl":logo,"category":category})),
         "preferences": prefs.map(|value| serde_json::from_str::<Value>(&value).unwrap_or(Value::Null)),
         "receiptTemplate": receipt.map(|(paper, margins, header, footer, show_customer, show_note, custom_width, custom_height)| serde_json::json!({"paperFormat":paper,"margins":serde_json::from_str::<Value>(&margins).unwrap_or(Value::Null),"header":header,"footer":footer,"showCustomer":show_customer != 0,"showNote":show_note != 0,"customWidthMm":custom_width,"customHeightMm":custom_height}))
     }))
@@ -1273,6 +1258,7 @@ async fn save_settings(settings: Value, db: State<'_, Database>) -> Result<(), S
     let receipt = settings
         .get("receiptTemplate")
         .ok_or("Template nota tidak tersedia")?;
+    let category = business_category::validate(profile)?;
     let name = string(profile, "name", "");
     let address = string(profile, "address", "");
     let whatsapp = string(profile, "whatsapp", "");
@@ -1288,6 +1274,7 @@ async fn save_settings(settings: Value, db: State<'_, Database>) -> Result<(), S
     {
         return Err("Prefix nota harus 1â€“10 huruf, angka, atau tanda hubung".into());
     }
+    let reset_method = invoice_numbering::Method::parse(preferences.get("invoiceResetMethod").and_then(Value::as_str))?;
     let appearance = string(preferences, "appearance", "Terang");
     if !["Terang", "Gelap"].contains(&appearance.as_str()) {
         return Err("Preferensi tampilan tidak valid".into());
@@ -1319,8 +1306,9 @@ async fn save_settings(settings: Value, db: State<'_, Database>) -> Result<(), S
         .get("showNote")
         .and_then(Value::as_bool)
         .unwrap_or(true);
-    let prefs_json = serde_json::json!({"invoicePrefix":prefix,"appearance":appearance,"printerPreference":printer}).to_string();
+    let prefs_json = serde_json::json!({"invoicePrefix":prefix,"invoiceResetMethod":reset_method.name(),"appearance":appearance,"printerPreference":printer,"printerName":preferences.get("printerName").and_then(Value::as_str).unwrap_or("")}).to_string();
     let mut tx = db.0.begin().await.map_err(|error| error.to_string())?;
+    business_category::save(&mut tx, &category).await?;
     sqlx::query("INSERT INTO business_profile (id, name, address, whatsapp, logo_data_url, updated_at) VALUES ('local', ?, ?, ?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET name=excluded.name, address=excluded.address, whatsapp=excluded.whatsapp, logo_data_url=excluded.logo_data_url, updated_at=excluded.updated_at")
         .bind(name).bind(address).bind(whatsapp).bind(logo).execute(&mut *tx).await.map_err(|error| error.to_string())?;
     sqlx::query("INSERT INTO receipt_settings (id, paper_format, margin_json, header, footer, show_customer, show_note, custom_width_mm, custom_height_mm, updated_at) VALUES ('default', ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET paper_format=excluded.paper_format, margin_json=excluded.margin_json, header=excluded.header, footer=excluded.footer, show_customer=excluded.show_customer, show_note=excluded.show_note, custom_width_mm=excluded.custom_width_mm, custom_height_mm=excluded.custom_height_mm, updated_at=excluded.updated_at")
@@ -1388,14 +1376,18 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
             native_drive,
+            windows_printer::list_windows_printers,
+            windows_printer::print_windows_receipt,
             create_local_backup,
             load_backup_config,
             save_backup_config,
             list_local_backups,
+            delete_local_backup,
             run_scheduled_backup,
             restore_local_backup,
             read_logo_file,
             save_pdf_file,
+            save_report_csv,
             exported_file_exists,
             open_exported_file,
             load_transactions,
@@ -1403,6 +1395,8 @@ pub fn run() {
             save_customer,
             deactivate_customer,
             save_transaction,
+            add_transaction_payment,
+            cancel_transaction_payment,
             delete_draft,
             move_transaction_to_trash,
             restore_transaction_from_trash,
@@ -1875,6 +1869,7 @@ mod tests {
             assert!(rejected.is_err());
 
             let mut first = sample_transaction(1000);
+            first["payments"]=serde_json::json!([]);
             first["draft"] = serde_json::json!(false);
             let first_number = persist_transaction(&pool, first).await.unwrap();
             assert_eq!(
@@ -1886,6 +1881,7 @@ mod tests {
             cancelled["id"] = serde_json::json!(first_number);
             cancelled["draft"] = serde_json::json!(false);
             cancelled["status"] = serde_json::json!("Dibatalkan");
+            cancelled["cancellationReason"]=serde_json::json!("QA pembatalan nomor");
             cancelled["payments"] = serde_json::json!([]);
             persist_transaction(&pool, cancelled).await.unwrap();
 
@@ -2133,3 +2129,23 @@ mod price_range_tests;
 
 #[cfg(test)]
 mod restore_merge_tests;
+
+#[cfg(test)]
+mod backup_delete_tests {
+ use super::*;
+ #[test]
+ fn local_delete_is_limited_to_valid_managed_backups_in_selected_directory(){
+  tauri::async_runtime::block_on(async{
+   let root=crate::tests::test_directory("delete-backup");let directory=root.join("backups");fs::create_dir_all(&directory).unwrap();
+   let pool=SqlitePool::connect_with(SqliteConnectOptions::new().filename(root.join("qa.sqlite")).create_if_missing(true)).await.unwrap();crate::tests::migrate(&pool).await;
+   let target=directory.join("NotaCopy_2026-12-29_01-00-00-001.sqlite");backup::create_snapshot(&pool,&target).await.unwrap();backup::write_manifest_for(&target,"manual").unwrap();
+   assert!(remove_managed_local_backup(&root,&target).is_err());assert!(target.exists());
+   let foreign=directory.join("foreign.sqlite");fs::write(&foreign,b"not a backup").unwrap();assert!(remove_managed_local_backup(&directory,&foreign).is_err());assert!(foreign.exists());
+   assert!(remove_managed_local_backup(&directory,&target).unwrap());assert!(!target.exists());assert!(!backup::manifest_path(&target).exists());
+   pool.close().await;let _=fs::remove_dir_all(root);
+  })
+ }
+}
+
+#[cfg(test)]
+mod transaction_policy_tests;

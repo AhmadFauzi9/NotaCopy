@@ -15,6 +15,7 @@ src-tauri/target/
 
 # Data lokal, bukti QA dan kredensial perangkat tidak dipublikasikan.
 docs/testing/
+artifacts/
 *.db
 *.db-*
 *.sqlite

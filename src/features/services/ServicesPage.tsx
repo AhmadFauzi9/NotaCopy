@@ -19,6 +19,7 @@ import { useDemo } from '../../state/demo-context'
 import { baseRateFromFirstTier, syncFirstTierRate, changeWholesaleRange, initialWholesaleRanges, newEditorService, serviceEditorPaper } from './serviceEditor'
 import { WholesaleRangeControl } from './WholesaleRangeControl'
 import { wholesaleIncreaseMessage } from './wholesaleWarnings'
+import {defaultServiceCode,uniqueServiceCode} from '../../domain/serviceCode'
 
 type ServiceFilter = 'Semua' | 'Aktif' | 'Nonaktif'
 type Focus = 'all' | 'services' | 'papers'
@@ -31,6 +32,7 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
   const [paperSelections, setPaperSelections] = useState<Record<string,string>>(() => initialPaper ? {[selectedId]:initialPaper} : {})
   const [creating, setCreating] = useState(false)
   const creatingRef = useRef(false)
+  const automaticCodeIds=useRef(new Set<string>())
   const [deleting,setDeleting]=useState(false)
   const deletingRef=useRef(false)
   const wholesaleRef = useRef<HTMLDivElement>(null)
@@ -71,6 +73,11 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
 
   const updateService = (patch: Partial<Service>) => {
     if (!selectedService) return
+    if('code' in patch)automaticCodeIds.current.delete(selectedService.id)
+    else if(automaticCodeIds.current.has(selectedService.id)&&('name' in patch||'kind' in patch)){
+      const next={...selectedService,...patch}
+      patch={...patch,code:uniqueServiceCode(defaultServiceCode(next,paperSizes.map(p=>p.name)),services.filter(s=>s.id!==selectedService.id))}
+    }
     void updateCatalog(services.map(service => service.id === selectedService.id ? { ...service, ...patch } : service), paperSizes)
   }
   const updateRate = (field: 'price' | 'duplexPrice', value: string) => {
@@ -101,6 +108,7 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
       setCreating(true)
       const next=newEditorService(services)
       if(!await updateCatalog([...services,next],paperSizes))return
+      automaticCodeIds.current.add(next.id)
       setPaperSelections(current=>({...current,[next.id]:serviceEditorPaper(next,paperSizes)}))
       setSelectedId(next.id);setFilter('Semua');setQuery('');setTierMessage('');setError('')
       requestAnimationFrame(() => {

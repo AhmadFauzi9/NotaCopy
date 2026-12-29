@@ -52,7 +52,7 @@ fn purge_failure_and_restore_conflict_roll_back_while_v4_trash_survives_backup()
             .execute(&pool)
             .await
             .unwrap();
-        apply(&pool, &id, Action::Purge(id.clone())).await.unwrap();
+        assert!(apply(&pool, &id, Action::Purge(id.clone())).await.is_err());
         backup::restore_snapshot(&pool, &snapshot).await.unwrap();
         assert_eq!(payload(&pool, &id).await, deleted);
         let corrupt = test_pool(&directory.join("conflict.db")).await;
@@ -81,7 +81,7 @@ fn trash_restore_purge_preserve_snapshots_and_reserve_numbers() {
         apply(&pool, &id, Action::Trash(Some("salah input".into())))
             .await
             .unwrap();
-        apply(&pool, &id, Action::Trash(None)).await.unwrap();
+        apply(&pool, &id, Action::Trash(Some("QA alasan".into()))).await.unwrap();
         let deleted = payload(&pool, &id).await;
         assert!(deleted["deletedAt"].is_string());
         for key in [
@@ -109,14 +109,14 @@ fn trash_restore_purge_preserve_snapshots_and_reserve_numbers() {
             original["history"].as_array().unwrap().len() + 2
         );
         assert!(apply(&pool, &id, Action::Purge(id.clone())).await.is_err());
-        apply(&pool, &id, Action::Trash(None)).await.unwrap();
+        apply(&pool, &id, Action::Trash(Some("QA alasan".into()))).await.unwrap();
         assert!(apply(&pool, &id, Action::Purge("wrong".into()))
             .await
             .is_err());
-        apply(&pool, &id, Action::Purge(id.clone())).await.unwrap();
+        assert!(apply(&pool, &id, Action::Purge(id.clone())).await.is_err());
         assert!(persist_transaction(&pool, request).await.is_err());
         assert!(persist_transaction(&pool, restored).await.is_err());
-        let reserved: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM issued_invoice_numbers WHERE transaction_id=? AND purged_at IS NOT NULL").bind(&id).fetch_one(&pool).await.unwrap();
+        let reserved: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM issued_invoice_numbers WHERE transaction_id=? AND purged_at IS NULL").bind(&id).fetch_one(&pool).await.unwrap();
         assert_eq!(reserved, 1);
         // Registry tetap mencegah reuse walau sequence QA diundur secara sengaja.
         sqlx::query("UPDATE app_settings SET value_json='1' WHERE key='invoice_sequence'")
@@ -136,16 +136,18 @@ fn active_payment_blocks_trash_and_failure_rolls_back_all_metadata() {
         let pool = test_pool(&test_directory("trash-rollback").join("test.db")).await;
         migrate(&pool).await;
         let (id, _) = final_note(&pool, "REQUEST-PAID", Some(1000)).await;
-        assert!(apply(&pool, &id, Action::Trash(None))
+        assert!(apply(&pool, &id, Action::Trash(Some("QA alasan".into())))
             .await
             .unwrap_err()
             .contains("pembayaran aktif"));
         let mut cancelled = payload(&pool, &id).await;
-        cancelled["payments"][0]["cancelled"] = serde_json::json!(true);
+        cancelled=transaction_policy::payment_change(&cancelled,&serde_json::json!({"paymentId":"payment-REQUEST-PAID","reason":"Salah memasukkan nominal"}),true).unwrap();
+        persist_transaction_intent(&pool,cancelled.clone(),true).await.unwrap();
         cancelled["status"] = serde_json::json!("Dibatalkan");
+        cancelled["cancellationReason"]=serde_json::json!("QA alasan");
         persist_transaction(&pool, cancelled.clone()).await.unwrap();
         sqlx::query("CREATE TRIGGER fail_trash BEFORE UPDATE ON app_settings BEGIN SELECT RAISE(ABORT,'QA failure'); END").execute(&pool).await.unwrap();
-        assert!(apply(&pool, &id, Action::Trash(None)).await.is_err());
+        assert!(apply(&pool, &id, Action::Trash(Some("QA alasan".into()))).await.is_err());
         assert_eq!(payload(&pool, &id).await, cancelled);
         let value: Option<String> =
             sqlx::query_scalar("SELECT deleted_at FROM transactions WHERE id=?")
@@ -158,7 +160,7 @@ fn active_payment_blocks_trash_and_failure_rolls_back_all_metadata() {
             .execute(&pool)
             .await
             .unwrap();
-        apply(&pool, &id, Action::Trash(None)).await.unwrap();
+        apply(&pool, &id, Action::Trash(Some("QA alasan".into()))).await.unwrap();
         apply(&pool, &id, Action::Restore).await.unwrap();
         assert_eq!(payload(&pool, &id).await["status"], "Dibatalkan");
         pool.close().await;
@@ -185,10 +187,8 @@ fn backup_restore_keeps_high_water_registry_and_migrates_v3_without_touching_sou
         std::fs::write(&path, manifest.to_string()).unwrap();
         let checksum_before = std::fs::read(&old).unwrap();
         let (second, _) = final_note(&pool, "REQUEST-SECOND", None).await;
-        apply(&pool, &second, Action::Trash(None)).await.unwrap();
-        apply(&pool, &second, Action::Purge(second.clone()))
-            .await
-            .unwrap();
+        apply(&pool, &second, Action::Trash(Some("QA alasan".into()))).await.unwrap();
+        assert!(apply(&pool, &second, Action::Purge(second.clone())).await.is_err());
         backup::restore_snapshot(&pool, &old).await.unwrap();
         assert_eq!(std::fs::read(&old).unwrap(), checksum_before);
         assert_eq!(payload(&pool, &first).await["id"], first);

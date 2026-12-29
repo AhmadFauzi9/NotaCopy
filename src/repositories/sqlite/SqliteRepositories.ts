@@ -1,3 +1,4 @@
+import type {AddPaymentRequest,CancelPaymentRequest} from '../../domain/transactionPolicy'
 import { completePaperSizes } from '../../domain/paperSizes'
 import { invoke } from '@tauri-apps/api/core'
 import type { Customer, Transaction } from '../../domain/models'
@@ -11,6 +12,8 @@ import { MockCatalogRepository } from '../mock/MockCatalogRepository'
 import { MockSettingsRepository } from '../mock/MockSettingsRepository'
 
 export class SqliteTransactionRepository implements TransactionRepository {
+  async addPayment(request:AddPaymentRequest){await invoke('add_transaction_payment',{request});return this.list()}
+  async cancelPayment(request:CancelPaymentRequest){await invoke('cancel_transaction_payment',{request});return this.list()}
   async list() { return invoke<Transaction[]>('load_transactions') }
   async saveAndGet(transaction: Transaction) {
     const id = await invoke<string>('save_transaction', { transaction })
@@ -46,6 +49,7 @@ export class SqliteSettingsRepository implements SettingsRepository {
 
 export function createRepositories(isNative: boolean): { transactions: TransactionRepository; catalog: CatalogRepository; settings: SettingsRepository } {
   if (isNative) return { transactions: new SqliteTransactionRepository(), catalog: new SqliteCatalogRepository(), settings: new SqliteSettingsRepository() }
-  return { transactions: new MockTransactionRepository(), catalog: new MockCatalogRepository(), settings: new MockSettingsRepository() }
+  const settings=new MockSettingsRepository()
+  return { transactions: new MockTransactionRepository(()=>settings.load().preferences), catalog: new MockCatalogRepository(), settings }
 }
 

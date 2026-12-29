@@ -1,0 +1,19 @@
+/* Satu kontrak warna untuk badge, ikon metrik, validasi dan feedback tindakan. */
+html[data-theme="dark"] :is(.badge,.stat-icon,.field-feedback,.app-feedback,.native-drive-feedback,.settings-success,.settings-save-feedback){--tone-bg:var(--nc-neutral-bg);--tone-ink:var(--nc-neutral-ink);--tone-border:var(--nc-neutral-border);}
+html[data-theme="dark"] :is(.badge.green,.stat-icon.green,.field-feedback-success,.app-feedback-success,.settings-success,.settings-save-feedback){--tone-bg:var(--nc-success-bg);--tone-ink:var(--nc-success-ink);--tone-border:var(--nc-success-border);}
+html[data-theme="dark"] :is(.badge.orange,.stat-icon.orange,.field-feedback-warning,.app-feedback-warning){--tone-bg:var(--nc-warning-bg);--tone-ink:var(--nc-warning-ink);--tone-border:var(--nc-warning-border);}
+html[data-theme="dark"] :is(.badge.red,.stat-icon.red,.field-feedback-error,.app-feedback-error,.native-drive-feedback.error){--tone-bg:var(--nc-danger-bg);--tone-ink:var(--nc-danger-ink);--tone-border:var(--nc-danger-border);}
+html[data-theme="dark"] :is(.badge.blue,.stat-icon.blue,.field-feedback-info,.app-feedback-info,.app-feedback-pending,.native-drive-feedback:not(.error)){--tone-bg:var(--nc-accent-bg);--tone-ink:var(--nc-accent-ink);--tone-border:var(--nc-accent-border);}
+html[data-theme="dark"] :is(.badge.violet,.stat-icon.violet){--tone-bg:var(--nc-violet-bg);--tone-ink:var(--nc-violet-ink);--tone-border:var(--nc-violet-border);}
+html[data-theme="dark"] :is(.badge,.stat-icon,.field-feedback,.app-feedback,.native-drive-feedback,.settings-success,.settings-save-feedback):not(.receipt-print-root *){background:var(--tone-bg)!important;color:var(--tone-ink)!important;border-color:var(--tone-border)!important;}
+html[data-theme="dark"] :is(.badge,.field-feedback,.app-feedback,.native-drive-feedback,.settings-success,.settings-save-feedback) :is(strong,span,small,p):not(.receipt-print-root *){color:inherit!important;}
+html[data-theme="dark"] .app-feedback .app-feedback-icon{background:color-mix(in srgb,var(--tone-ink) 12%,var(--tone-bg))!important;color:var(--tone-ink)!important;}
+html[data-theme="dark"] :is(.form-error,.calc-error,.backup-invalid-note,.validation-error):not(.receipt-print-root *){color:var(--nc-danger-ink)!important;}
+
+html[data-theme="dark"] :is(.pricing-delete,.service-delete-button,.nc-button.action-danger,.nc-button[class*="text-red-"]){background:var(--nc-danger-bg)!important;color:var(--nc-danger-ink)!important;border-color:var(--nc-danger-border)!important;}
+html[data-theme="dark"] :is(.pricing-delete,.service-delete-button,.nc-button.action-danger,.nc-button[class*="text-red-"]):hover{background:var(--nc-danger-border)!important;color:var(--nc-on-action)!important;}
+html[data-theme="dark"] .nc-button[class*="bg-emerald-"]{background:var(--nc-success-bg)!important;color:var(--nc-success-ink)!important;border-color:var(--nc-success-border)!important;}
+
+html[data-theme="dark"] :is(input,textarea,.choice-select-trigger)[aria-invalid="true"]:not(.receipt-print-root):not(.receipt-print-root *){border-color:var(--nc-danger-border)!important;}
+html[data-theme="dark"] .invoice-item-actions button:last-child{background:var(--nc-danger-bg)!important;color:var(--nc-danger-ink)!important;border-color:var(--nc-danger-border)!important;}
+html[data-theme="dark"] .invoice-item-actions button:last-child:hover{background:var(--nc-danger-border)!important;color:var(--nc-on-action)!important;}

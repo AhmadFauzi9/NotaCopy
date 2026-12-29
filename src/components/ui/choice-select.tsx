@@ -1,3 +1,4 @@
+import {useBackLayer} from './useBackLayer'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type AriaAttributes, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
@@ -127,6 +128,7 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
   </button>
  )
 
+ useBackLayer(open,()=>setOpen(false))
  const optionItems = (
   <>
    {options.map(option=><button type="button" role="option" aria-selected={option.value===value} disabled={option.disabled} key={option.value} onClick={()=>{onValueChange(option.value);setOpen(false);if(!isMobile)triggerRef.current?.focus()}}><span><strong><ChoiceLabel text={option.label}/></strong>{option.description&&<small>{option.description}</small>}</span>{option.value===value&&<Check size={17} aria-hidden="true"/>}</button>)}

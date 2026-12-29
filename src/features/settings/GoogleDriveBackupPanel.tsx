@@ -1,7 +1,8 @@
+import {confirmDialog} from '../../platform/appDialog'
 import {feedback} from '../../platform/feedback'
 import {registerDataRefresh} from '../../platform/dataRefresh'
 import {useCallback,useEffect,useState,useSyncExternalStore} from 'react'
-import {Cloud,Download,Link2,RefreshCw,Unplug,UploadCloud} from 'lucide-react'
+import {Cloud,Download,Link2,RefreshCw,Unplug,UploadCloud,Trash2} from 'lucide-react'
 import {Button} from '../../components/ui/button'
 import {FieldFeedback} from '../../components/ui/field-feedback'
 import {useDemo} from '../../state/demo-context'
@@ -78,6 +79,10 @@ export function GoogleDriveBackupPanel(){
     feedback.info('File sudah diperiksa. Unduhan dimulai; periksa folder Download.','browser-drive')
     setVersion(value=>value+1);setMessage('Integritas file cocok. Unduhan diserahkan ke browser; periksa folder Download Anda.')
   })
+  const removeBackup=async(file:DriveFile)=>{
+    if(!await confirmDialog('Hapus backup?',file.name+' akan dipindahkan ke Sampah Google Drive. Data aplikasi tidak berubah.','Hapus backup'))return
+    await perform(async()=>{await googleDriveBackup.remove(file);setFiles(current=>current.filter(item=>item.id!==file.id));setMessage('Backup dipindahkan ke Sampah Google Drive.');feedback.success('Backup dipindahkan ke Sampah Google Drive.','browser-drive')})
+  }
   if(native)return null
   return <section className="google-drive-qa" aria-labelledby="google-drive-title">
     <div className="backup-history-heading"><div><h4 id="google-drive-title"><Cloud size={18} aria-hidden="true"/>Google Drive Backup · Browser QA</h4><p>Snapshot data demo browser, bukan database Windows/Android. Tidak ada pemulihan atau sinkronisasi otomatis.</p></div></div>
@@ -101,7 +106,7 @@ export function GoogleDriveBackupPanel(){
       {loaded&&connection.status==='connected'&&!files.length&&<p className="backup-empty">Belum ada cadangan browser QA pada folder ini.</p>}
       <div className="backup-history-list">{(connection.status==='connected'&&historyAccount===connection.account?files:[]).map(file=><article className="backup-history-row drive-file-row" key={file.id}>
         <div><strong>{file.name}</strong><small>{file.createdTime?dateTime(file.createdTime):'Tanggal belum tersedia'} · {size(file.size)}</small><small>{googleDriveBackup.isVerified(file)?'Terverifikasi: ukuran dan checksum cocok':googleDriveBackup.verificationFailed(file)?'Pemeriksaan belum berhasil · jangan gunakan sebelum diperiksa ulang':'Tersimpan di Drive · belum diverifikasi pada sesi ini'}</small></div>
-        <Button variant="outline" disabled={busy||connection.status!=='connected'} onClick={()=>void download(file)}><Download size={14}/>Unduh & periksa</Button>
+        <Button variant="outline" disabled={busy||connection.status!=='connected'} onClick={()=>void download(file)}><Download size={14}/>Unduh & periksa</Button><Button variant="outline" disabled={busy} aria-label={`Hapus backup ${file.name}`} onClick={()=>void removeBackup(file)}><Trash2 size={14}/>Hapus</Button>
       </article>)}</div>
     </section>
   </section>

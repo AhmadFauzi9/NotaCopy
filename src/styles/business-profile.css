@@ -1,0 +1,43 @@
+.business-profile-page {gap:12px;container:business-profile / inline-size;}
+.business-profile-photo {display:flex;align-items:center;gap:16px;padding:20px;}
+.business-profile-photo-picker {position:relative;display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;padding:10px;border:1px solid #d6dfeb;border-radius:50%;background:#f3f6fa;color:#526579;cursor:pointer;}
+.business-profile-photo-picker:hover {background:#edf4ff;border-color:#93b4ef;}
+.business-profile-photo-picker:focus-visible {outline:2px solid #2563eb;outline-offset:3px;}
+.business-profile-photo-picker:disabled {cursor:wait;opacity:.6;}
+.business-profile-photo-picker>img {width:100%;height:100%;object-fit:contain;border-radius:50%;}
+.business-profile-camera {position:absolute;bottom:-1px;right:-1px;display:grid;place-items:center;width:24px;height:24px;border:1px solid #d6dfeb;border-radius:50%;background:#fff;color:#2563eb;}
+.business-profile-photo-copy {min-width:0;flex:1;}
+.business-profile-photo-copy h3 {margin:0;font-size:14px;font-weight:650;color:#1d3554;}
+.business-profile-photo-copy p {margin:4px 0 0;font-size:12px;color:#7b8798;line-height:1.5;}
+.business-profile-photo-actions {display:flex;gap:14px;flex-wrap:wrap;margin-top:7px;}
+.business-profile-photo-actions button {display:inline-flex;align-items:center;gap:5px;padding:2px 0;border:0;background:transparent;color:#2563eb;font:inherit;font-size:12px;cursor:pointer;}
+.business-profile-photo-actions button:disabled {opacity:.5;cursor:wait;}
+.business-profile-photo-actions button:hover {text-decoration:underline;}
+.business-profile-photo-actions button:focus-visible {outline:2px solid #2563eb;outline-offset:3px;border-radius:3px;}
+.business-profile-grid {display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:12px;align-items:stretch;}
+.business-profile-grid>.settings-form-section {padding:16px;}
+.receipt-numbering {display:grid;gap:12px;}
+.receipt-designer-editor {display:grid;gap:12px;min-width:0;}
+.receipt-numbering .settings-section-title {margin-bottom:0;}
+.business-profile-identity .settings-form-grid {gap:14px;}
+.business-profile-whatsapp {position:relative;display:block;min-width:0;}
+.business-profile-whatsapp input {width:100%;padding-right:36px;}
+.business-profile-whatsapp>svg {position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#30a56d;pointer-events:none;}
+.business-profile-save .nc-button {gap:6px;}
+@container business-profile (max-width:620px){.business-profile-grid{grid-template-columns:1fr;}}
+@media(max-width:600px){
+ .business-profile-photo{padding:16px;gap:12px;flex-wrap:wrap;}
+ .business-profile-photo-picker{width:60px;height:60px;flex-basis:60px;}
+ .business-profile-photo-copy{flex-basis:calc(100% - 76px);}
+ .business-profile-photo-actions button{min-height:32px;}
+ .business-profile-save{align-items:stretch;}
+ .business-profile-save>.nc-button{width:100%;}
+}
+
+.business-profile-grid>.business-profile-photo{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 20px;height:100%;}
+.business-profile-photo .business-profile-photo-picker{width:128px;height:128px;flex:0 0 128px;padding:14px;}
+.business-profile-photo .business-profile-photo-picker>svg{width:36px;height:36px;}
+.business-profile-photo .business-profile-camera{width:30px;height:30px;bottom:2px;right:2px;}
+.business-profile-photo .business-profile-photo-copy{flex:initial;width:100%;}
+.business-profile-photo .business-profile-photo-actions{justify-content:center;}
+@media(max-width:600px){.business-profile-grid{grid-template-columns:1fr;}.business-profile-grid>.business-profile-photo{flex-direction:row;justify-content:flex-start;text-align:left;padding:16px;}.business-profile-photo .business-profile-photo-picker{width:64px;height:64px;flex-basis:64px;}.business-profile-photo .business-profile-photo-copy{flex:1;min-width:0;width:auto;}.business-profile-photo .business-profile-photo-actions{justify-content:flex-start;}}

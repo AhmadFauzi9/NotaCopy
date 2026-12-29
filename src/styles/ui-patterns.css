@@ -1,8 +1,11 @@
 @reference "tailwindcss";
 .navbar-brand { @apply text-base font-bold text-slate-800; }
 .navbar-settings { color:#526b8d; }
-.bottom-nav > .bottom-create { @apply font-semibold text-blue-700; }
-.bottom-create > svg { @apply size-10 rounded-xl bg-blue-600 p-2 text-white; }
+.bottom-nav > .bottom-create { @apply font-semibold text-slate-600; }
+.bottom-create > svg { @apply size-10 rounded-xl border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition-colors; }
+.bottom-nav > .bottom-create.active { @apply text-blue-600; }
+.bottom-create.active > svg { @apply border-blue-600 bg-blue-600 text-white shadow-sm; }
+.primary-create.active { background:#1d4ed8; box-shadow:0 0 0 2px #bfdbfe; }
 @media(max-width:1023px) { .bottom-nav > .bottom-create { gap:1px; } }
 
 @font-face {
@@ -66,8 +69,8 @@
 .backup-settings select:disabled { @apply cursor-not-allowed bg-slate-50 text-slate-400; }
 .transaction-menu-trigger { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500; }
 .app-action-menu { @apply fixed z-[90] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1 shadow-xl; }
-.app-action-menu button { @apply flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 focus:bg-blue-50 focus:outline-none; }
-.app-action-menu button.danger { @apply text-red-700 hover:bg-red-50 focus:bg-red-50; }
+.app-action-menu button { @apply flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 focus-visible:bg-blue-50 focus:outline-none; }
+.app-action-menu button.danger { @apply text-red-700 hover:bg-red-50 focus-visible:bg-red-50; }
 .app-action-menu hr { @apply mx-2 my-1 border-slate-200; }
 .orders-table .order-status-controls { @apply grid grid-cols-[minmax(0,1fr)_44px] items-center gap-2; min-width: 220px; }
 .orders-table .order-status-controls select { @apply m-0 h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium leading-5 text-slate-700 shadow-xs hover:border-blue-300 disabled:cursor-wait disabled:bg-slate-50 disabled:text-slate-400; }
@@ -123,14 +126,14 @@
 .payments-page .record-table .transaction-identity > strong { @apply block text-sm font-semibold text-slate-700; }
 .payments-page .record-table .transaction-identity > .badge { @apply mt-2; }
 .payments-page .record-table .transaction-money { @apply font-semibold text-slate-700; font-variant-numeric: tabular-nums; }
-.receivables-table th:first-child { width: 46%; }
-.receivables-table th:last-child { width:72px; }
-.receivables-table .receivable-actions { text-align:right; }
+.receivables-table th:first-child { width: 42%; }
+.receivables-table th:last-child { width: 196px; text-align: right; }
+.receivables-table .receivable-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; overflow-wrap: normal !important; }
 .receivables-table td { vertical-align:middle !important; }
 @media(max-width:1023px) {
  .receivables-table .receivable-card { position:relative; }
- .receivables-table .transaction-identity { padding-right:44px !important; }
- .receivables-table td.receivable-actions { position:absolute; top:8px; right:8px; display:block; width:44px; }
+ .receivables-table .transaction-identity { padding-right:0 !important; }
+ .receivables-table td.receivable-actions { grid-column:1 / -1; display:flex; align-items:center; justify-content:flex-end; gap:8px; width:100%; padding-top:10px; border-top:1px solid #edf1f5; }
 }
 .payment-record-table th:first-child { width: 22%; }
 .payment-record-table th:last-child { width: 28%; }

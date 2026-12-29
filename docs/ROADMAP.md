@@ -1,3 +1,9 @@
+# Prioritas aktif — Native QA 0.1.4, 29 Desember 2026
+
+Scope aktif: pembatalan OAuth native dan penyempurnaan riwayat transaksi, kemudian penyerahan EXE/APK QA0.1.4 (Android code1004). Hasil 0.1.3: 08 Windows PASS, 12 kedua platform diterima, manual backup/restore merge/no loss/no duplication PASS. Hambatan akun kedua terselesaikan melalui Test users External/Testing; Uji11 consent/jurnal A/B tetap menunggu konfirmasi lengkap. Konkurensi shared engine host Windows PASS otomatis, runtime native langsung tetap NOT VERIFIED.
+
+Tombol Bayar sementara memakai alur Catat pembayaran existing, tanpa aturan pembayaran/schema baru. Konsep pembayaran lanjutan masih usulan. Jangan memulai Task Scheduler, WorkManager, retention, licensing, AI/Voice/sync. OAuth Production tetap mengikuti tahapan roadmap existing, tanpa mengganti konfigurasi untuk mengatasi 403. [Laporan QA0.1.4](QA_0_1_4.md), [checklist native](UJI_NATIVE_QA_0_1_4.md), [PROGRESS](PROGRESS.md). Catatan lebih lama di bawah merupakan riwayat.
+
 # Pembaruan aktif — Google Drive Android QA manual, 28 Desember 2026
 
 ## Penerimaan Android Drive dan feedback - 28 Desember 2026
@@ -153,3 +159,7 @@ Conversation-first, form opsional, kesiapan tarif/Rp0 eksplisit, layanan baru/se
 ### 28 Desember 2026 — Phase 08 Windows manual disetujui
 
 Browser QA Drive telah menerima bukti akun nyata. Pengguna mengizinkan Native Backup Engine dan Google Drive manual pada Windows QA terisolasi terlebih dahulu. Hybrid Automatic Backup menjadi arah arsitektur; scheduler background/Task Scheduler/WorkManager, integrasi Android, cloud sync, Phase09 serta GoalSI/Gemma/Qwen/Whisper tetap ditunda. Hasil aktual dan batas verifikasi: GOAL05_PHASE08_WINDOWS_QA.md, TESTING.md, PROGRESS.md.
+
+### QA 0.1.4 - aturan satu pintu pembayaran (29 Desember 2026)
+
+Implementasi terarah disetujui pengguna: pembayaran tambahan/koreksi terpusat di Pembayaran & Piutang, edit DP bersyarat/lunas terkunci, pembatalan beralasan, final tanpa purge, tombstone draft dan rasio pelunasan kelompok nota. Desktop tetap tabel, Android kartu existing. Hasil otomatis dan delivery: PERBAIKAN_QA_0_1_4.md. Milestone belum ditutup; pengujian native dan pergantian akun lengkap masih menunggu. Task Scheduler/WorkManager/refund/sync/AI/licensing tidak dimulai.

@@ -6,7 +6,9 @@ DROP TABLE IF EXISTS temp.restore_new_papers;
 CREATE TEMP TABLE restore_new_papers AS
  SELECT id FROM restore_db.paper_sizes b WHERE NOT EXISTS (SELECT 1 FROM main.paper_sizes a WHERE a.id=b.id);
 CREATE TEMP TABLE restore_new_transactions AS
- SELECT id FROM restore_db.transactions b WHERE NOT EXISTS (SELECT 1 FROM main.transactions a WHERE a.id=b.id);
+ SELECT id FROM restore_db.transactions b WHERE NOT EXISTS (SELECT 1 FROM main.transactions a WHERE a.id=b.id)
+ AND NOT EXISTS (SELECT 1 FROM main.app_settings s WHERE s.key='purged_draft:'||b.id)
+ AND NOT EXISTS (SELECT 1 FROM restore_db.app_settings s WHERE s.key='purged_draft:'||b.id);
 CREATE TEMP TABLE restore_new_services AS
  SELECT id FROM restore_db.services b WHERE NOT EXISTS (SELECT 1 FROM main.services a WHERE a.id=b.id);
 
@@ -25,6 +27,7 @@ INSERT INTO main.payments SELECT b.* FROM restore_db.payments b WHERE b.transact
 INSERT INTO main.transaction_history SELECT b.* FROM restore_db.transaction_history b WHERE b.transaction_id IN (SELECT id FROM temp.restore_new_transactions);
 INSERT INTO main.app_settings SELECT b.* FROM restore_db.app_settings b
  WHERE NOT EXISTS (SELECT 1 FROM main.app_settings a WHERE a.key=b.key)
+ AND (b.key NOT LIKE 'purged_draft:%' OR NOT EXISTS (SELECT 1 FROM main.transactions a WHERE a.id=substr(b.key,14)))
  AND (b.key NOT LIKE 'transaction:%' OR substr(b.key,13) IN (SELECT id FROM temp.restore_new_transactions));
 INSERT INTO main.issued_invoice_numbers SELECT b.* FROM restore_db.issued_invoice_numbers b
  WHERE NOT EXISTS (SELECT 1 FROM main.issued_invoice_numbers a WHERE a.invoice_number=b.invoice_number);

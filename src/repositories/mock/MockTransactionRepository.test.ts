@@ -20,9 +20,9 @@ it('mengganti nota berdasarkan nomor yang sama dan mengembalikan clone', () => {
 it('hanya menghapus draft dan mempertahankan transaksi final', () => {
   const repository = new MockTransactionRepository()
   const final = repository.list()[0]!
-  repository.save({ ...final, id: 'NC-DRAFT-REMOVE', draft: true })
+  repository.save({ ...final, id: 'NC-DRAFT-REMOVE', draft: true,payments:[] })
   repository.removeDraft('NC-DRAFT-REMOVE')
   repository.removeDraft(final.id)
-  expect(repository.list().some(item => item.id === 'NC-DRAFT-REMOVE')).toBe(false)
+  expect(repository.list().find(item => item.id === 'NC-DRAFT-REMOVE')?.deletedAt).toBeTruthy()
   expect(repository.list().some(item => item.id === final.id)).toBe(true)
 })

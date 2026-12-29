@@ -26,8 +26,13 @@ impl BackupEngine {
         fs::create_dir(&staging).map_err(|_| "Area snapshot sedang digunakan.")?;
         let snapshot = staging.join("data.sqlite");
         let archive = self.directory.join(crate::backup_filename::name("NotaCopy-QA", "notacopy", id));
+        let marker = self.directory.join(format!(".operation-{id}"));
         let mut created = false;
+        let mut claimed = false;
         let result = async {
+            let mut receipt=File::options().write(true).create_new(true).open(&marker).map_err(|_| "Permintaan backup ini sudah diproses.")?;
+            claimed=true;
+            std::io::Write::write_all(&mut receipt,archive.file_name().unwrap_or_default().as_encoded_bytes()).map_err(|_| "Penanda backup tidak dapat disimpan.")?;
             // Keep operation IDs idempotent even when a retry gets a different timestamp.
             let suffix = format!("-{id}.notacopy");
             for entry in fs::read_dir(&self.directory).map_err(|_| "Folder cadangan tidak dapat dibaca.")? {
@@ -39,6 +44,10 @@ impl BackupEngine {
                 }
             }
             backup::create_snapshot(&self.pool, &snapshot).await?;
+            let snapshot_pool=SqlitePool::connect_with(sqlx::sqlite::SqliteConnectOptions::new().filename(&snapshot).read_only(true)).await.map_err(|_|"Snapshot tidak dapat dibaca.")?;
+            let fingerprint=crate::business_fingerprint::fingerprint(&snapshot_pool).await;
+            snapshot_pool.close().await;
+            let fingerprint=fingerprint?;
             backup::write_manifest_for(&snapshot, kind)?;
             let mut file = File::options().write(true).create_new(true).open(&archive)
                 .map_err(|_| "File cadangan sudah ada atau tidak dapat dibuat.")?;
@@ -47,12 +56,13 @@ impl BackupEngine {
             file.sync_all().map_err(|_| "Cadangan belum selesai ditulis.")?;
             if bytes > MAX_ARCHIVE { return Err("Batas backup QA adalah 128 MB.".into()); }
             let info = self.inspect(&archive, &format!("check-{id}")).await?;
-            Ok(json!({"path":archive,"bytes":bytes,"sha256":hash_file(&archive)?,"schemaVersion":info["schemaVersion"],"createdAtUnix":crate::unix_now()}))
+            Ok(json!({"path":archive,"bytes":bytes,"sha256":hash_file(&archive)?,"businessFingerprint":fingerprint,"schemaVersion":info["schemaVersion"],"createdAtUnix":crate::unix_now()}))
         }.await;
         let _ = fs::remove_dir_all(staging);
         if result.is_err() && created {
             let _ = fs::remove_file(&archive);
         }
+        if result.is_err() && claimed { let _=fs::remove_file(marker); }
         result
     }
     pub async fn inspect(&self, path: &Path, id: &str) -> Result<Value, String> {

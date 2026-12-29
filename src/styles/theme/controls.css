@@ -1,0 +1,62 @@
+/* Modul controls; semua warna berasal dari tokens.css. */
+
+html[data-theme="dark"] :where(input,textarea,select,.choice-select-trigger,.service-search-control,.search-field,.input-with-icon):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-input);color:var(--nc-text);border-color:var(--nc-border-strong);}
+html[data-theme="dark"] :where(.button-outline,button[data-variant="outline"],.receipt-margin-options,.receipt-template-options,.business-profile-photo-picker):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface);color:var(--nc-text);}
+html[data-theme="dark"] :is(.settings-nav-item.selected,.side-choice.selected,.service-list-row.selected):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-accent-bg)!important;border-color:var(--nc-accent-border)!important;color:var(--nc-accent-ink)!important;}
+html[data-theme="dark"] .settings-nav-item.selected .settings-nav-icon{background-color:var(--nc-accent-hover)!important;border-color:transparent!important;color:var(--nc-link)!important;}
+html[data-theme="dark"] .settings-nav-item:hover:not(.selected):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface-hover)!important;border-color:transparent!important;color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] :is(.field input,.field textarea):not(.receipt-print-root):not(.receipt-print-root *)::placeholder{color:var(--nc-text-subtle);}
+html[data-theme="dark"] :is(.orders-table,.order-status-controls) .order-pin-button:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface)!important;border-color:var(--nc-border)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] :is(.order-status-filters,.service-filter-tabs,.workspace-tabs,.segmented-control,.segmented) button:not(.receipt-print-root):not(.receipt-print-root *){background-color:transparent!important;border-color:transparent!important;color:var(--nc-text-subtle)!important;}
+html[data-theme="dark"] :is(.order-status-filters,.service-filter-tabs,.workspace-tabs,.segmented-control,.segmented) button:hover:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface-hover)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] :is(.order-status-filters,.service-filter-tabs,.workspace-tabs,.segmented-control,.segmented) :is(button[aria-selected="true"],button[aria-pressed="true"],button.selected,button.active):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface)!important;border-color:var(--nc-border)!important;color:var(--nc-link)!important;box-shadow:0 1px 3px var(--nc-shadow-color)!important;}
+html[data-theme="dark"] :is(.order-status-filters,.service-filter-tabs,.workspace-tabs,.segmented-control,.segmented) :is(button[aria-selected="true"],button[aria-pressed="true"],button.selected,button.active):hover:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface-hover)!important;color:var(--nc-accent-ink)!important;}
+html[data-theme="dark"] :is(.nav-item.active:hover,.settings-nav-item.selected:hover,.settings-nav-item.active:hover,.service-choice.selected:hover,.service-list-row.selected:hover,.side-choice.selected:hover):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-accent-hover)!important;border-color:var(--nc-accent-border)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] :is(.service-choice:hover,.service-list-row:hover,.side-choice:hover,.favorite-services button:hover,.business-profile-photo-picker:hover):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface-hover)!important;border-color:var(--nc-accent-border)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] .order-status-controls .order-pin-button[aria-pressed="true"]:hover:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-warning-bg)!important;border-color:var(--nc-warning-border)!important;color:var(--nc-warning-ink)!important;}
+html[data-theme="dark"] :is(.app-shell .invoice-title .invoice-info:hover,.service-carousel-nav:hover:not(:disabled),.row-actions button:hover,.row-actions>button.action-detail:hover):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-accent-bg)!important;border-color:var(--nc-accent-border)!important;color:var(--nc-link)!important;}
+html[data-theme="dark"] .row-actions>button.action-priority:hover:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-warning-bg)!important;color:var(--nc-warning-ink)!important;}
+html[data-theme="dark"] .row-actions>button.action-copy:hover:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-violet-bg)!important;color:var(--nc-violet-ink)!important;}
+html[data-theme="dark"] :is(.row-actions>button.action-danger:hover,.service-editor-actions .service-delete-button:hover):not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-danger-bg)!important;color:var(--nc-danger-ink)!important;}
+html[data-theme="dark"] :is(input,textarea,select,.service-search-control,.receipt-config-controls .field textarea,.payments-recap-search .service-search-control):hover:not(.receipt-print-root *){border-color:var(--nc-border-hover)!important;}
+
+html[data-theme="dark"] :is(.field input,.field textarea,.field select,.smart-message-form textarea,.smart-dynamic-form input,.smart-dynamic-form select,.manager-search,.service-search-control,.checkout-customer-search,.choice-select-trigger,.search-field,.payments-search,.input-with-icon,.service-search):not(.receipt-print-root *):not(.period-select *){background:var(--nc-input)!important;border-color:var(--nc-border-strong)!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] .period-select .choice-select-trigger:not(.receipt-print-root):not(.receipt-print-root *){background:transparent!important;border:0!important;box-shadow:none!important;color:var(--nc-text)!important;}
+html[data-theme="dark"] :is(input,textarea)::placeholder{color:var(--nc-text-subtle)!important;opacity:1;}
+html[data-theme="dark"] :is(.manager-search,.service-search-control,.search-field,.payments-search,.checkout-customer-search,.input-with-icon,.service-search)>input{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important;}
+html[data-theme="dark"] :is(.side-choice.selected,.side-choice:has(input:checked),.payment-choice label:has(input:checked)){background:var(--nc-accent-bg)!important;color:var(--nc-accent-ink)!important;border-color:var(--nc-accent-border)!important;}
+html[data-theme="dark"] :is(.side-choice.selected,.payment-choice label:has(input:checked)) :is(span,strong){color:inherit!important;}
+html[data-theme="dark"] :is(.text-action,.text-link,.invoice-service-change,.all-services>summary,.item-discount>summary,.customer-actions>summary,.settings-mobile-back):not(.receipt-print-root *){color:var(--nc-link)!important;}
+html[data-theme="dark"] :is(input,textarea,select,.choice-select-trigger):disabled:not(.receipt-print-root *){background:var(--nc-surface-muted)!important;color:var(--nc-text-subtle)!important;border-color:var(--nc-border)!important;}
+
+/* Varian Button berlaku bersama pada seluruh halaman. */
+html[data-theme="dark"] .nc-button[data-variant="default"]{background:var(--nc-action)!important;color:var(--nc-on-action)!important;border-color:var(--nc-action)!important;}
+html[data-theme="dark"] .nc-button[data-variant="default"]:hover:not(:disabled){background:var(--nc-action-hover)!important;}
+html[data-theme="dark"] .nc-button[data-variant="outline"]{background:var(--nc-surface)!important;color:var(--nc-text)!important;border-color:var(--nc-border-strong)!important;}
+html[data-theme="dark"] .nc-button[data-variant="outline"]:hover:not(:disabled){background:var(--nc-surface-raised)!important;border-color:var(--nc-border-hover)!important;color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] :is(.invoice-link,.queue-footer,.business-profile-photo-actions button,.reset-calc){color:var(--nc-link)!important;}
+
+html[data-theme="dark"] .bottom-nav>a.active{color:var(--nc-link)!important;}
+
+html[data-theme="dark"] :is(.brand-mark,.primary-create){background:var(--nc-action)!important;color:var(--nc-on-action)!important;}
+html[data-theme="dark"] .primary-create:hover{background:var(--nc-action-hover)!important;}
+/* Penanda halaman aktif tidak memakai halo pucat legacy sebagai fokus permanen. */
+html[data-theme="dark"] .sidebar .primary-create.active{
+ background:var(--nc-action-hover)!important;
+ box-shadow:inset 0 0 0 1px var(--nc-accent-border)!important;
+}
+html[data-theme="dark"] .sidebar .primary-create:focus-visible{
+ outline:2px solid var(--nc-focus)!important;
+ outline-offset:3px;
+}
+html[data-theme="dark"] .brand>span:not(.brand-mark){color:var(--nc-link)!important;}
+html[data-theme="dark"] :is(.icon-button,.mobile-menu,.mobile-close,.transaction-menu-trigger){color:var(--nc-text-muted)!important;}
+html[data-theme="dark"] :is(.icon-button,.mobile-menu,.mobile-close,.transaction-menu-trigger):hover,
+html[data-theme="dark"] .transaction-menu-trigger[aria-expanded="true"]{background:var(--nc-surface-hover)!important;color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] :is(input[type="checkbox"],input[type="radio"]){accent-color:var(--nc-action);}
+
+html[data-theme="dark"] .pricing-range-summary{color:var(--nc-text)!important;border-color:var(--nc-border-strong)!important;}
+
+html[data-theme="dark"] :is(.checkout-optional-chips>button,.invoice-item-actions button){background:var(--nc-surface-muted)!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
+html[data-theme="dark"] :is(.checkout-optional-chips>button,.invoice-item-actions button):hover{background:var(--nc-surface-hover)!important;color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] .checkout-optional-chips>button[aria-expanded="true"]{background:var(--nc-accent-bg)!important;color:var(--nc-accent-ink)!important;border-color:var(--nc-accent-border)!important;}

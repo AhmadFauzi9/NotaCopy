@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ArrowDown,RefreshCw} from 'lucide-react'
+import {RefreshCw} from 'lucide-react'
 import {invoiceSessionStore} from '../../repositories/InvoiceSessionRepository'
 import {notifyDialog} from '../../platform/appDialog'
 
@@ -38,5 +38,5 @@ export function PullToRefresh({refresh}:{refresh:()=>Promise<boolean>}){
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',cancel)
   return()=>{clearTimeout(timer);document.removeEventListener('touchstart',startTouch);document.removeEventListener('touchmove',move);document.removeEventListener('touchend',end);document.removeEventListener('touchcancel',cancel)}
  },[])
- return distance>0||busy||message?<div className="pull-refresh" role="status" style={{transform:`translateX(-50%) translateY(${Math.min(distance,40)}px)`}}>{busy?<RefreshCw size={16} className="animate-spin"/>:<ArrowDown size={16}/>}<span>{busy?'Memuat data…':message|| (distance>=65?'Lepaskan untuk memperbarui':'Tarik untuk memperbarui')}</span></div>:null
+ return distance>0||busy||message?<div className="pull-refresh" role="status" style={{transform:`translateX(-50%) translateY(${Math.min(distance,40)}px)`}}><RefreshCw size={18} className={busy?'animate-spin':undefined} style={!busy?{transform:`rotate(${distance*3}deg)`}:undefined}/><span className="sr-only">{busy?'Memuat data':message||'Perbarui data'}</span></div>:null
 }

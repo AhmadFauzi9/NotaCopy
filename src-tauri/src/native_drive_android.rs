@@ -36,9 +36,19 @@ pub async fn disconnect(app: &AppHandle) -> Result<(), String> {
     call(app, "disconnect", json!({})).await?;
     Ok(())
 }
-pub async fn bind(app: &AppHandle, email: &str) -> Result<(), String> {
-    call(app, "bindAccount", json!({"email":email})).await?;
-    Ok(())
+pub async fn clear_access(app:&AppHandle)->Result<(),String>{call(app,"clearAccessToken",json!({})).await?;Ok(())}
+pub async fn bind_attempt(app:&AppHandle,email:&str,id:&str)->Result<(),String>{
+    call(app,"bindAccount",json!({"email":email,"attemptId":id})).await?; Ok(())
+}
+pub async fn cancel_attempt(app:&AppHandle,id:&str)->Result<(),String>{
+    tokio::time::timeout(Duration::from_secs(5),call(app,"cancelAuthorization",json!({"attemptId":id}))).await
+        .map_err(|_|"Pembatalan izin Google belum selesai.".to_string())??; Ok(())
+}
+pub async fn authorize_attempt(app:&AppHandle,id:&str)->Result<Session,String>{
+    #[derive(Deserialize)] struct Access {access:String}
+    let result=app.state::<AndroidAuth>().0.run_mobile_plugin_async::<Access>("authorize",json!({"interactive":true,"attemptId":id})).await.map_err(|error|error.to_string())?;
+    if result.access.is_empty(){return Err("Izin Google belum tersedia.".into());}
+    Ok(Session{access:result.access})
 }
 pub async fn authorize(app: &AppHandle, interactive: bool) -> Result<Session, String> {
     #[derive(Deserialize)]

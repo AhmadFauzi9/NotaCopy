@@ -16,9 +16,6 @@ pub async fn apply(pool: &SqlitePool, id: &str, action: Action) -> Result<(), St
             .await
             .map_err(|e| e.to_string())?;
     let (draft, deleted) = stored.ok_or("Transaksi tidak ditemukan.")?;
-    if draft != 0 {
-        return Err("Gunakan Hapus draft untuk nota draft.".into());
-    }
     let raw: String = sqlx::query_scalar("SELECT value_json FROM app_settings WHERE key = ?")
         .bind(format!("transaction:{id}"))
         .fetch_one(&mut *tx)
@@ -36,24 +33,26 @@ pub async fn apply(pool: &SqlitePool, id: &str, action: Action) -> Result<(), St
         .as_array()
         .is_some_and(|rows| rows.iter().any(|p| p["cancelled"].as_bool() != Some(true)));
     if !matches!(&action, Action::Restore) && (active > 0 || json_active) {
-        return Err("Batalkan pembayaran aktif terlebih dahulu.".into());
+        return Err("Nota memiliki pembayaran aktif. Tidak dapat dipindahkan ke Tempat Sampah. Pengembalian uang nyata belum didukung.".into());
     }
     let now: String = sqlx::query_scalar("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now')")
         .fetch_one(&mut *tx)
         .await
         .map_err(|e| e.to_string())?;
-    sqlx::query("INSERT INTO issued_invoice_numbers(invoice_number,transaction_id,issued_at) SELECT invoice_number,id,created_at FROM transactions WHERE id = ? ON CONFLICT(invoice_number) DO NOTHING").bind(id).execute(&mut *tx).await.map_err(|e|e.to_string())?;
+    sqlx::query("INSERT INTO issued_invoice_numbers(invoice_number,transaction_id,issued_at) SELECT invoice_number,id,created_at FROM transactions WHERE id = ? AND is_draft=0 ON CONFLICT(invoice_number) DO NOTHING").bind(id).execute(&mut *tx).await.map_err(|e|e.to_string())?;
     let (kind, description) = match action {
         Action::Purge(confirmation) => {
+            let count:i64=sqlx::query_scalar("SELECT COUNT(*) FROM payments WHERE transaction_id=?").bind(id).fetch_one(&mut *tx).await.map_err(|e|e.to_string())?;
+            if draft==0||count>0||data["payments"].as_array().is_some_and(|ps|!ps.is_empty()){return Err("Hapus permanen hanya untuk draft tanpa riwayat pembayaran.".into())}
             if deleted.is_none() {
                 return Err("Transaksi harus berada di Tempat Sampah.".into());
             }
             if confirmation != id {
                 return Err("Nomor nota tidak cocok.".into());
             }
-            sqlx::query("UPDATE issued_invoice_numbers SET purged_at = ? WHERE transaction_id = ?")
-                .bind(&now)
-                .bind(id)
+            sqlx::query("INSERT INTO app_settings(value_json,key,updated_at) VALUES (?,?,datetime('now')) ON CONFLICT(key) DO NOTHING")
+                .bind(json!(now).to_string())
+                .bind(format!("purged_draft:{id}"))
                 .execute(&mut *tx)
                 .await
                 .map_err(|e| e.to_string())?;
@@ -84,6 +83,7 @@ pub async fn apply(pool: &SqlitePool, id: &str, action: Action) -> Result<(), St
             let reason = reason
                 .filter(|r| !r.trim().is_empty())
                 .map(|r| r.trim().to_owned());
+            if draft==0&&reason.is_none(){return Err("Alasan penghapusan nota final wajib diisi.".into())}
             if reason.as_ref().is_some_and(|r| r.len() > 2000) {
                 return Err("Alasan maksimal 2000 karakter.".into());
             }

@@ -1,0 +1,12 @@
+.drive-schedule{margin-block:1rem;padding:1rem;border:1px solid var(--border,#dbe3ee);border-radius:12px;background:var(--card,#fff);display:grid;gap:12px;min-width:0}
+.drive-schedule-heading,.drive-schedule-enable{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drive-schedule-heading small{color:#64748b}
+.drive-schedule-enable input{width:18px;height:18px;accent-color:#2563eb}
+.drive-schedule-fields{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.drive-schedule-fields>label{flex:1 1 130px;min-width:0;display:grid;gap:6px}
+.drive-schedule-fields input[type=time]{border:1px solid #d5dfef;background:transparent;border-radius:8px;min-height:42px;padding:8px 12px;width:100%;box-sizing:border-box;color:inherit}
+.drive-schedule-fields input:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.drive-schedule-summary{display:grid;gap:5px;font-size:13px;padding:12px;background:#f3f7fd;border-radius:9px;overflow-wrap:anywhere}
+.drive-schedule-summary strong{display:flex;align-items:center;gap:5px}
+.drive-schedule>small{color:#64748b}
+@media(max-width:480px){.drive-schedule{padding:12px}.drive-schedule-fields>button{flex:1 1 100%}}

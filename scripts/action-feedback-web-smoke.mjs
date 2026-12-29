@@ -14,7 +14,7 @@ try{
   await notices.getByText('Akun Google berhasil terhubung.',{exact:true}).waitFor()
   await panel.getByRole('button',{name:'Backup Sekarang',exact:true}).click()
   await notices.getByText('Backup berhasil diunggah dan diperiksa. Data cadangan siap digunakan.',{exact:true}).waitFor()
-  assert.match(await panel.innerText(),/NotaCopy-QA-2026-12-28_\d{2}-\d{2}-\d{2}[+-]\d{4}-contoh-1\.notacopy/)
+  assert.match(await panel.innerText(),/NotaCopy_2026-12-28_\d{2}-\d{2}-\d{2}-\d{3}\.notacopy/)
   await page.screenshot({path:`${directory}/backup-${width}.png`,fullPage:true})
   const contained=await notices.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1})
   assert.ok(contained)

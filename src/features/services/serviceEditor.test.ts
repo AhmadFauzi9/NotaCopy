@@ -37,15 +37,15 @@ describe('Editor layanan terpisah',()=>{
  it('batas akhir mengisi awal berikutnya tanpa mengubah harga atau batas akhir lain',()=>{
   const original=initialWholesaleRanges(true,330,400),next=changeWholesaleRange(original,0,{maximumQuantity:99})
   expect(next[1]!.minimumQuantity).toBe(100)
-  expect(next[1]!.maximumQuantity).toBe(500)
+  expect(next[1]!.maximumQuantity).toBeNull()
   expect(Number.isNaN(next[1]!.price)).toBe(true)
   expect(original[1]!.minimumQuantity).toBe(101)
-  expect(changeWholesaleRange(next,1,{maximumQuantity:499})[2]!.minimumQuantity).toBe(500)
+  expect(changeWholesaleRange(next,1,{maximumQuantity:499})).toHaveLength(2)
   expect(changeWholesaleRange(next,0,{maximumQuantity:Number.NaN})[1]!.minimumQuantity).toBe(100)
  })
  it('template rentang baru kosong dan tidak menjadi tarif nol tersimpan',()=>{
   const tiers=initialWholesaleRanges(true)
-  expect(tiers.map(t=>[t.minimumQuantity,t.maximumQuantity])).toEqual([[1,100],[101,500],[501,null]])
+  expect(tiers.map(t=>[t.minimumQuantity,t.maximumQuantity])).toEqual([[1,100],[101,null]])
   expect(tiers.every(t=>Number.isNaN(t.price)&&Number.isNaN(t.duplexPrice))).toBe(true)
   const another=initialWholesaleRanges(false)
   tiers[0]!.price=330
@@ -74,7 +74,7 @@ describe('Editor layanan terpisah',()=>{
   expect(newEditorService([]).id).not.toBe(service.id)
  })
  it('kode layanan baru tidak bertabrakan dengan kode yang sudah tersedia',()=>{
-  const list=[{...base,code:'CUS-3'},{...base,id:'two',code:'CUS-4'}]
-  expect(newEditorService(list).code).toBe('CUS-5')
+  const list=[{...base,code:'FC'},{...base,id:'two',code:'fc-2'}]
+  expect(newEditorService(list).code).toBe('FC-3')
  })
 })

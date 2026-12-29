@@ -26,7 +26,7 @@ describe('Regresi edit dan duplikat nota Android',()=>{
   const before=structuredClone(note),a=duplicateAsDraft(note),b=duplicateAsDraft(note)
   expect(new Set([note.items[0]!.id,a.items[0]!.id,b.items[0]!.id]).size).toBe(3)
   expect(new Set([note.id,a.id,b.id]).size).toBe(3)
-  expect(a).toMatchObject({draft:true,payments:[],status:'Selesai',items:[{itemName:'LJK v2',quantity:4,price:250}]})
+  expect(a).toMatchObject({draft:true,payments:[],status:'Menunggu',items:[{itemName:'LJK v2',quantity:4,price:250}]})
   expect(note).toEqual(before)
  })
  it('konteks editor duplikat mengacu ID baris baru dan tidak memakai usulan chat lama',()=>{
@@ -48,14 +48,14 @@ describe('Regresi edit dan duplikat nota Android',()=>{
   const item={...fresh(),sidedness:'duplex' as const,quantity:'0',doubleQuantity:'432'}
   expect(changeItemPages(item,'2')).toMatchObject({copies:'432'})
  })
- it('pelunasan setelah total bertambah mempertahankan riwayat lama dan hanya menambah selisih',()=>{
+ it('edit final tidak mencatat pelunasan meskipun diminta nilai lebih besar',()=>{
   const updated={...note,items:[{...note.items[0]!,quantity:6}],payments:paymentsAfterEdit(note,1500,1500,'Transfer','new','now')}
-  expect(updated.payments).toEqual([...note.payments,{id:'new',amount:500,date:'now',method:'Transfer'}]);expect(debt(updated)).toBe(0)
+  expect(updated.payments).toEqual(note.payments);expect(debt(updated)).toBe(500)
   expect(note.payments).toHaveLength(1)
  })
  it('bayar nanti dan bayar sebagian tetap mempertahankan pembayaran terdahulu',()=>{
   expect(paymentsAfterEdit(note,1000,1500,'Tunai','new','now')).toEqual(note.payments)
-  expect(paid({...note,payments:paymentsAfterEdit(note,1200,1500,'Tunai','new','now')})).toBe(1200)
+  expect(paid({...note,payments:paymentsAfterEdit(note,1200,1500,'Tunai','new','now')})).toBe(1000)
  })
  it('input awal lembar 1 dan halaman 0 menghasilkan satu lembar',()=>{
   const item=fresh('qa','A4')

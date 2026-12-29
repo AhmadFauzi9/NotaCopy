@@ -1,3 +1,4 @@
+import {useBackLayer} from '../../components/ui/useBackLayer'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { useState } from 'react'
 import { Button } from '../../components/ui/button'
@@ -24,6 +25,7 @@ export function WholesaleRangeControl({ minimum, maximum, last, index, onChange 
     }
     setOpen(value)
   }
+  useBackLayer(open,()=>changeOpen(false))
   const apply = () => {
     const min = Number(start), max = Number(end)
     if (!start.trim() || !Number.isSafeInteger(min) || min < 1) { setError('Isi jumlah awal minimal 1.'); return }

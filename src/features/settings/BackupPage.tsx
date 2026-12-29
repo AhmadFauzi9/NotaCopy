@@ -1,8 +1,10 @@
+import {LocalBackupHistory,type BackupItem} from './LocalBackupHistory'
 import {feedback,rememberRestoreFeedback} from '../../platform/feedback'
 import {backupFileName} from '../../domain/backupFileName'
 import { AppSelect } from '../../components/ui/app-select'
 import {RestoreMergePreview} from './RestoreMergePreview'
 import {AndroidDrivePreview} from './AndroidDrivePreview'
+import {DriveSchedulerPreview} from './DriveSchedulerPreview'
 import {driveBrowserEnabled} from '../../platform/googleDriveBackup'
 import {GoogleDriveBackupPanel} from './GoogleDriveBackupPanel'
 import {NativeDriveBackupPanel} from './NativeDriveBackupPanel'
@@ -12,8 +14,9 @@ import { confirmDialog } from '../../platform/appDialog'
 import { useCallback, useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { open, save } from '@tauri-apps/plugin-dialog'
-import { AlertCircle, CheckCircle2, Clock3, FolderOpen, HardDriveDownload, RotateCcw } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FolderOpen, HardDriveDownload, RotateCcw } from 'lucide-react'
 import { Button } from '../../components/ui/button'
+import { InfoHint } from '../../components/ui/info-hint'
 import { useDemo } from '../../state/demo-context'
 import { dateTime } from '../../lib/format'
 
@@ -24,7 +27,7 @@ type BackupConfig = {
   lastAutomaticAt?: number | null
   lastBackup?: { path?: string; bytes?: number; createdAtUnix?: number; kind?: string; message?: string } | null
 }
-type BackupItem = { path: string; name: string; bytes: number; modifiedAtUnix: number | null; automatic: boolean; safety: boolean; valid: boolean }
+
 
 const defaultConfig: BackupConfig = { directory: null, schedule: 'off', retention: 7, lastAutomaticAt: null, lastBackup: null }
 const dateLabel = (seconds?: number | null) => seconds ? dateTime(new Date(seconds * 1000).toISOString()) : 'Belum ada'
@@ -95,6 +98,12 @@ export function BackupPage() {
     finally { setBusy(false) }
   }
 
+  const deleteBackup=async(item:BackupItem)=>{
+    if(!await confirmDialog('Hapus backup lokal?',item.name+' akan dihapus dari penyimpanan. Nota dan data aplikasi tidak dihapus.','Hapus backup'))return
+    setBusy(true);feedback.pending('Menghapus backup lokal.','local-backup')
+    try{const result=await invoke<{metadataRemoved:boolean}>('delete_local_backup',{path:item.path,confirmed:true});setItems(current=>current.filter(old=>old.path!==item.path));feedback.success('Backup lokal berhasil dihapus.','local-backup');if(!result.metadataRemoved)feedback.warning('Backup terhapus, tetapi file metadata belum dapat dibersihkan.','backup-history')}
+    catch(reason){feedback.error(String(reason),'local-backup')}finally{setBusy(false)}
+  }
   const restoreBackup = async () => {
     if (!native) return
     const extension = android ? 'notacopy' : 'sqlite'
@@ -113,11 +122,11 @@ export function BackupPage() {
     finally { setBusy(false) }
   }
 
+  if(!native&&import.meta.env.DEV&&new URLSearchParams(window.location.search).get('drivePreview')==='scheduler')return <main className="settings-detail-content backup-settings"><DriveSchedulerPreview/></main>
   if(!native&&import.meta.env.DEV&&new URLSearchParams(window.location.search).get('drivePreview')==='android')return <main className="settings-detail-content backup-settings"><AndroidDrivePreview/></main>
   if(nativeDrive&&!android)return <main className="settings-detail-content backup-settings"><NativeDriveBackupPanel/></main>
   return <main className="settings-detail-content backup-settings">
     {nativeDrive&&android&&<NativeDriveBackupPanel platform="Android"/>}
-    <p>{!native ? 'Lihat pengaturan cadangan yang tersedia di aplikasi NotaCopy.' : android ? 'Cadangan otomatis tersimpan di penyimpanan aplikasi. Cadangkan sekarang untuk mengekspor file ke lokasi pilihan Android.' : 'Simpan salinan data NotaCopy di folder pilihan Anda. Cadangan otomatis berjalan saat aplikasi terbuka.'}</p>
     {!native && <div className="settings-inline-notice" role="note">Mode browser QA · cadangan SQLite lokal dan pemulihan dinonaktifkan.{driveBrowserEnabled?' Google Drive di bawah memakai snapshot JSON data demo browser.':' Google Drive browser QA belum diaktifkan pada konfigurasi development.'}</div>}
     {!native&&import.meta.env.DEV&&<RestoreMergePreview/>}
     {!native&&driveBrowserEnabled&&<GoogleDriveBackupPanel/>}
@@ -131,27 +140,24 @@ export function BackupPage() {
 
     <div className="backup-settings-grid">
       <section className="backup-setting-section">
-        <h4>Lokasi penyimpanan</h4>
+        <div className="flex items-center justify-between gap-2"><h4>Lokasi penyimpanan</h4><InfoHint title="Lokasi penyimpanan" message={!native ? 'Cadangan lokal tersedia pada aplikasi NotaCopy.' : android ? 'Cadangan otomatis tersimpan di penyimpanan internal aplikasi. Gunakan Cadangkan sekarang untuk mengekspor file ke lokasi pilihan Android.' : 'Simpan salinan data NotaCopy di folder pilihan Anda. Cadangan otomatis berjalan saat aplikasi terbuka.'}/></div>
         <p>{android ? 'Penyimpanan internal NotaCopy' : config.directory ?? 'Belum dipilih'}</p>
         {!android && <Button variant="outline" disabled={!native || busy} onClick={() => void handleDialogTask(chooseDirectory)}><FolderOpen size={16}/>Pilih folder</Button>}
       </section>
       <section className="backup-setting-section">
-        <h4>Cadangan otomatis</h4>
+        <div className="flex items-center justify-between gap-2"><h4>Cadangan otomatis</h4><InfoHint title="Cadangan otomatis" message="Cadangan otomatis menyimpan jumlah file terakhir sesuai pilihan. Cadangan manual dan cadangan pengaman tidak dihapus otomatis."/></div>
         <label className="field"><span>Jadwal</span><AppSelect disabled={!native || busy} value={config.schedule} onChange={event => void saveConfig({ ...config, schedule: event.target.value as BackupConfig['schedule'] })}><option value="off">Nonaktif</option><option value="daily">Setiap 24 jam</option><option value="weekly">Setiap 7 hari</option></AppSelect></label>
         <label className="field"><span>Simpan cadangan otomatis</span><AppSelect disabled={!native || busy} value={config.retention} onChange={event => void saveConfig({ ...config, retention: Number(event.target.value) })}>{[3, 5, 7, 10, 14, 30].map(count => <option key={count} value={count}>{count} file terakhir</option>)}</AppSelect></label>
-        <small>Cadangan manual dan cadangan pengaman tidak dihapus otomatis.</small>
       </section>
     </div>
 
     <div className="backup-primary-actions"><Button disabled={!native || busy} onClick={() => void handleDialogTask(createBackup)}><HardDriveDownload size={16}/>Cadangkan sekarang</Button><Button variant="outline" disabled={!native || busy} onClick={() => void handleDialogTask(restoreBackup)}><RotateCcw size={16}/>Pulihkan data</Button></div>
-    <small className="backup-manifest-note">{android ? 'File .notacopy berisi database dan metadata pemeriksaan dalam satu file.' : 'Simpan file .sqlite bersama file .notacopy.json dengan nama yang sama.'}</small>
 
     <section className="backup-history-section">
-      <div className="backup-history-heading"><div><h4>Riwayat cadangan</h4><p>{items.length} file {android ? 'di penyimpanan aplikasi' : 'pada folder terpilih'}</p></div><Button variant="outline" disabled={!native || busy} onClick={() => void refresh().then(()=>feedback.success('Riwayat cadangan diperbarui.','backup-history')).catch(reason=>feedback.error(`Riwayat gagal dimuat: ${String(reason)}`,'backup-history'))}>Muat ulang</Button></div>
+      <div className="backup-history-heading"><div><div className="flex items-center gap-1.5"><h4>Riwayat cadangan</h4><InfoHint title="Format file cadangan" message={android ? 'File .notacopy berisi database dan metadata pemeriksaan dalam satu file.' : 'Simpan file .sqlite bersama file .notacopy.json dengan nama yang sama.'}/></div><p>{items.length} file {android ? 'di penyimpanan aplikasi' : 'pada folder terpilih'}</p></div><Button variant="outline" disabled={!native || busy} onClick={() => void refresh().then(()=>feedback.success('Riwayat cadangan diperbarui.','backup-history')).catch(reason=>feedback.error(`Riwayat gagal dimuat: ${String(reason)}`,'backup-history'))}>Muat ulang</Button></div>
       {!config.directory && <p className="backup-empty">{native ? 'Pilih folder untuk melihat riwayat dan mengaktifkan jadwal otomatis.' : 'Riwayat cadangan tersedia pada aplikasi NotaCopy.'}</p>}
       {config.directory && items.length === 0 && <p className="backup-empty">Belum ada file cadangan di folder ini.</p>}
-      {items.length > 0 && <div className="backup-history-list">{items.map(item => <article className="backup-history-row" key={item.path}><span className={`backup-file-state ${item.valid ? 'valid' : 'invalid'}`}>{item.valid ? <CheckCircle2 size={16}/> : <AlertCircle size={16}/>}</span><div><strong>{item.name}</strong><small><Clock3 size={13}/>{dateLabel(item.modifiedAtUnix)} · {item.automatic ? 'Otomatis' : item.safety ? 'Pengaman' : 'Manual'}</small>{!item.valid && <small className="backup-invalid-note">Manifest tidak cocok atau tidak ada</small>}</div><span>{sizeLabel(item.bytes)}</span></article>)}</div>}
+      {items.length>0&&<LocalBackupHistory items={items} busy={busy} onDelete={item=>void deleteBackup(item)}/>}
     </section>
-    {(native||!driveBrowserEnabled)&&<p className="backup-drive-note">Google Drive hanya tersedia untuk Browser QA development pada Phase 08. Integrasi native belum diaktifkan.</p>}
   </main>
 }

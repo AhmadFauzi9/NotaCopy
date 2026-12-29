@@ -111,9 +111,11 @@ export function DemoProvider({ repository, catalogRepository = fallbackCatalog, 
     try { const next = await operation(); setTransactions(next); setError(''); feedback.success(message,'transaction-lifecycle'); return true }
     catch (reason) { setError(`Transaksi gagal diperbarui: ${String(reason)}`); return false }
   }
+  const addPayment=(request:import('../domain/transactionPolicy').AddPaymentRequest)=>lifecycle(()=>repository.addPayment(request),'Pembayaran berhasil disimpan.')
+  const cancelPayment=(request:import('../domain/transactionPolicy').CancelPaymentRequest)=>lifecycle(()=>repository.cancelPayment(request),'Pembayaran dibatalkan; riwayat tetap tersimpan.')
   const moveToTrash = (id: string, reason?: string) => lifecycle(() => repository.moveToTrash(id, reason),'Nota dipindahkan ke Tempat Sampah.')
   const restoreFromTrash = (id: string) => lifecycle(() => repository.restoreFromTrash(id),'Nota berhasil dikembalikan dari Tempat Sampah.')
   const purgeFromTrash = (id: string, confirmation: string) => lifecycle(() => repository.purgeFromTrash(id, confirmation),'Nota berhasil dihapus permanen.')
 
-  return <DemoContext.Provider value={{ transactions, customers, services: catalog.services, paperSizes: catalog.paperSizes, settings, loading, error, native, reportError: setError, refresh, updateCatalog, updateSettings, saveCustomer, deactivateCustomer, reset, save, saveAndGet, removeDraft, moveToTrash, restoreFromTrash, purgeFromTrash }}>{children}</DemoContext.Provider>
+  return <DemoContext.Provider value={{ addPayment,cancelPayment,transactions, customers, services: catalog.services, paperSizes: catalog.paperSizes, settings, loading, error, native, reportError: setError, refresh, updateCatalog, updateSettings, saveCustomer, deactivateCustomer, reset, save, saveAndGet, removeDraft, moveToTrash, restoreFromTrash, purgeFromTrash }}>{children}</DemoContext.Provider>
 }

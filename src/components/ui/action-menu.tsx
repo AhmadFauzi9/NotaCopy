@@ -1,3 +1,4 @@
+import {useBackLayer} from './useBackLayer'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { EllipsisVertical } from 'lucide-react'
@@ -5,6 +6,7 @@ import { EllipsisVertical } from 'lucide-react'
 export interface ActionMenuItem { label: string; icon: ReactNode; action: () => void; danger?: boolean; separator?: boolean }
 export function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }) {
   const [open, setOpen] = useState(false)
+  useBackLayer(open,()=>setOpen(false))
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const positionPanel = () => {

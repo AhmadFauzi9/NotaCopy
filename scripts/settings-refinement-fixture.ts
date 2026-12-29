@@ -1,0 +1,6 @@
+export {createElement} from 'react'
+export {createRoot} from 'react-dom/client'
+export {LocalBackupHistory} from '../src/features/settings/LocalBackupHistory'
+export {PreferenceSettingsPage} from '../src/features/settings/PersistentPreferences'
+export {DemoContext} from '../src/state/demo-context'
+export {demoSettings} from '../src/domain/defaultSettings'
