@@ -441,13 +441,13 @@ Gunakan layanan uji **QA-TEST-A4**, satu sisi **Rp300**, dua sisi **Rp500**, uku
 1. Jika ada contoh nota Desember100.000, DP Desember30.000, pelunasan Januari70.000, buka Laporan periode Desember lalu Januari.
 2. Pembayaran diterima harus mengikuti tanggal pembayaran:30.000 Desember,70.000 Januari. Rasio Pelunasan Transaksi memakai kelompok nota berdasarkan tanggal nota dan keadaan pelunasan terkini.
 3. Ekspor laporan bila tersedia; cocokkan angka dengan definisi di atas. Jika belum mempunyai data lintas bulan, tandai bagian ini BELUM DIUJI; regresi otomatis tetap dilaporkan terpisah.
-4. Untuk draft purge: buat draft QA D, buat backup yang masih memuat D, lalu Buang ke Sampah dan Hapus permanen draft D dengan konfirmasi yang diminta.
-5. Pulihkan backup tersebut memakai restore merge. Draft D yang memiliki bukti purge dari versi baru tidak boleh hidup kembali.
+4. Untuk draft yang dihapus permanen: buat draft QA D, buat backup yang masih memuat D, lalu Buang ke Sampah dan Hapus permanen draft D dengan konfirmasi yang diminta.
+5. Pulihkan backup tersebut memakai restore merge. Draft D yang memiliki penanda penghapusan permanen dari versi baru tidak boleh hidup kembali.
 6. Ulangi restore: tidak boleh menggandakan rekaman. Nota final tidak boleh mempunyai Hapus permanen.
 
-**Hasil yang benar:** periode laporan konsisten dan bukti purge dihormati. Draft yang dihapus oleh versi sangat lama tanpa penanda penghapusan tidak dapat dikenali secara pasti; laporkan asal versinya. Konkurensi simpan nota saat snapshot/upload **tidak perlu dipaksakan lewat UI** karena sudah mempunyai empat skenario otomatis deterministik pada engine host Windows.
+**Hasil yang benar:** periode laporan konsisten dan penanda penghapusan permanen dihormati. Draft yang dihapus oleh versi sangat lama tanpa penanda penghapusan tidak dapat dikenali secara pasti; laporkan asal versinya. Konkurensi simpan nota saat snapshot/upload **tidak perlu dipaksakan lewat UI** karena sudah mempunyai empat skenario otomatis deterministik pada engine host Windows.
 
-**Hasil laporan:** PASS / FAIL / BELUM DIUJI. **Hasil purge/restore:** PASS / FAIL / BELUM DIUJI. **Catatan:** ______
+**Hasil laporan:** PASS / FAIL / BELUM DIUJI. **Hasil hapus permanen/pemulihan:** PASS / FAIL / BELUM DIUJI. **Catatan:** ______
 
 ## E. Cara mengirim hasil
 

@@ -1,0 +1,67 @@
+{
+  "createdAt": "2026-12-29T16:06:35.126Z",
+  "qaVersion": "0.1.5",
+  "androidVersionCode": 1006,
+  "sourceCommit": "eb596ed13d8da95e771b2de152b7de8697825164",
+  "sourceFilesSha256": "source-input-sha256.json",
+  "frontendAsset": "index-Bhm1kZK7.js",
+  "artifacts": {
+    "windows": {
+      "file": "NotaCopy-Drive-QA-0.1.5-Windows-x64-setup.exe",
+      "version": "0.1.5",
+      "identifier": "id.notacopy.driveqa",
+      "architecture": "x64",
+      "authenticode": "NotSigned",
+      "bytes": 4798909,
+      "sha256": "7FCE716BEB40C84B6A8B2A1006AF0596DCB6F69FE7F69191599A144FA2707F5F"
+    },
+    "android": {
+      "file": "NotaCopy-Drive-QA-0.1.5-Android-arm64-code1006.apk",
+      "version": "0.1.5",
+      "versionCode": 1006,
+      "identifier": "id.notacopy.app.goal04qa",
+      "architecture": "ARM64",
+      "certificateSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A",
+      "bytes": 16705014,
+      "sha256": "91B3A3C15B603961AE5EB67FEDF7CC1524A9FBD7ACE55E5DF1AB039213B0FF27"
+    }
+  },
+  "automated": {
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "vitest": "393 PASS / 53 files",
+    "rustHostWindowsX64": "67 PASS / 1 Credential Manager ignored",
+    "concurrency": "4 PASS shared Rust engine on host Windows, isolated SQLite",
+    "browserBusiness": "PASS 320/399/768/1440 light; 399/1440 dark",
+    "browserOAuth": "PASS mock Windows/Android adapters 399/768/1440",
+    "smartInputColors": "20 PASS browser states",
+    "priceOverride": "4 PASS browser variants",
+    "settings": "PASS browser with mocked native printer list",
+    "nativePackaging": "PASS Windows x64 + Android ARM64"
+  },
+  "manualNative": "NOT VERIFIED; use 41 rows in manual CSV",
+  "productionIdentityChanged": false,
+  "resetOrUninstallPerformed": false,
+  "realGoogleAccountUsedForThisBuild": false,
+  "physicalPrinterVerified": false,
+  "warnings": [
+    "Windows installer unsigned; OS reputation warnings may remain",
+    "Android QA uses existing QA/debug signing identity; not a production package",
+    "Installed native update, real OAuth, physical print/margins and Android touch require manual results",
+    "Current development server may keep old version until restart; frozen packaged version is 0.1.5",
+    "Legacy permanently deleted drafts without tombstones cannot be identified retrospectively"
+  ],
+  "packageVerification": {
+    "windowsVersion": "0.1.5",
+    "androidVersion": "0.1.5",
+    "androidVersionCode": 1006,
+    "signature": "PASS",
+    "zipAlignment16KB": "PASS",
+    "elfAlignment16KB": "PASS",
+    "nativeDrive": "PASS",
+    "tlsJni": "PASS",
+    "privateFileNames": "NONE",
+    "matchingFrozenFrontend": "PASS",
+    "sourceInputsUnchanged": 273
+  }
+}

@@ -4,7 +4,7 @@
 
 Paket QA Windows x64 dan Android ARM64 menggunakan source terbaru setelah QA0.1.4. Android versionCode naik dari1005 menjadi1006. Identitas Windows `id.notacopy.driveqa`, Android `id.notacopy.app.goal04qa`, dan sertifikat Android QA dipertahankan. Versi/identitas production tidak diubah. Tidak menjalankan installer, uninstall, reset database, atau login Google nyata untuk membuat delivery ini.
 
-Folder hasil: `src-tauri/target/qa-delivery/qa-0.1.5-2026-12-29/`. Keberadaan paket terverifikasi dicatat pada manifest setelah build selesai. Source, panduan dan manifest masuk GitHub; EXE/APK dan bukti QA tetap di folder lokal, tidak dimasukkan sebagai source Git.
+Folder hasil: `src-tauri/target/qa-delivery/qa-0.1.5-2026-12-29/`. Kedua paket telah berhasil dibangun dan diperiksa. Source, panduan dan manifest masuk GitHub; EXE/APK dan bukti QA tetap di folder lokal, tidak dimasukkan sebagai source Git.
 
 ## Perubahan yang ikut dibawa
 
@@ -31,7 +31,12 @@ Tidak menambah scheduler background, Task Scheduler, WorkManager, licensing, AI,
 - Browser OAuth: adapter uji Windows/Android,399/768/1440, PASS. Tidak memakai akun Google nyata.
 - Smart Input:20 pemeriksaan keadaan terang/gelap; editor tarif4 varian, PASS. Perbandingan CSS menjaga layout/mode terang.
 - Pemilihan printer dalam browser memakai daftar contoh; tes Win32 host membaca printer nyata tanpa mencetak. Pengujian cetak fisik dan margin tetap belum diverifikasi.
-- Hasil pengaturan lengkap, packaging, signature, alignment16KB dan kecocokan frontend di kedua paket dicatat pada manifest/log delivery setelah selesai.
+- Pengaturan, riwayat cadangan dan printer mock, serta alur kartu layanan: PASS320/399/768/1440.
+- Windows x64 NSIS0.1.5: PASS build dan pemeriksaan versi internal/aset frontend. Ukuran4.798.909byte; unsigned.
+- Android ARM64 versi0.1.5/code1006: PASS package QA, sertifikat lama, signature, alignment ZIP dan ELF16KB, JNI TLS, nativeDrive, aset frontend. Ukuran16.705.014byte; tidak ditemukan nama file data/config privat di APK.
+- Aset frontend bersama `index-Bhm1kZK7.js`;273 hash input source tetap sejak pembekuan. Source build adalah commit `eb596ed`; commit dokumentasi berikutnya hanya mencatat hasil delivery/harness.
+
+Percobaan Android awal gagal karena sandbox tidak boleh menjalankan clang NDK. Build yang sama diulang dengan izin eksekusi sesuai dan berhasil, tanpa pemasangan toolchain baru. Log awal dan authorized disimpan terpisah. Warning fungsi Rust tidak dipakai, Java source/target8 dan ukuran chunk frontend existing tidak dihilangkan dengan mematikan pemeriksaan.
 
 Skrip pengaturan diperbarui karena masih mengharapkan footer lama. Fixture pengujian memakai ekspor tunggal agar provider/komponen tidak berasal dari instance modul Vite berbeda. Pemeriksaan versi web development dapat memakai `NOTACOPY_QA_EXPECTED_VERSION`; versi yang benar-benar terkemas diverifikasi pada delivery. Ini perubahan harness pengujian, bukan perubahan alur aplikasi.
 
@@ -51,4 +56,4 @@ Skrip pengaturan diperbarui karena masih mengharapkan footer lama. Fixture pengu
 
 Baca [panduan langkah demi langkah](UJI_NOTACOPY_QA_0_1_5.md), lalu isi [CSV hasil](HASIL_NOTACOPY_QA_0_1_5.csv). Terdapat21 skenario,41 baris perangkat. Kolom hasil awal semuanya BELUM DIUJI. Panduan memprioritaskan tampilan dan pengaturan terbaru serta memisahkan skenario lanjutan.
 
-SHA-256 dan ukuran file tersedia pada `QA_0_1_5_MANIFEST.json` serta `SHA256SUMS_QA_0_1_5.txt` setelah packaging selesai. Pemeriksaan yang masih memerlukan perangkat tidak ditandai PASS hanya karena kompilasi berhasil.
+SHA-256 dan ukuran file tersedia pada [manifest](QA_0_1_5_MANIFEST.json) serta [daftar checksum](SHA256SUMS_QA_0_1_5.txt). Pemeriksaan yang masih memerlukan perangkat tidak ditandai PASS hanya karena kompilasi berhasil.
