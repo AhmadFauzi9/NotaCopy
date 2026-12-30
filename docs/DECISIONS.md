@@ -1,4 +1,16 @@
+> **Keputusan warna terbaru (30 Desember 2026):** atas permintaan pemilik produk, pewarnaan ulang V3 dibatalkan. Warna kembali mengikuti tema Antigravity sebelum V3. Pilihan tindakan, ikon, layout, target sentuh dan dialog pembayaran bersama tetap dipertahankan. Ketentuan palet `--act-*`, larangan transparan global dan hasil audit palet V3 di bawah merupakan riwayat, bukan syarat warna aktif. Lihat [pengembalian warna](PENGEMBALIAN_WARNA_QA_0_1_9.md).
+
+## Keputusan aktif ? Action System & UX Consistency V3, QA0.1.9 web
+
+Arahan pengguna menggantikan aturan satu akses pembayaran: empat akses memakai PaymentDialog dan operasi repository yang sama. Detail Nota hanya informasi/riwayat baca saja serta Bayar eligible; cetak/PDF/bagikan/edit/duplikat/arsip melalui Daftar Transaksi. Koreksi historis tetap Pembayaran & Piutang. Target48px, permukaan opaque terpisah, peran warna/ikon dan satu primary per kelompok. Scheduler native serta hotfix1010 dipertahankan; tidak ada reset/migrasi/native package/push. Definisi rinci dan alasan: ACTION_SYSTEM_V3_QA_0_1_9.md. Catatan keputusan terdahulu yang bertentangan adalah riwayat.
+
 # Keputusan dan asumsi NotaCopy
+
+## Pembatasan tahap1 dan paket QA0.1.6 - 30 Desember 2026
+
+Instruksi terbaru pengguna mengizinkan audit U01–U21, perbaikan bug terbukti dengan regresi dan paketQA0.1.6. Hanya2bug aplikasi diperbaiki: ruang konten yang ditutup bilah tetap dan tone gagal simpan pengaturan. Tidak mengubah business rules, schema, identitas, akun atau restore. Fixture jam dan diagnostik smoke diperbaiki terpisah dari produk. QAAndroid code1007 melanjutkan1006, production tetap0.1.0. Jangan menyalin PASS mock/host menjadi PASS native.
+
+Tahap2 tidak otomatis dimulai setelah build. Setelah tahap1 diterima pengguna dan disetujui, sajikan rancangan Task Scheduler/WorkManager dengan entrypoint tanpa UI, file terdampak, migrasi, akun/credential, lock lintas proses dan pengujian untuk persetujuan sebelum implementasi. Tidak membuat layanan/server/retensi/cloud sync atau fitur lain yang dilarang.
 
 ## Delivery QA 0.1.5 - 29 Desember 2026
 
@@ -320,3 +332,13 @@ Permintaan terbaru pengguna mengizinkan build ulang EXE dan APK ARM64 untuk peng
 ## Keputusan restore — 28 Desember 2026
 
 Pengguna menyetujui **versi sekarang** ketika data yang sama berbeda dengan backup. Restore menambahkan rekaman yang belum ada, mempertahankan nota/draft dan pembayaran terbaru sebagai satu paket, serta menjaga pengaturan/katalog existing. Konflik nomor nota atau ID unik berbeda membatalkan operasi secara atomik; tidak mengganti ID atau nomor secara diam-diam. Format backup dan cadangan pengaman tetap digunakan. Lihat [RESTORE_MEMPERTAHANKAN_DATA.md](RESTORE_MEMPERTAHANKAN_DATA.md). Keputusan ini menggantikan perilaku snapshot replacement yang didokumentasikan pada batch sebelumnya.
+
+
+## 30 Desember 2026 - Persetujuan eksplisit tahap 2
+Pengguna menyetujui RANCANGAN_NATIVE_BACKGROUND_SCHEDULER.md dan mengubah urutan: implementasi Task Scheduler/WorkManager tidak perlu menunggu seluruh uji manual tampilan. Integrasi, tes otomatis dan build gabungan QA0.1.8/code1009 diizinkan; identitas, signing, data dan perlindungan existing tetap. Hasil perangkat tidak otomatis PASS. Tidak memperluas ke layanan/server, retensi baru, sync, licensing, AI/Voice atau printer thermal langsung.
+
+## 30 Desember 2026 - Akses pembayaran dari nota dan pesanan
+Arahan terbaru pengguna mengizinkan pembayaran/pelunasan lewat beberapa tombol untuk mengurangi perpindahan menu. Menggantikan larangan tombol Bayar di Daftar Transaksi, Detail Nota dan Pesanan pada keputusan QA 0.1.4. Ketiga halaman memakai PaymentShortcut untuk membuka form Catat pembayaran existing, sasaran satu nota, nominal awal sesuai sisa, tetap perlu Simpan. Tidak ada sistem pembayaran kedua. Pembayaran & Piutang tetap pusat rekap/riwayat/koreksi; riwayat modal Detail Nota tetap baca saja. Tidak mengubah aturan final/draft/lunas/batal/trash, harga, schema atau scheduler. Detail nota membaca state terbaru agar tindakan Edit langsung hilang setelah lunas. Rincian dan panduan: PINTASAN_BAYAR_DAN_LUNASI.md.
+
+## Keputusan terbaru: layanan disimpan secara eksplisit
+Pada revisi 30 Desember 2026, perubahan Layanan & harga berada di draft hingga tombol Simpan perubahan ditekan. Tambah/hapus layanan juga menunggu Simpan. Batal dan meninggalkan draft memerlukan konfirmasi; gagal simpan mempertahankan draft. Aturan autosave layanan pada catatan lama digantikan keputusan ini. Lihat PANDUAN_SIMPAN_LAYANAN_DAN_HARGA.md.

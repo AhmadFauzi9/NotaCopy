@@ -20,7 +20,7 @@ export function assertTransactionUpdate(old: Transaction | undefined, next: Tran
   if (old.deletedAt) throw new Error('Nota di Tempat Sampah tidak dapat diubah.')
   if (!old.draft && next.draft) throw new Error('Nota final tidak dapat menjadi draft.')
   if (old.status === 'Dibatalkan' && (!same(content(old), content(next)) || next.status !== old.status || !same(old.payments, next.payments))) throw new Error('Nota dibatalkan bersifat baca saja.')
-  if (!old.draft && !same(old.payments, next.payments) && !paymentOperation) throw new Error('Pembayaran tambahan dan koreksi hanya melalui Pembayaran & Piutang.')
+  if (!old.draft && !same(old.payments, next.payments) && !paymentOperation) throw new Error('Pembayaran tambahan dan koreksi harus menggunakan proses pembayaran, bukan Edit nota.')
   if(paymentOperation){
     if(!same(content(old),content(next))||old.status!==next.status)throw new Error('Operasi pembayaran tidak boleh mengubah isi atau status pesanan.')
     for(const payment of old.payments){const changed=next.payments.find(p=>p.id===payment.id);if(!changed)throw new Error('Data pembayaran berubah. Muat ulang.');if(!same(payment,changed)&&(payment.cancelled||!changed.cancelled||changed.amount!==payment.amount||changed.date!==payment.date||changed.method!==payment.method))throw new Error('Pembayaran historis tidak boleh ditimpa.')}

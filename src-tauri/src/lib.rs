@@ -35,6 +35,12 @@ use native_drive::native_drive;
 fn native_drive() -> Result<Value, String> {
     Ok(serde_json::json!({"available":false}))
 }
+#[cfg(any(target_os="windows",target_os="android"))]
+mod background_backup;
+#[cfg(target_os="windows")]
+mod windows_background_scheduler;
+#[cfg(target_os="android")]
+mod android_background;
 mod startup;
 mod transaction_trash;
 mod transaction_policy;
@@ -2149,3 +2155,9 @@ mod backup_delete_tests {
 
 #[cfg(test)]
 mod transaction_policy_tests;
+
+#[cfg(target_os="windows")]
+pub fn background_entry()->Option<i32>{background_backup::windows_entry()}
+
+#[cfg(any(target_os="windows",target_os="android"))]
+fn native_drive_random_id()->String{oauth2::CsrfToken::new_random().secret().clone()}

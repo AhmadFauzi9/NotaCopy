@@ -1,0 +1,23 @@
+/* Tombol modal berbagi grid ringkas; kertas nota dan tombol halaman tidak disentuh. */
+@media screen{
+ :is(.modal-action-grid,.preview-overlay .invoice-actions:not(.checkout-actions),.app-message-actions,.pricing-range-dialog-actions){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;
+ }
+ :is(.modal-action-grid,.preview-overlay .invoice-actions:not(.checkout-actions),.app-message-actions,.pricing-range-dialog-actions)>button{
+  min-width:0;width:100%;min-height:40px;padding:7px 8px;font-size:12px;line-height:16px;white-space:normal;gap:6px;
+ }
+ :is(.modal-action-grid,.preview-overlay .invoice-actions:not(.checkout-actions),.app-message-actions,.pricing-range-dialog-actions)>button:last-of-type:nth-of-type(odd){grid-column:1/-1;}
+ .preview-overlay .invoice-actions:not(.checkout-actions){grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));}
+ .preview-overlay .invoice-actions:not(.checkout-actions)>button:last-of-type:nth-of-type(odd){grid-column:auto;}
+ :is(.modal-action-grid,.preview-overlay .invoice-actions:not(.checkout-actions))>:is(small,p,[role="status"],[role="alert"]){grid-column:1/-1;margin:2px 0 0;}
+ .modal-footer-actions,.receipt-preview-modal>.invoice-actions{padding:10px 12px;}
+ .modal-footer-actions .receipt-share-help{font-size:11px;line-height:16px;}
+ :is(.modal-action-grid,.preview-overlay .invoice-actions:not(.checkout-actions))>button>svg{flex-shrink:0;}
+ @media(max-width:767px),(pointer:coarse){
+  :is(.modal-action-grid,.preview-overlay .invoice-actions:not(.checkout-actions),.app-message-actions,.pricing-range-dialog-actions)>button{min-height:44px;}
+ }
+ @media(min-width:768px){
+  .preview-overlay .invoice-actions:not(.checkout-actions){grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}
+  .preview-overlay .invoice-actions:not(.checkout-actions)>button:last-of-type:nth-of-type(odd){grid-column:auto;}
+ }
+}

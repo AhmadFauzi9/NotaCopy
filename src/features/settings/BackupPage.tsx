@@ -104,12 +104,13 @@ export function BackupPage() {
     try{const result=await invoke<{metadataRemoved:boolean}>('delete_local_backup',{path:item.path,confirmed:true});setItems(current=>current.filter(old=>old.path!==item.path));feedback.success('Backup lokal berhasil dihapus.','local-backup');if(!result.metadataRemoved)feedback.warning('Backup terhapus, tetapi file metadata belum dapat dibersihkan.','backup-history')}
     catch(reason){feedback.error(String(reason),'local-backup')}finally{setBusy(false)}
   }
-  const restoreBackup = async () => {
+  const restoreBackup = async (item?:BackupItem) => {
     if (!native) return
+    if(item&&!item.valid){feedback.error('Cadangan belum lolos pemeriksaan. Pilih file cadangan yang valid.','local-backup');return}
     const extension = android ? 'notacopy' : 'sqlite'
-    const selected = await open({ multiple: false, title: 'Pilih file cadangan', filters: [{ name: 'Cadangan NotaCopy', extensions: [extension] }] })
+    const selected = item?.path??await open({ multiple: false, title: 'Pilih file cadangan', filters: [{ name: 'Cadangan NotaCopy', extensions: [extension] }] })
     if (typeof selected !== 'string') {feedback.info('Pemilihan cadangan dibatalkan.','local-backup');return}
-    const confirmed = await confirmDialog('Pulihkan data', 'Data dari backup yang belum ada akan ditambahkan. Nota, draft, pembayaran, dan pengaturan yang sudah ada tetap memakai versi sekarang. Cadangan pengaman dibuat terlebih dahulu. Jika nomor nota atau hubungan data bertentangan, pemulihan dibatalkan tanpa mengubah data. Lanjutkan?')
+    const confirmed = await confirmDialog('Pulihkan data', (item?item.name+'. ':'')+'Data dari backup yang belum ada akan ditambahkan. Nota, draft, pembayaran, dan pengaturan yang sudah ada tetap memakai versi sekarang. Cadangan pengaman dibuat terlebih dahulu. Jika nomor nota atau hubungan data bertentangan, pemulihan dibatalkan tanpa mengubah data. Lanjutkan?')
     if (!confirmed) {feedback.info('Pemulihan dibatalkan. Data tetap seperti semula.','local-backup');return}
     setBusy(true); setError(''); setMessage('');feedback.pending('Sedang memproses cadangan.','local-backup')
     try {
@@ -151,13 +152,13 @@ export function BackupPage() {
       </section>
     </div>
 
-    <div className="backup-primary-actions"><Button disabled={!native || busy} onClick={() => void handleDialogTask(createBackup)}><HardDriveDownload size={16}/>Cadangkan sekarang</Button><Button variant="outline" disabled={!native || busy} onClick={() => void handleDialogTask(restoreBackup)}><RotateCcw size={16}/>Pulihkan data</Button></div>
+    <div className="backup-primary-actions"><Button disabled={!native || busy} onClick={() => void handleDialogTask(createBackup)}><HardDriveDownload size={16}/>Cadangkan sekarang</Button><Button variant="outline" disabled={!native || busy} onClick={() => void handleDialogTask(()=>restoreBackup())}><RotateCcw size={16}/>Pulihkan data</Button></div>
 
     <section className="backup-history-section">
-      <div className="backup-history-heading"><div><div className="flex items-center gap-1.5"><h4>Riwayat cadangan</h4><InfoHint title="Format file cadangan" message={android ? 'File .notacopy berisi database dan metadata pemeriksaan dalam satu file.' : 'Simpan file .sqlite bersama file .notacopy.json dengan nama yang sama.'}/></div><p>{items.length} file {android ? 'di penyimpanan aplikasi' : 'pada folder terpilih'}</p></div><Button variant="outline" disabled={!native || busy} onClick={() => void refresh().then(()=>feedback.success('Riwayat cadangan diperbarui.','backup-history')).catch(reason=>feedback.error(`Riwayat gagal dimuat: ${String(reason)}`,'backup-history'))}>Muat ulang</Button></div>
-      {!config.directory && <p className="backup-empty">{native ? 'Pilih folder untuk melihat riwayat dan mengaktifkan jadwal otomatis.' : 'Riwayat cadangan tersedia pada aplikasi NotaCopy.'}</p>}
+      <div className="backup-history-heading"><div><div className="flex items-center gap-1.5"><h4>Riwayat Cadangan Lokal</h4><InfoHint title="Format file cadangan" message={android ? 'File .notacopy berisi database dan metadata pemeriksaan dalam satu file.' : 'Simpan file .sqlite bersama file .notacopy.json dengan nama yang sama.'}/></div><p>{items.length} file {android ? 'di penyimpanan aplikasi' : 'pada folder terpilih'}</p></div>{items.length===0&&<Button variant="outline" disabled={!native||busy} onClick={()=>void refresh().catch(reason=>feedback.error(String(reason),'backup-history'))}>Muat ulang</Button>}</div>
+      {!config.directory && <p className="backup-empty local-history-empty">{native ? 'Pilih folder untuk melihat riwayat dan mengaktifkan jadwal otomatis.' : 'Riwayat cadangan tersedia pada aplikasi NotaCopy.'}</p>}
       {config.directory && items.length === 0 && <p className="backup-empty">Belum ada file cadangan di folder ini.</p>}
-      {items.length>0&&<LocalBackupHistory items={items} busy={busy} onDelete={item=>void deleteBackup(item)}/>}
+      {items.length>0&&<LocalBackupHistory items={items} busy={busy} onDelete={item=>void deleteBackup(item)} onRestore={item=>void handleDialogTask(()=>restoreBackup(item))} onReload={()=>void refresh().then(()=>feedback.success('Riwayat cadangan diperbarui.','backup-history')).catch(reason=>feedback.error(`Riwayat gagal dimuat: ${String(reason)}`,'backup-history'))}/>}
     </section>
   </main>
 }

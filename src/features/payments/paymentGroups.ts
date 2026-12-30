@@ -1,6 +1,7 @@
 import type { Customer, Transaction } from '../../domain/models'
 import { receivableIdentity, summarizeReceivables } from '../../domain/receivables'
-import { isTrashed } from '../../domain/transactionLifecycle'
+import { isFinancialTransaction, isTrashed } from '../../domain/transactionLifecycle'
+import { debt, total } from '../../domain/calculations'
 
 export interface PaymentGroup {key:string;name:string;amount:number;invoiceCount:number;transactions:Transaction[]}
 export function groupPaymentTransactions(transactions:Transaction[],customers:Customer[],transactionId?:string):PaymentGroup[]{
@@ -15,3 +16,10 @@ export function groupPaymentTransactions(transactions:Transaction[],customers:Cu
  }
  return [...groups.values()].sort((a,b)=>b.amount-a.amount||a.name.localeCompare(b.name,'id'))
 }
+
+/** Nilai nota aktif pelanggan setelah diskon; pembayaran tidak mengurangi harga nota. */
+export const paymentGroupTotal=(group:PaymentGroup)=>group.transactions.filter(isFinancialTransaction).reduce((sum,t)=>sum+total(t),0)
+
+export type PaymentBillScope='unpaid'|'all'
+/** Hanya anggota grup terpilih; riwayat lunas/batal tetap tersedia lewat scope all. */
+export const paymentGroupBills=(group:PaymentGroup,scope:PaymentBillScope)=>group.transactions.filter(t=>!t.draft&&!isTrashed(t)&&(scope==='all'||(isFinancialTransaction(t)&&debt(t)>0)))

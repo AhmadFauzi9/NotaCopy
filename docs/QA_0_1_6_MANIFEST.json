@@ -1,0 +1,75 @@
+{
+  "createdAt": "2026-12-29T23:03:02.237Z",
+  "qaVersion": "0.1.6",
+  "androidVersionCode": 1007,
+  "sourceBaseCommit": "329aa42263b3f70c19ee9c14211be9554914d6d3",
+  "includesUncommittedChanges": true,
+  "baselineQa": "0.1.5",
+  "sourceFilesSha256": "source-input-sha256.json",
+  "frontendAsset": "index-mJlCvldS.js",
+  "artifacts": {
+    "windows": {
+      "file": "NotaCopy-Drive-QA-0.1.6-Windows-x64-setup.exe",
+      "version": "0.1.6",
+      "identifier": "id.notacopy.driveqa",
+      "architecture": "x64",
+      "authenticode": "NotSigned",
+      "bytes": 4801624,
+      "sha256": "F0713A91FD3CB18603F193127DF67CC028BF6E160138052E9C35ABC658104F32"
+    },
+    "android": {
+      "file": "NotaCopy-Drive-QA-0.1.6-Android-arm64-code1007.apk",
+      "version": "0.1.6",
+      "versionCode": 1007,
+      "identifier": "id.notacopy.app.goal04qa",
+      "architecture": "ARM64",
+      "certificateSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A",
+      "bytes": 16705270,
+      "sha256": "1914F6455D2A6F3FD856516F0C314A8FBE5AD50C5167B95891FC376910160834"
+    }
+  },
+  "automated": {
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "vitest": "393 PASS / 53 files",
+    "rustHostWindowsX64": "67 PASS / 1 Credential Manager ignored; Rust source unchanged from baseline run",
+    "concurrency": "4 PASS shared Rust engine on host Windows, isolated SQLite",
+    "browserBusiness": "PASS 320/399/768/1440 light; 399/1440 dark",
+    "browserOAuth": "PASS mock Windows/Android adapters 399/768/1440",
+    "bottomActions": "30 PASS browser geometry variants; normal tap/click, not Android native",
+    "settingsSaveFeedback": "12 PASS real component cases with isolated persistence failures",
+    "settings": "PASS browser with mocked native printer list",
+    "nativePackaging": "PASS Windows x64 + Android ARM64"
+  },
+  "manualNative": "NOT VERIFIED; use 41 rows in manual CSV",
+  "productionIdentityChanged": false,
+  "resetOrUninstallPerformed": false,
+  "realGoogleAccountUsedForThisBuild": false,
+  "physicalPrinterVerified": false,
+  "warnings": [
+    "Windows installer unsigned; OS reputation warnings may remain",
+    "Android QA uses existing QA/debug signing identity; not a production package",
+    "Installed native update, real OAuth, physical print/margins and Android touch require manual results",
+    "Stage 2 Windows Task Scheduler/Android WorkManager not implemented or approved",
+    "Device tests remain unverified; simulated browser tap is not Android runtime evidence",
+    "Legacy permanently deleted drafts without tombstones cannot be identified retrospectively"
+  ],
+  "packageVerification": {
+    "windowsVersion": "0.1.6",
+    "androidVersion": "0.1.6",
+    "androidVersionCode": 1007,
+    "signature": "PASS",
+    "zipAlignment16KB": "PASS",
+    "elfAlignment16KB": "PASS",
+    "nativeDrive": "PASS",
+    "tlsJni": "PASS",
+    "privateFileNames": "NONE",
+    "matchingFrozenFrontend": "PASS",
+    "sourceInputsUnchanged": 273
+  },
+  "stage": "Stage 1 stability QA; Stage 2 awaiting owner acceptance and design approval",
+  "fixedFindings": [
+    "A01 bottom controls covered by fixed bars",
+    "A02 failed settings save styled as success"
+  ]
+}

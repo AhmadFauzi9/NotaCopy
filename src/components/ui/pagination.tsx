@@ -28,7 +28,7 @@ export function Pagination({
         <strong className="font-semibold text-slate-700">{totalItems}</strong> {itemLabel}
       </span>
       <div className="flex items-center gap-1">
-        <button
+        <button data-action="neutral"
           type="button"
           className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-medium text-slate-600 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-45 cursor-pointer"
           disabled={safePage <= 1}
@@ -44,7 +44,7 @@ export function Pagination({
               …
             </span>
           ) : (
-            <button
+            <button data-action="neutral"
               key={entry}
               type="button"
               className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 font-semibold transition-colors cursor-pointer ${
@@ -60,7 +60,7 @@ export function Pagination({
             </button>
           ),
         )}
-        <button
+        <button data-action="neutral"
           type="button"
           className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-medium text-slate-600 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-45 cursor-pointer"
           disabled={safePage >= totalPages}

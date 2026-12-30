@@ -2,16 +2,16 @@ import {feedback,feedbackSnapshot,dismissFeedback,rememberRestoreFeedback} from 
 import {backupFileName} from '../../domain/backupFileName'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {open,save} from '@tauri-apps/plugin-dialog'
-import {CheckCircle2,Clock3,Cloud,Download,Link2,RefreshCw,RotateCcw,Unplug,UploadCloud,FileKey,Trash2} from 'lucide-react'
+import {Cloud,Download,Link2,RefreshCw,RotateCcw,Unplug,UploadCloud,FileKey} from 'lucide-react'
 import {Button} from '../../components/ui/button'
 import {InfoHint} from '../../components/ui/info-hint'
 import {nativeDriveBackup,type NativeDriveFile,type NativeDriveStatus,type VerifiedNativeDownload} from '../../platform/nativeDriveBackup'
 import {confirmDialog} from '../../platform/appDialog'
-import {dateTime} from '../../lib/format'
 import {registerDataRefresh} from '../../platform/dataRefresh'
 import {DriveSchedulePanel} from './DriveSchedulePanel'
 import {subscribeDriveChanges} from '../../platform/driveChanges'
 import type {DriveScheduleAdapter} from '../../platform/driveSchedule'
+import {DriveBackupFileList} from './DriveBackupFileList'
 
 export function NativeDriveBackupPanel({platform='Windows',adapter=nativeDriveBackup,preview=false,schedulerAdapter}:{platform?:'Windows'|'Android';adapter?:typeof nativeDriveBackup;preview?:boolean;schedulerAdapter?:DriveScheduleAdapter}={}){
   const drive=adapter
@@ -82,11 +82,13 @@ export function NativeDriveBackupPanel({platform='Windows',adapter=nativeDriveBa
     if(!await confirmDialog('Hapus backup?',file.name+' akan dipindahkan ke Sampah Google Drive. Nota dan data aplikasi tetap aman.','Hapus backup'))return
     await run(async()=>{await drive.remove(file.id);setFiles(current=>current.filter(item=>item.id!==file.id));if(downloadedFileId===file.id){setDownload(null);setDownloadedFileId(null)}done('Backup dipindahkan ke Sampah Google Drive.');await refreshAfterAction()})
   }
-  const restore=async(local=false)=>{
+  const restore=async(local=false,file?:NativeDriveFile)=>{
+    const epoch=accountEpoch.current
     let path:string|undefined
     if(local){const chosen=await open({title:'Pilih cadangan QA .notacopy',multiple:false,filters:[{name:'Cadangan NotaCopy',extensions:['notacopy']}]});if(typeof chosen!=='string'){feedback.info('Pemilihan cadangan dibatalkan.','drive-operation');return}path=chosen}
-    if(!await confirmDialog(`Pulihkan data ${platform} QA?`,`Data backup yang belum ada akan ditambahkan ke ${platform} QA. Nota, draft, pembayaran, dan pengaturan yang sudah ada tetap memakai versi sekarang. Cadangan pengaman dibuat terlebih dahulu. Jika ada konflik nomor nota atau hubungan data, pemulihan dibatalkan tanpa mengubah data.`,'Pulihkan data QA')){feedback.info('Pemulihan dibatalkan. Data tetap seperti semula.','drive-operation');return}
-    await run(async()=>{if(path)await drive.restoreLocal(path);else if(download)await drive.restore(download.ticket);else return;if(preview)done('Pratinjau pemulihan selesai. Data aplikasi tidak diubah.');else{done('Data berhasil dipulihkan.');rememberRestoreFeedback();window.location.reload()}})
+    if(!await confirmDialog(`Pulihkan data ${platform} QA?`,(file?file.name+'. File akan diunduh dan diperiksa kembali. ':'')+`Data backup yang belum ada akan ditambahkan ke ${platform} QA. Nota, draft, pembayaran, dan pengaturan yang sudah ada tetap memakai versi sekarang. Cadangan pengaman dibuat terlebih dahulu. Jika ada konflik nomor nota atau hubungan data, pemulihan dibatalkan tanpa mengubah data.`,'Pulihkan data QA')){feedback.info('Pemulihan dibatalkan. Data tetap seperti semula.','drive-operation');return}
+    if(file&&(epoch!==accountEpoch.current||!status.connected))return
+    await run(async()=>{if(path)await drive.restoreLocal(path);else if(file){const verified=await drive.download(file.id);if(!verified.verified)throw new Error('Cadangan belum lolos pemeriksaan. Pemulihan tidak dijalankan.');setDownload(verified);setDownloadedFileId(file.id);await drive.restore(verified.ticket)}else if(download)await drive.restore(download.ticket);else return;if(preview)done('Pratinjau pemulihan selesai. Data aplikasi tidak diubah.');else{done('Data berhasil dipulihkan.');rememberRestoreFeedback();window.location.reload()}})
   }
   return <section className="native-drive-panel" aria-label={`Cadangan ${platform} QA`}>
     {preview&&<p className="settings-inline-notice" role="note">Pratinjau Android menggunakan data contoh. Login, upload dan unduh Google nyata belum dijalankan.</p>}
@@ -105,7 +107,7 @@ export function NativeDriveBackupPanel({platform='Windows',adapter=nativeDriveBa
     {status.authState==='reconnect'&&<p className="native-drive-feedback" role="status">Hubungkan ulang akun Google untuk memperbarui izin.</p>}
     {!busy&&message&&<p className="native-drive-feedback" role="status">{message}</p>}
     {!preview&&<DriveSchedulePanel adapter={schedulerAdapter} connected={status.connected}/>}
-    {files.length>0&&<section className="backup-history-section native-drive-history" aria-label="Riwayat Drive perangkat ini"><div className="backup-history-heading"><div><h4>Riwayat Drive perangkat ini</h4><p>{files.length} file di Google Drive</p></div><Button variant="outline" size="compact" disabled={busy} onClick={()=>void run(async()=>{await refresh();done('Riwayat backup diperbarui.')})}><RefreshCw size={14}/>Muat ulang</Button></div><div className="backup-history-list">{files.map(file=><article className="backup-history-row native-drive-row" key={file.id}><span className={`backup-file-state ${file.verified?'valid':''}`}>{file.verified?<CheckCircle2 size={16}/>:<Clock3 size={16}/>}</span><div><strong>{file.name}</strong><small><Clock3 size={13}/>{file.createdTime?dateTime(file.createdTime):'Tanggal tidak tersedia'} · {Math.ceil(Number(file.size??0)/1024)} KB · {file.verified?'Pernah diverifikasi':'Belum diperiksa'}</small></div><div className="native-drive-row-actions"><Button variant="outline" size="compact" disabled={busy} onClick={()=>void run(async()=>{setDownload(await drive.download(file.id));setDownloadedFileId(file.id);done(`Unduhan valid. Backup siap dipulihkan ke ${platform} QA.`);await refreshAfterAction()})}><Download size={14}/>Unduh &amp; periksa</Button>{download&&downloadedFileId===file.id&&<Button size="compact" disabled={busy} onClick={()=>void restore().catch(reason=>feedback.error(String(reason),'drive-operation'))}><RotateCcw size={14}/>Pulihkan</Button>}<Button variant="outline" size="compact" className="text-red-600 border-red-200 hover:bg-red-50" disabled={busy} aria-label={`Hapus backup ${file.name}`} onClick={()=>void removeBackup(file)}><Trash2 size={14}/>Hapus</Button></div></article>)}</div></section>}
+    {files.length>0&&<section className="backup-history-section native-drive-history" aria-label="Riwayat Drive perangkat ini"><div className="backup-history-heading"><div><h4>Riwayat Drive perangkat ini</h4><p>{files.length} file di Google Drive</p></div><Button variant="outline" size="compact" disabled={busy} onClick={()=>void run(async()=>{await refresh();done('Riwayat backup diperbarui.')})}><RefreshCw size={14}/>Muat ulang</Button></div><DriveBackupFileList files={files} busy={busy} onDownload={id=>void run(async()=>{const verified=await drive.download(id);if(!verified.verified)throw new Error('Cadangan belum lolos pemeriksaan.');setDownload(verified);setDownloadedFileId(id);done(`Unduhan valid. Backup siap dipulihkan ke ${platform} QA.`);await refreshAfterAction()})} onRestore={id=>{const file=files.find(item=>item.id===id);if(file)void restore(false,file).catch(reason=>feedback.error(String(reason),'drive-operation'))}} onDelete={id=>{const file=files.find(item=>item.id===id);if(file)void removeBackup(file)}}/></section>}
     {!android&&<div className="native-drive-actions native-drive-local"><Button variant="outline" disabled={busy} onClick={()=>void run(async()=>{const path=await save({title:'Ekspor cadangan QA',defaultPath:backupFileName('NotaCopy-QA','notacopy'),filters:[{name:'Cadangan NotaCopy',extensions:['notacopy']}]});if(!path)return;await drive.exportLocal(path);done('File cadangan berhasil disimpan dan diperiksa.')})}><Download size={15}/>Ekspor .notacopy</Button><Button variant="outline" disabled={busy} onClick={()=>void restore(true).catch(reason=>feedback.error(String(reason),'drive-operation'))}><RotateCcw size={15}/>Pulihkan file lokal</Button></div>}
   </section>
 }

@@ -145,6 +145,7 @@ pub fn extract_portable_archive<R: Read>(
 
 /// Creates a consistent SQLite snapshot, including committed WAL data.
 pub async fn create_snapshot(pool: &SqlitePool, destination: &Path) -> Result<(), String> {
+    let _maintenance=maintenance(pool,false).await?;
     if destination.exists() {
         return Err("File cadangan sudah ada.".into());
     }
@@ -340,6 +341,7 @@ pub async fn verify_database(destination: &Path) -> Result<(), String> {
 /// Adds missing backup records, preserving current aggregates atomically. Migration
 /// bookkeeping remains owned by the installed application version.
 pub async fn restore_snapshot(pool: &SqlitePool, source: &Path) -> Result<(), String> {
+    let _maintenance=maintenance(pool,true).await?;
     verify_database(source).await?;
     let manifest: serde_json::Value =
         serde_json::from_slice(&std::fs::read(manifest_path(source)).map_err(|e| e.to_string())?)
@@ -642,4 +644,31 @@ mod tests {
 
         let _ = std::fs::remove_dir_all(directory);
     }
+}
+
+/// File lock shared by snapshot/restore across UI and background processes. SQLite owns transaction consistency.
+async fn maintenance(pool:&SqlitePool,exclusive:bool)->Result<Option<std::fs::File>,String>{
+ let rows=sqlx::query_as::<_,(i64,String,String)>("PRAGMA database_list").fetch_all(pool).await.map_err(|_|"Lokasi database belum dapat diperiksa.")?;
+ let Some((_,_,path))=rows.iter().find(|(_,name,p)|name=="main"&&!p.is_empty()) else{return Ok(None)};
+ let path=std::path::Path::new(path).with_extension("maintenance.lock");
+ let file=std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true).open(path).map_err(|_|"Kunci pemeliharaan database tidak tersedia.")?;
+ if exclusive{file.try_lock()}else{file.try_lock_shared()}.map_err(|_|"Database sedang dicadangkan atau dipulihkan. Coba lagi setelah selesai.".to_string())?;
+ Ok(Some(file))
+}
+
+#[cfg(test)]mod maintenance_tests{use super::*;#[test]fn restore_and_snapshot_respect_cross_connection_maintenance_lock(){tauri::async_runtime::block_on(async{
+ let d=crate::tests::test_directory("maintenance-lock");let pool=crate::tests::test_pool(&d.join("live.sqlite")).await;let shared=maintenance(&pool,false).await.unwrap();assert!(maintenance(&pool,true).await.is_err());drop(shared);let exclusive=maintenance(&pool,true).await.unwrap();assert!(create_snapshot(&pool,&d.join("blocked.sqlite")).await.is_err());assert!(!d.join("blocked.sqlite").exists());drop(exclusive);assert!(maintenance(&pool,false).await.is_ok());pool.close().await;let _=std::fs::remove_dir_all(d);
+ })}}
+
+#[cfg(test)]mod maintenance_process_test{
+ use super::*;
+ #[test]fn maintenance_lock_is_respected_by_a_second_process(){
+  if let Some(root)=std::env::var_os("NOTACOPY_MAINTENANCE_CHILD"){
+   tauri::async_runtime::block_on(async{let pool=crate::tests::test_pool(&std::path::PathBuf::from(root).join("live.sqlite")).await;assert!(maintenance(&pool,true).await.is_err());pool.close().await;});return
+  }
+  tauri::async_runtime::block_on(async{
+   let root=crate::tests::test_directory("maintenance-process");let pool=crate::tests::test_pool(&root.join("live.sqlite")).await;let guard=maintenance(&pool,false).await.unwrap();
+   let result=std::process::Command::new(std::env::current_exe().unwrap()).args(["--exact","backup::maintenance_process_test::maintenance_lock_is_respected_by_a_second_process"]).env("NOTACOPY_MAINTENANCE_CHILD",&root).output().unwrap();assert!(result.status.success(),"second-process maintenance lock failed");drop(guard);assert!(maintenance(&pool,true).await.is_ok());pool.close().await;let _=std::fs::remove_dir_all(root);
+  });
+ }
 }

@@ -1,5 +1,81 @@
 # Pengujian NotaCopy
 
+## Awalan dan contoh nomor sejajar - 30 Desember 2026
+
+Browser PASS8kombinasi320/399/768/1440×2tema: posisi awalan di kiri dan contoh di kanan dengan tepi atas sama, prefix10karakter tercermin pada contoh resetBulanan, tidak ada overflowhorizontal. Metode reset tetap di bawah. PASS401Vitest/54file/typecheck/lint/build frontend; warning chunk existing. Bukti screenshot/JSON `artifacts/numbering-row` dan log `numbering-row-*.log`. Tidak menyimpan pengaturan pengguna atau mengubah engine penomoran; native tidak diuji/paket tidak dibuat.
+
+## Gaya panah carousel - 30 Desember 2026
+
+`carousel-arrows-smoke.mjs` PASS14kasus terlihat pada3route(daftar layanan/Pesanan/Buat Nota)×399/768/1440×2tema; panah yang memang tersembunyi pada breakpoint tidak dihitung. Assert warna solid akhir dan shadow, ukuran/posisi identik ketika aturan baru dilepas sementara, focus-visible, gulir daftar layanan dan tab Pesanan. Pemeriksaan awal menemukan utilitas tema menimpa background gelap; aturan dipisahkan ke layer komponen dan assert warna aktual ditambahkan. PASS401Vitest/54file/typecheck/lint/build frontend, warning chunk existing. Bukti `artifacts/carousel-arrows`, log `carousel-arrows-*.log`. Tidak mengubah logika/nilai data atau paket native; perangkat nyata NOT VERIFIED.
+
+## Input kategori usaha bebas - 30 Desember 2026
+
+`custom-category-smoke.mjs` PASS4kombinasi399/1440×terang/gelap: pilih Lainnya/input tampil, kosong atau spasi ditolak, teks dipertahankan saat berganti ke bawaan lalu kembali, simpan memangkas spasi, buka ulang profil dalam sesi menampilkan nilai custom, kembali menyimpan kategori bawaan menyembunyikan input, tanpa overflow. Nama aksesibilitas input tetap stabil ketika error muncul. Awalnya harness memakai reload penuh; MockSettingsRepository existing memang tidak mempersistenkan profil antar-reload (hanya tema/unit), sehingga pengujian diselaraskan ke buka ulang route dalam sesi tanpa mengubah batas persistensi produk. Tidak mengklaim native restart lulus. PASS401Vitest/54file/typecheck/lint/build frontend; warning chunk existing. Tidak ada schema/Rust/native package baru. Bukti `artifacts/custom-category` dan log `custom-category-*.log`.
+
+## Hapus dropdown filter status Pesanan - 30 Desember 2026
+
+Pemeriksaan browser ad hoc pada399/768/1440×2tema PASS6kasus/42tab: dropdown di panel filter tidak ada,7tab(Aktif/Semua/5status) menghasilkan status baris sesuai, pencarian nomor menyisakan nota yang benar, kontrol ubah status tiap baris tetap ada, kolom pencarian memenuhi panel, tanpa overflow horizontal. Data contoh browser, tidak menyimpan perubahan status atau menyentuh database. PASS401Vitest/54file/typecheck/lint/build frontend. Bukti `artifacts/orders-filter/results.json`/screenshot dan log `src-tauri/target/orders-filter-*.log`. Tidak ada paket native baru; hasil perangkat tidak diisi PASS.
+
+## Kartu rekap piutang - 30 Desember 2026
+
+`receivable-cards-smoke.mjs` PASS10kombinasi320/399/768/914/1440×terang/gelap dengan AppShell/PaymentsPage sebenarnya dan data terisolasi. Assert tema aktif, kartu/nominal/menu tidak saling menutup atau overflow, tombol44px mode kartu, angka MTsA Rp741.200/6riwayat/2belum lunas, daftar6nota, pencarian nomor, filter Semua riwayat dan counter mutasi0. Tinggi MTsA194→121px mode kartu; desktop65px sama ketika CSS QA017 dipasang pada DOM pembanding. Kasus nama panjang/nominal besar/tanpa pelanggan master/pelanggan lunas disertakan. Ini browser, bukan runtime Android/Windows.
+
+Regresi bisnis320/399/768/1440terang dan399/1440gelap,401Vitest/54file/typecheck/lint/build frontend PASS; warning chunk existing. Tidak ada perubahan Rust/schema/perhitungan dan tidak build paket native. Log/bukti `receivable-cards-*.log` / `artifacts/receivable-cards`, langkah tinjauan dalam `PERBAIKAN_KARTU_TAGIHAN.md`. Percobaan harness awal mengharapkan tombol desktop40px meski baseline36px dan fixture sempat mereset tema; harness diperbaiki untuk mempertahankan kontrak desktop serta mengassert tema sebenarnya, tanpa mengubah produk untuk meluluskan pengujian.
+
+## Grid tombol modal - 30 Desember 2026
+
+`modal-actions-smoke.mjs` PASS176kasus pada320/399/768/1440,terang/gelap,UIAndroid/Windows terisolasi.11keadaan:detail lunas/belum bayar/draft/Sampah,riwayat,pembatalan nota,Sampah,konfirmasi,informasi,isian,previewBuatNota. Assert geometri/jumlah tombol/baris, ukuran sentuh, batas viewport, tanpa overflow, close, kembali history→detail, dan counter operasi mutasi tetap0 pada tampilan baca. Ini browser/komponen asli dengan data contoh, bukan runtime native atau fungsi berbagi/cetak nyata. Bukti `artifacts/modal-actions`.
+
+Regresi bisnis320/399/768/1440terang dan399/1440gelap PASS. Typecheck/lint/401Vitest/54file/build frontend PASS, warning chunk existing. Rust tidak diubah/tidak diulang. Rincian dan langkah tinjauan dalam `PERBAIKAN_TOMBOL_MODAL_RINGKAS.md`. Belum ada EXE/APK baru dan tidak mengisi PASS perangkat.
+
+## Warna lapisan mode gelap - 30 Desember 2026
+
+`surface-layers-smoke.mjs` PASS78entri:23route dan editor nota/checkout pada399/768/1440;112blok netral dan kartu checkout eksplisit. CSS paketQA017 beku dipakai sebagai pembanding pada DOM yang sama: warna/font/padding/radius/ukuran mode terang tetap, serta font/padding/radius/ukuran mode gelap tetap. Blok yang memiliki latar pembeda pada terang tidak kehilangan latarnya di gelap; tidak ada blok terang atau overflow horizontal pada cakupan tersebut. Transisi dimatikan hanya dalam harness agar warna akhir terukur. Lihat `PERBAIKAN_LAPISAN_MODE_GELAP.md`.
+
+PASS20keadaan SmartInput,4varian editor tarif/reset,401Vitest/54file, typecheck/lint/build frontend. Tidak ada perubahan Rust sehingga suite host tidak diulang. Android native dan Windows terpasang NOT VERIFIED untuk revisi ini; tidak membangun paket baru dan tidak mengisi PASS perangkat. Bukti `artifacts/surface-layers`, `artifacts/smart-input-dark`, `artifacts/price-override-dark` dan log `surface-layers-*.log`.
+
+Interaktif320/399/768/1440 PASS: dokumen `.receipt-print-root` memiliki fingerprint identik saat tema ditukar; fokus, dropdown, badge dan feedback ikut diperiksa. Skrip lama awalnya mengharapkan border invalid sebelum fokus, padahal kontrak `focus.css` mensyaratkan fokus. Harness diperbaiki untuk fokus terlebih dahulu; tidak mengubah aturan fokus produk. Log `surface-layers-paper-controls.log` dan bukti `artifacts/dark-theme/interactive`.
+
+## Build dan regresi QA 0.1.7 / code1008 - 30 Desember 2026
+
+PASS ulang typecheck/lint/401Vitest/54file/build frontend. Rust67PASS/1Credential Manager ignored, termasuk4konkurensi nyata engine/repository/SQLite host Windows. Browser77kasus visibilitas dan pengulangan dengan assert fokus Nama pelanggan otomatis (tanpa memanggil focus di harness), bisnis320/399/768/1440terang dan399/1440gelap PASS;48baris backup dan40kasus opacity toast PASS. Ini host/browser dan adapter terisolasi, bukan runtime Android terpasang atau Google nyata.
+
+Build pertama dibatalkan sebagai calon delivery setelah pemeriksaan hash menemukan perubahan InvoiceBuilder saat build berjalan; perubahan dipertahankan,310input dibekukan ulang dan kedua platform dibangun ulang. Android awal gagal linker sandbox Permission denied; retry dengan izin sesuai berhasil. Harness bisnis awal tidak merender AppShell; setelah memakai shell sebenarnya dan menunggu frame layout, klik normal kembali PASS. Log percobaan disertakan, tidak mengubah produk untuk meluluskan tes.
+
+Packaging final PASS: Windows NSIS x64 versi internal0.1.7 (NotSigned); Android ARM64 versionName0.1.7/code1008, package/signer QA lama, signature, alignment ZIP+ELF16KB, JNI TLS, nativeDrive, tanpa nama file privat. Kedua paket menyertakan `index-Cpazu8cl.js` dan `index-CtPjwMkf.css`;310inputsource masih cocok setelah build. Manifest/SHA: `QA_0_1_7_MANIFEST.json`/`SHA256SUMS_QA_0_1_7.txt`. Tidak mengubah identity production atau memasang paket. Seluruh41baris CSV perangkat0.1.7 dan hasil manual V01–V05 tetap BELUM DIUJI. Tidak menjalankan akun Google nyata/printer fisik. Warning chunk frontend, Java/Gradle serta fungsi Rust existing tercatat.
+
+## Ringkasan bukti dan panduan pengguna terbaru - 30 Desember 2026
+
+Panduan tambahan `UJI_PERBAIKAN_TAMPILAN_TERBARU.md` memuat tujuan, kondisi awal, langkah, hasil yang diharapkan, platform dan tabel hasil V01–V05: kontrol bawah/keyboard, feedback solid, riwayat Drive, riwayat lokal dan halaman lain. Hasil manual pengguna tetap BELUM DIUJI; lokal SQLite tidak diklaim dapat diuji melalui browser biasa. `LAPORAN_PERKEMBANGAN_QA_0_1_6.md` merujuk log aktual dan batas bukti; paket historis belum memuat revisi source terakhir. Saat pembaruan dokumentasi ini tidak menjalankan ulang suite produk atau build native. Pemeriksaan tautan dokumen lokal dan format Markdown dilakukan terarah; hasil otomatis terakhir di bawah tetap menggunakan log pengujian sebelumnya.
+
+## Layout feedback dan riwayat cadangan - 30 Desember 2026
+
+`backup-layout-smoke.mjs` memakai komponen LocalBackupHistory dan NativeDriveBackupPanel Windows/Android sebenarnya dengan adapter contoh terisolasi. PASS8kombinasi4lebar320/399/768/1440×2tema,48baris (termasuk nama lama sangat panjang, valid/tidak valid), geometri detail tidak beririsan tombol, tombol berada dalam baris, tidak ada overflow horizontal dan callback hapus lokal tetap berfungsi.40kasus5tone toast: piksel bagian dalam tetap sama ketika latar belakang diganti merah/hijau, membuktikan permukaan toast tidak transparan. Sebelum perbaikan lapisan spesifik info, tes gagal pada info gelap320; setelah koreksi PASS. Bukti screenshot/JSON `artifacts/backup-layout`.
+
+PASS typecheck/lint/401Vitest/build frontend. Perubahan CSS/markup, Rust tidak diubah. Tidak mengakses akun/file Drive/database pengguna; hasil runtime Android dan Google nyata NOT VERIFIED. Belum membuat paket native baru. Riwayat browser memakai kelas/modul CSS bersama, namun alur Google browser nyata tidak diulang.
+
+## Regresi visibilitas seluruh halaman - 30 Desember 2026
+
+Laporan pengguna: Android QA0.1.5 FAIL konten Buat Nota tertutup bilah Bayar / Simpan. Sebelum revisi, reproduksi browser dengan nav tinggi menghasilkan42px overlap; sesudah revisi0px. Konfirmasi versi tidak dijadikan bukti bahwa QA0.1.6 native sudah lulus.
+
+`viewportGeometry.test.ts`:8 kasus baru PASS, suite401Vitest PASS. `bottom-visibility-smoke.mjs`:77 kasus PASS (21route×3ukuran,5ukuran×2tema editor3item/klik/tap UbahHarga/Reset,4kasus visualViewport/dialog dengan adapter). Kontrol terakhir halaman dapat dijangkau tanpa force click, ruang gulir sesuai pengukuran, tanpa overflow horizontal. Typecheck/lint/build frontend PASS; warning chunk existing. Bukti `artifacts/bottom-visibility` dan log `src-tauri/target/viewport-*.log`. Tidak ada perubahan Rust/native; suite Rust tidak diulang untuk revisi layout ini.
+
+Batas: uji viewport bukan keyboard nyata; tidak ada Android terhubung dan tidak build/install paket. Perangkat asli, font/inset sistem, gesture/tiga tombol dan rotasi tetap NOT VERIFIED. Checklist ringkas dan penjelasan perubahan dalam `PERBAIKAN_VISIBILITAS_BILAH_BAWAH.md`. Tidak mengisi PASS manual atau mengubah manifest paket historis.
+
+## Audit tahap1 dan regresi QA0.1.6 - 30 Desember 2026
+
+Baseline:393 Vitest/53 file,67 Rust host Windows PASS/1 Credential Manager ignored, termasuk4 konkurensi engine sebenarnya dan SQLite terisolasi. Tidak mengklaim runtime terpasang atau Google nyata. U01–U21 dipetakan dengan batas bukti pada `AUDIT_STABILITAS_QA_0_1_6.md`.
+
+- A01: klik biasa Ubah Harga baseline timeout360/399/768 karena bilah bawah menutup titik klik dan paddingnota12px. Perbaikan ruang gulir; `qa016-bottom-actions-smoke.mjs` PASS30 kombinasi (5viewport×2tema×3halaman), klik/tap normal tanpa force/keyboard, input450/reset otomatis. Bukti `artifacts/qa016-audit/bottom-actions`. Native keyboard/sentuh tetap NOT VERIFIED.
+- A02: regresi sebelum fix gagal menemukan error karena tone hardcoded sukses; setelah fix `qa016-settings-feedback-smoke.mjs` PASS12 kombinasi3halaman×2viewport×2tema: false menghasilkan alert, tidak ada success, dirty tetap, retry true baru success/clear dirty. Adapter simpan uji terisolasi, bukan kegagalan disk asli.
+- T01 harness: dua percobaan bisnis sebelum penetapan jam fixture gagal menuPulihkan karena urutan/gulir data contoh pagi; diagnostik disimpan. Fixture jam23 hari lokal stabil; bisnis320/399/768/1440terang,399/1440gelap PASS. Menu arsip aktual kartu4/6 setelah scroll dan tap Detail PASS. Tidak mengubah menu/pembayaran/restore.
+- T02 harness warna: posisi viewport sempat bergeser3px saat fokus/gulir; pembanding diperbaiki ke koordinat dokumen, font siap, animasi gulir harness dimatikan. Klik normal Ubah Harga/Reset dan4varian warna PASS; tidak menghapus pemeriksaan geometri/font/warna. Smart Input20keadaan juga PASS.
+- OAuth adapter, backup/draft/back, settings/riwayat/printer contoh, pilihan kartu layanan existing PASS. Final typecheck/lint/393Vitest/build frontend PASS (warning chunk existing). Rust tidak dimodifikasi setelah suite baseline.
+
+Packaging0.1.6/code1007 memakai identitas dan sertifikat lama; manifest final diisi setelah pemeriksaan file. Panduan21skenario/CSV41baris manual baru BELUM DIUJI. Tidak memasang/uninstall/reset dan tidak melanjutkan tahap2.
+
+Final packaging PASS: Windowsx64 NSIS, versi internal0.1.6; AndroidARM64 versi0.1.6/code1007, packageid.notacopy.app.goal04qa, sertifikatSHA1QA lama, signatureZIP+ELF16KB/nativeDrive/JNI TLS dan tanpa nama file privat. Kedua paket memuatindex-mJlCvldS.js;273hashinputsource tidak berubah sejak freeze. `QA_0_1_6_MANIFEST.json` / `SHA256SUMS_QA_0_1_6.txt` dan folder delivery memuat bukti/log. Ini pemeriksaan paket, bukan PASS installed native atau penerimaan pengguna. Tidak push source pada tahap ini; manifest menyatakan working tree modified atas base329aa42.
+
 ## Laporan pendamping QA 0.1.5 - 30 Desember 2026
 
 PASS pemeriksaan tautan laporan/panduan dan hash EXE/APK delivery tetap sesuai manifest29 Desember. Typecheck/lint/393 Vitest/build frontend diulang dan PASS; warning chunk existing tetap. Perubahan hanya dokumentasi dan daftar file pendamping dalam helper delivery. Tidak menguji ulang Rust, runtime native atau Google nyata, tidak build EXE/APK, dan tidak mengisi hasil manual yang belum dikirim pengguna.
@@ -1335,3 +1411,45 @@ PASS typecheck, lint, 393 Vitest, build frontend dan pemeriksaan arsitektur13 mo
 # Editor Ubah Harga gelap - 29 Desember 2026
 
 PASS `node scripts/price-override-dark-smoke.mjs`:4 varian399/1440 terang/gelap, editor item nota aktual, kontras gelap/tanpa latar putih, tanpa overflow horizontal, perbandingan CSS sebelum/sesudah memastikan layout/font dan warna terang tetap. Tarif450 dapat diisi dan Reset ke otomatis mengosongkannya. Membuka/reset memakai keyboard Enter karena auto-scroll klik di399 tertutup bilah bawah; ini bukan bukti interaksi sentuh PASS. Bukti `artifacts/price-override-dark`. PASS393 Vitest, typecheck/lint/build frontend dan arsitektur13 modul. Native runtime/cetak tidak diuji; tidak membuat EXE/APK.
+
+### 2026-12-30 — Pengujian kartu riwayat cadangan
+Panduan dan cakupan terbaru: [PERBAIKAN_KARTU_CADANGAN.md](PERBAIKAN_KARTU_CADANGAN.md). PASS browser terisolasi: scripts/backup-layout-smoke.mjs (8 viewport/tema, 48 kartu, 40 feedback) dan scripts/backup-card-actions-smoke.mjs (batal restore, file terpilih, verifikasi gagal, busy). PASS 401 Vitest/54 file, typecheck, build. Lint selesai dengan satu warning unused variable existing. Tidak ada klaim PASS Android native/Google nyata atau restore database nyata dari pengujian ini. Paket QA 0.1.7 existing belum berisi kartu baru.
+
+
+### 2026-12-30 ? Laporan dan panduan kartu cadangan terbaru
+Laporan source/web: [LAPORAN_PERKEMBANGAN_TAMPILAN_TERBARU.md](LAPORAN_PERKEMBANGAN_TAMPILAN_TERBARU.md). Panduan 12 skenario dengan langkah bernomor, kondisi awal, hasil yang diharapkan, platform dan kolom hasil: [PANDUAN_UJI_KARTU_CADANGAN_LANGKAH_DEMI_LANGKAH.md](PANDUAN_UJI_KARTU_CADANGAN_LANGKAH_DEMI_LANGKAH.md). CSV 36 baris Android/Windows/Web masih BELUM DIUJI: [HASIL_UJI_KARTU_CADANGAN.csv](HASIL_UJI_KARTU_CADANGAN.csv). Revisi kartu referensi belum masuk EXE/APK QA 0.1.7/code1008. Dokumentasi diperbarui tanpa build/native test/push baru.
+
+
+## 30 Desember 2026 - Scheduler OS QA0.1.8, hasil sementara sebelum snapshot final
+Rust73PASS/1Credential Manager ignored,Vitest404PASS/55file,Android ARM64 cargo check PASS,Kotlin WorkManager2PASS JVM/Robolectric. Task Scheduler API host menggunakan task sementara PASS daftar/update unik/probe tersembunyi/disable/cleanup. Headless bootstrap disabled host PASS tanpa DB/Google pengguna. Bukti target/qa018 dan artifacts/background-scheduler; bukan PASS upload native/HP/Google nyata. Panduan gabungan [UJI_NOTACOPY_QA_0_1_8.md](UJI_NOTACOPY_QA_0_1_8.md), CSV64baris BELUM DIUJI. Source Antigravity masih berubah atas perintah pengguna; validasi source/paket final menunggu pengguna selesai. Tidak mengubah CSS tersebut.
+
+
+## 30 Desember 2026 - Verifikasi final source Antigravity + scheduler QA0.1.8
+Source final dan frontend dibekukan qa018-final. PASS otomatis:404Vitest/55file,74Rust/1ignored,2KotlinWorkManagerJVM,typecheck/lint/build;PASS TaskSchedulerAPIhostsementara/register/update/probe/disable/cleanup sertaexecutableheadlessfinaldisabledprofiltemporer. Browser:77visibility/21route,176modal,10piutang,48kartubackup,40feedback,8settingsbackground,4temainteraktif,4kategori,bisnis320/399/768/1440terangdan399/1440gelap. PembandingRGBinvalidlamapadaharnessdisesuaikanketokentemaaktif;CSSAntigravitytidakdiubah.
+Packaging Windowsx64/AndroidARM64 PASS:versi0.1.8/code1009,identity/signerlama,JS+CSSsama,ZIP+ELF16KB,JNI/TLS/Workerbackground. 345inputsourcecocoksetelahbuild;2filegeneratedAndroiddiklasifikasisebagaioutputdanhashawal/akhirtersimpan. NOT VERIFIED:uploadbackgroundakunnyata/UItertutup,Androidnative/OEM/reboot/upgrade/koneksiusersertaend-to-endperangkat. Panduan gabungan:UJI_NOTACOPY_QA_0_1_8.md;CSV64barismanual BELUMDIUJI. Tidak mengubah PASS historis menjadi PASS paket baru.
+
+Penutupan verifikasi QA 0.1.8: kedua paket final telah dihimpun dan hash salinan diverifikasi. Rust doc tests selesai (0 tes tersedia); tidak ditambahkan ke hitungan 74 PASS. Manifest dan SHA256SUMS final tersedia di docs dan folder delivery. Tautan dokumen penyerahan diperiksa. Hasil perangkat/Google nyata tetap NOT VERIFIED.
+
+
+## 30 Desember 2026 - Regresi startup Android release code1010
+FAIL perangkat nyata pada code1009: NoSuchMethodException WorkDatabase_Impl.<init> saat InitializationProvider, sebelum MainActivity. APK release code1010 mempertahankan constructor; pemeriksaan DEX APK lama FAIL/reproduksi dan APK baru PASS. Ini menutup kekurangan tes JVM/Robolectric yang tidak menjalankan R8.
+PASS otomatis hotfix: 404 Vitest, 3 Kotlin, typecheck/lint/build, signature/identity/signer/16KB/JNI/aset APK. PASS perangkat nyata terbatas: update tanpa uninstall, hash berkas privat sama selama pemasangan sebelum launch, cold start ke Dashboard tanpa fatal crash PID baru, rekonsiliasi native dataDir saat jadwal nonaktif. Model M2003J15SC Android12. Tidak ada PASS untuk upload Google ketika ditutup, pembayaran/restore atau semua perangkat. Detail dan CSV: PERBAIKAN_STARTUP_ANDROID_QA_0_1_8_CODE1010.md / HASIL_UJI_STARTUP_ANDROID_CODE1010.csv.
+
+
+## 30 Desember 2026 - Filter modal tagihan dan Total harga
+PASS407Vitest/55file,typecheck,lint (1warningexisting),frontendbuild. Browser10kombinasi320/399/768/914/1440?terang/gelap PASS: default2tagihanbelumlunasdari6nota,all-history6nota/4lunas,grupberbedaterisolasi,TotalhargaRp1.141.200/SisaRp741.200,pencarian/menu/geometri dan tanpa mutasi. Skrip receivable-cards-smoke.mjs diperbarui untuk kontrak filter yang baru. Read-only baseline pada HP code1010 mereproduksi lunas ikut modal, bukan bukti pencampuran grup lain pada3sampel. Native setelah revisi NOT VERIFIED; paket code1010 tetap historis. Panduan: PERBAIKAN_FILTER_TAGIHAN_DAN_TOTAL_HARGA.md.
+
+## 30 Desember 2026 - Regression dismiss modal
+PASS otomatis:407 Vitest,55file; typecheck,lint,build frontend. PASS browser: node scripts/outside-dismiss-smoke.mjs (52kasus;399/1440px;terang/gelap;tap/klik;konfirmasi batal;pilihan bertumpuk;busy pembayaran;isian checkout bertahan) dan node scripts/modal-actions-smoke.mjs (176kasus). Bukti artifacts/outside-dismiss/. Lint warning existing scripts/bottom-visibility-smoke.mjs variabel name; build warning ukuran chunk. Native Android/Windows revisi ini NOT VERIFIED; EXE/APK SKIPPED. Panduan manual dan hasil terpisah: PERBAIKAN_TUTUP_MODAL_DARI_LUAR.md. Tidak menjalankan Rust karena tidak ada perubahan native pada revisi modal.
+
+## Warna blok layanan/harga - 30 Desember 2026
+PASS otomatis:407Vitest,typecheck,lint,build frontend. PASS browser:8kombinasi mode/ukuran, simulasi tarif serta warna terang/padding/kartu tetap; bukti artifacts/service-block-colors/. Jalankan node scripts/service-block-colors-smoke.mjs. Manual: buka Pengaturan → Layanan & harga, pilih layanan dengan grosir aktif, gulir ke Harga grosir dan Simulasi tarif grosir; pastikan judul/form tidak memiliki garis hitam menempel, kolom input dan hasil simulasi tetap berbeda. Ulangi terang/gelap pada ponsel dan desktop. PASS/FAIL perangkat:belum diisi; native NOT VERIFIED; paket belum dibangun ulang.
+
+## Pintasan Bayar/Lunasi - 30 Desember 2026
+PASS otomatis:407Vitest/55file,typecheck,lint,build frontend. PASS browser:node scripts/payment-shortcuts-smoke.mjs menghasilkan24kombinasi (Daftar Transaksi/Detail/Pesanan;360/399/768/1440px;terang/gelap); node scripts/modal-actions-smoke.mjs menghasilkan176kasus PASS. Cek nota tujuan dan sisa Rp70.000 dari DP Rp30.000/total Rp100.000, akses hanya final aktif bersaldo, pembatalan, back/latar, penolakan Rp70.001, klik ganda satu payment, busy tidak tertutup, receipt lunas dan Edit langsung hilang. Perangkat nyata NOT VERIFIED; build/pasang EXE/APK SKIPPED pada revisi ini. Bukti artifacts/payment-shortcuts/. Panduan manual dengan hasil belum diisi: PINTASAN_BAYAR_DAN_LUNASI.md. Warning existing lint satu variabel dan build chunk tetap ada.
+
+## QA0.1.9 - Action System & UX Consistency V3, 30 Desember 2026
+PASS otomatis:427Vitest/57file;74Rust/1ignoredCredential;typecheck;lint tanpa warning;frontend build (warning chunk existing). Seluruh tes domain pembayaran/editDP/lunas/DRF/snapshot/laporan dan native transaksi/backup/restore/konkurensi/retry ikut dijalankan.
+PASS browser:184layar/23route-kategori pada320/399/768/1440px,terang/gelap;5042kontrol,3854ikon;transparan0/overflow0;teks dan ikon minimum5,02:1; batas3:1 lewat permukaan atau border,targetponsel48CSSpx. Pembacaan warna memakai canvas untuk CSSColor/OKLCH, compositing parent dan filterbrightness; state normal sesudah tema/transisi selesai. Tidak ada accessible label kosong atau kelompok primary ganda pada audit normal.
+PASS browser/adapter:32sharedPaymentDialogworkflow,16invalideligibilityguard,8dokumen/edit,32kelompokstate+8panelpilihan,176modal,52dismiss,4businessregression,10receivable,8backuplayout/48rows/40feedback,backupcardactions,77viewport/21route,4themainteraktif,8backgroundsettings dan previewjadwal399/1440. 123hashnativeunchanged. Script dan hasil aktual lengkap di artifacts/action-system-v3/ serta laporan0.1.9.
+SKIPPED:build/installEXE/APK,pushGitHub sesuai instruksi. NOT VERIFIED:QA0.1.9Windows/Android terpasang,Google nyata,printerfisik,schedulerOS setelah update. Semua hasil manual0.1.9 mulai NOT VERIFIED; tidak menyalin PASS perangkatlama. Panduan aktif UJI_NOTACOPY_QA_0_1_9.md memperbarui U10/U11/U13/U14/U15/U20/V05 dan mempertahankan S01-S08. Detail metadata/status pengujian: LAPORAN_PERKEMBANGAN_QA_0_1_9.md.

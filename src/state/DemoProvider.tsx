@@ -117,5 +117,6 @@ export function DemoProvider({ repository, catalogRepository = fallbackCatalog, 
   const restoreFromTrash = (id: string) => lifecycle(() => repository.restoreFromTrash(id),'Nota berhasil dikembalikan dari Tempat Sampah.')
   const purgeFromTrash = (id: string, confirmation: string) => lifecycle(() => repository.purgeFromTrash(id, confirmation),'Nota berhasil dihapus permanen.')
 
-  return <DemoContext.Provider value={{ addPayment,cancelPayment,transactions, customers, services: catalog.services, paperSizes: catalog.paperSizes, settings, loading, error, native, reportError: setError, refresh, updateCatalog, updateSettings, saveCustomer, deactivateCustomer, reset, save, saveAndGet, removeDraft, moveToTrash, restoreFromTrash, purgeFromTrash }}>{children}</DemoContext.Provider>
+  const readTransaction=async(id:string)=>(await repository.list()).find(t=>t.id===id)
+  return <DemoContext.Provider value={{ readTransaction,addPayment,cancelPayment,transactions, customers, services: catalog.services, paperSizes: catalog.paperSizes, settings, loading, error, native, reportError: setError, refresh, updateCatalog, updateSettings, saveCustomer, deactivateCustomer, reset, save, saveAndGet, removeDraft, moveToTrash, restoreFromTrash, purgeFromTrash }}>{children}</DemoContext.Provider>
 }

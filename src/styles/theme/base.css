@@ -4,8 +4,8 @@ html[data-theme="dark"] body:not(.receipt-print-root):not(.receipt-print-root *)
 html[data-theme="dark"] :is(h1,h2,h3,h4,.field>span,.settings-section-title,.navbar-brand,.brand,.transaction-customer,.transaction-identity,.stat-value,.amount,.service-list-heading h3,.service-editor-heading h3,.paper-settings-heading h3,.service-form-section h4,.receipt-preview-heading h3,.report-chart-heading h3,.panel-heading h2,.panel-heading h3):not(.receipt-print-root *):not(.badge *):not(.badge){color:var(--nc-text-strong)!important;}
 
 /* Teks polos mewarisi peran komponen; warna Tailwind eksplisit tetap dapat memberi penekanan. */
-html[data-theme="dark"] :where(span,p,small,label,legend,summary,strong,b,td,th,dt,dd):not(.receipt-print-root):not(.receipt-print-root *){color:inherit!important;}
-html[data-theme="dark"] :where(p,small,dt,caption,.eyebrow,.demo-pill,.basic-label,.stat-top,.field>span):not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-text-muted)!important;}
+html[data-theme="dark"] :where(span,p,small,label,legend,summary,strong,b,td,th,dt,dd):not(.receipt-print-root):not(.receipt-print-root *):not(.badge):not(.badge *):not(.is-debt):not([class*="text-"]){color:inherit!important;}
+html[data-theme="dark"] :where(p,small,dt,caption,.eyebrow,.demo-pill,.basic-label,.stat-top,.field>span):not(.receipt-print-root):not(.receipt-print-root *):not(.badge):not(.badge *):not(.is-debt):not([class*="text-"]){color:var(--nc-text-muted)!important;}
 
 /* Garis pemisah mengikuti tema; komponen terpilih/fokus/status memperjelasnya pada modul masing-masing. */
 html[data-theme="dark"] :where(*):not(.receipt-print-root):not(.receipt-print-root *){border-color:var(--nc-border)!important;}

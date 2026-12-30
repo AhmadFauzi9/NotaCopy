@@ -12,7 +12,7 @@ const parsedItem = (text: string, data: SmartCatalog, overrides = {}) => {
   return proposalToItem({...parsed.items[0]!,...overrides},data)
 }
 describe('Sumber katalog dan kalkulasi bersama Smart/manual',()=>{
-  it.each([5,99,100,499,500])('hasil lembar manual sama dengan chat pada %i lembar',quantity=>{
+  it.each([5,99,100,101,499,500])('hasil lembar manual sama dengan chat pada %i lembar',quantity=>{
     const data=catalog(), service=data.services.find(s=>s.kind==='copy')!
     const manual={...fresh(service.id,'A4'),mode:'sheets' as const,quantity:String(quantity),doubleQuantity:'0'}
     const smart=parsedItem(`Fotokopi A4 satu sisi ${quantity} lembar`,data)
@@ -28,10 +28,10 @@ describe('Sumber katalog dan kalkulasi bersama Smart/manual',()=>{
   })
   it.each([{manualSingle:'777',manualDouble:''},{manualSingle:'',manualDouble:'888'},{manualSingle:'777',manualDouble:'888'}])('override independen menggunakan engine yang sama: %o',overrides=>{
     const data=catalog(),service=data.services.find(s=>s.kind==='copy')!
-    const manual={...fresh(service.id,'A4'),mode:'sheets' as const,quantity:'1',doubleQuantity:'99',...overrides}
-    const smart=parsedItem('Fotokopi A4 satu sisi 1 lembar dan dua sisi 99 lembar',data,overrides)
+    const manual={...fresh(service.id,'A4'),mode:'sheets' as const,quantity:'1',doubleQuantity:'100',...overrides}
+    const smart=parsedItem('Fotokopi A4 satu sisi 1 lembar dan dua sisi 100 lembar',data,overrides)
     expect(itemCalculation(smart,data.services)).toEqual(itemCalculation(manual,data.services))
-    expect(itemCalculation(smart,data.services)?.tierMinimumQuantity).toBe(100)
+    expect(itemCalculation(smart,data.services)?.tierMinimumQuantity).toBe(101)
   })
   it('perubahan master memengaruhi kedua input baru, tanpa mengubah snapshot lama',()=>{
     const data=catalog(),service=data.services.find(s=>s.kind==='copy')!

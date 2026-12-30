@@ -9,3 +9,4 @@ export {TransactionWorkspace} from '../src/features/invoice/TransactionWorkspace
 export {InvoiceBuilder} from '../src/features/invoice/InvoiceBuilder'
 export {OrdersPage} from '../src/features/orders/OrdersPage'
 export {ReportsPage} from '../src/features/reports/ReportsPage'
+export {AppShell} from '../src/components/layout/AppShell'

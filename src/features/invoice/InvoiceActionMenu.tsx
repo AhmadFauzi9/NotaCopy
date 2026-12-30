@@ -1,21 +1,39 @@
-import {canEditTransaction} from '../../domain/transactionPolicy'
-import {canPurgeTransaction} from '../../domain/transactionLifecycle'
-import { useState } from 'react'
-import { Copy, Eye, Pencil, Pin, PinOff, Printer, RotateCcw, Trash2, XCircle } from 'lucide-react'
+import {invoiceActions} from './invoiceActions'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import {Copy,Pencil,Pin,PinOff,Printer,RotateCcw,Trash2,XCircle,Download,Share2,FileText,Wallet} from 'lucide-react'
 import type { Transaction } from '../../domain/models'
 import { ActionMenu, type ActionMenuItem } from '../../components/ui/action-menu'
 import { TransactionLifecycleButton } from './TransactionLifecycleButton'
 import { transactionLabel } from '../../lib/format'
+import { paid } from '../../domain/calculations'
+import { PaymentDialog } from '../payments/PaymentDialog'
 
-export function InvoiceActionMenu({ transaction: t, detail, edit, print, pin, duplicate, cancel, deleteDraft }: { transaction: Transaction; detail: () => void; edit: () => void; print: () => void; pin: () => void; duplicate: () => void; cancel: () => void; deleteDraft: () => void }) {
+export function InvoiceActionMenu({ transaction: t, detail, edit, print, pdf,share, pin, duplicate, cancel, deleteDraft }: { transaction: Transaction; detail: () => void; edit: () => void; print: () => void; pdf:()=>void;share?:()=>void; pin: () => void; duplicate: () => void; cancel: () => void; deleteDraft: () => void }) {
   const [lifecycle, setLifecycle] = useState<'trash' | 'restore' | 'purge' | null>(null)
-  const items: ActionMenuItem[] = [{ label: 'Lihat detail', icon: <Eye size={16}/>, action: detail }]
-  if(t.deletedAt){items.push({label:'Pulihkan transaksi',icon:<RotateCcw size={16}/>,action:()=>setLifecycle('restore')});if(canPurgeTransaction(t)){items.push({label:'Hapus permanen',icon:<Trash2 size={16}/>,action:()=>setLifecycle('purge'),danger:true,separator:true})}}
+  const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width:767px)').matches)
+  const [paymentOpen,setPaymentOpen]=useState(false)
+  const closePayment=()=>{setPaymentOpen(false);requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>(`tr[data-transaction-id="${CSS.escape(t.id)}"] .transaction-menu-trigger`)?.focus({preventScroll:true}))}
+  useEffect(()=>{
+    const query=window.matchMedia('(max-width:767px)')
+    const update=()=>setMobile(query.matches)
+    update();query.addEventListener('change',update)
+    return()=>query.removeEventListener('change',update)
+  },[])
+  const rules=invoiceActions(t)
+  const items: ActionMenuItem[] = []
+  if(mobile)items.push({label:'Detail nota',icon:<FileText size={16}/>,action:detail})
+  if(t.deletedAt){items.push({label:'Pulihkan transaksi',icon:<RotateCcw size={16}/>,action:()=>setLifecycle('restore')});if(rules.purge){items.push({label:'Hapus permanen',icon:<Trash2 size={16}/>,action:()=>setLifecycle('purge'),danger:true,separator:true})}}
   else {
-    if(canEditTransaction(t))items.push({label:'Edit nota',icon:<Pencil size={16}/>,action:edit})
-    items.push({ label: t.draft ? 'Cetak draft' : 'Cetak ulang nota', icon: <Printer size={16}/>, action: print }, { label: t.pinned ? 'Lepas sematan' : 'Sematkan', icon: t.pinned ? <PinOff size={16}/> : <Pin size={16}/>, action: pin }, { label: 'Duplikat nota', icon: <Copy size={16}/>, action: duplicate })
-    if (!t.draft && t.status !== 'Dibatalkan') items.push({ label: 'Batalkan transaksi', icon: <XCircle size={16}/>, action: cancel, separator: true, danger: true })
-    items.push({ label: 'Buang ke Sampah', icon: <Trash2 size={16}/>, action: t.draft ? deleteDraft : () => setLifecycle('trash'), separator: true, danger: true })
+    if(mobile&&rules.payable)items.push({label:paid(t)>0?'Lunasi':'Bayar',icon:<Wallet size={16}/>,action:()=>setPaymentOpen(true)})
+    if(mobile&&rules.directPrint)items.push({label:'Cetak nota',icon:<Printer size={16}/>,action:print})
+    if(rules.edit)items.push({label:t.draft?'Lanjutkan draft':'Edit nota',icon:<Pencil size={16}/>,action:edit})
+    if(rules.menuPrint)items.push({label:t.draft?'Cetak draft':'Cetak ulang nota',icon:<Printer size={16}/>,action:print})
+    if(rules.document)items.push({label:'Simpan PDF',icon:<Download size={16}/>,action:pdf})
+    if(rules.document&&share)items.push({label:'Bagikan PDF',icon:<Share2 size={16}/>,action:share})
+    items.push({ label: t.pinned ? 'Lepas sematan' : 'Sematkan', icon: t.pinned ? <PinOff size={16}/> : <Pin size={16}/>, action: pin }, { label: 'Duplikat nota', icon: <Copy size={16}/>, action: duplicate })
+    if (rules.cancel) items.push({ label: 'Batalkan nota', icon: <XCircle size={16}/>, action: cancel, separator: true, danger: true })
+    if(rules.trash)items.push({ label: 'Buang ke Sampah', icon: <Trash2 size={16}/>, action: t.draft ? deleteDraft : () => setLifecycle('trash'), separator: true, danger: true })
   }
-  return <><ActionMenu label={`Tindakan ${transactionLabel(t)}`} items={items}/>{lifecycle && <TransactionLifecycleButton transaction={t} action={lifecycle} dialogOnly onClose={() => setLifecycle(null)}/>}</>
+  return <><ActionMenu label={`Tindakan ${transactionLabel(t)}`} items={items}/>{paymentOpen&&createPortal(<PaymentDialog transactionId={t.id} onClose={closePayment}/>,document.body)}{lifecycle && <TransactionLifecycleButton transaction={t} action={lifecycle} dialogOnly onClose={() => setLifecycle(null)}/>}</>
 }

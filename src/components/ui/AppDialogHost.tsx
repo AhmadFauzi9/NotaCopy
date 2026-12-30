@@ -1,3 +1,4 @@
+import {DialogBackdrop} from './modal-backdrop'
 import {useBackLayer} from './useBackLayer'
 import { useState, useSyncExternalStore } from 'react'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
@@ -9,7 +10,7 @@ function DialogContent({ request }: { request: AppDialogRequest }) {
   const finish = (result: string | boolean | null) => resolveDialog(request.id, result)
   useBackLayer(true,()=>finish(null))
   return <AlertDialog.Root open onOpenChange={open => { if (!open) finish(null) }}><AlertDialog.Portal>
-    <AlertDialog.Overlay className="dialog-overlay"/>
+    <DialogBackdrop className="dialog-overlay" onDismiss={()=>finish(null)}/>
     <AlertDialog.Content className="dialog-content app-message-dialog" onEscapeKeyDown={() => finish(null)}>
       <AlertDialog.Title className="text-lg font-semibold">{request.title}</AlertDialog.Title>
       <AlertDialog.Description className="text-sm leading-6 text-slate-600">{request.message || 'Isi nama di bawah untuk menambahkan ukuran kertas.'}</AlertDialog.Description>

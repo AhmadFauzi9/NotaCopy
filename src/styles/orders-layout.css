@@ -1,0 +1,60 @@
+/* Desktop satu baris; kartu ponsel mempertahankan kontrol yang mudah disentuh. */
+.orders-table .order-customer-link {display:none;}
+.orders-table .order-status-controls {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  min-width:212px;
+  max-width:none;
+  width:100%;
+}
+.orders-table .order-status-controls > .order-detail-button {
+  grid-column:1;
+  grid-row:1;
+  width:100%;
+  min-width:0;
+}
+.orders-table .order-status-controls > .nc-button.payment-shortcut {
+  grid-column:2;
+  grid-row:1;
+  width:100%;
+  min-width:0;
+}
+.orders-table .order-status-controls:not(:has(> .payment-shortcut)) > .order-detail-button {grid-column:1/-1;}
+.orders-table .order-status-controls > .app-select {
+  grid-column:1/-1;
+  grid-row:2;
+  width:calc(100% - 44px);
+  min-width:0;
+}
+.orders-table .order-status-controls > .order-pin-button {
+  grid-column:2;
+  grid-row:2;
+  justify-self:end;
+}
+@media(min-width:1024px) {
+  .orders-table th:last-child,.orders-table td.transaction-actions {width:244px;}
+  .orders-table .order-status-controls {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;min-width:204px;}
+  .orders-table .order-status-controls > .app-select {display:none;}
+  .orders-table .order-status-controls > .order-pin-button {grid-column:3;grid-row:1;}
+  .orders-table .order-status-controls:not(:has(> .payment-shortcut)) > .order-detail-button {grid-column:1/3;}
+  .orders-table .order-status-editor > .app-select {display:block;min-width:132px;max-width:168px;}
+  .orders-table .order-status-editor .choice-select-trigger {min-height:36px;height:36px;padding:6px 10px;font-size:12.5px;}
+}
+@media(max-width:1023px) {
+  .orders-table .order-status-controls {min-width:0;gap:8px;}
+  .orders-table .order-status-controls > .app-select {width:100%;}
+  .orders-table .order-status-controls > .order-pin-button {
+    grid-column:auto;
+    grid-row:auto;
+  }
+}
+/* HP kembali berfokus pada ringkasan dan status pengerjaan. */
+@media(max-width:767px){
+ .orders-table .order-status-controls > :is(.order-detail-button,.payment-shortcut) {display:none!important;}
+ .orders-table .order-status-controls {grid-template-columns:minmax(0,1fr);}
+ .orders-table .order-status-controls > .app-select {grid-column:1;grid-row:1;}
+ .orders-table .order-customer-desktop {display:none;}
+ .orders-table .order-customer-link {display:inline;text-align:left;border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;}
+ .orders-table .order-customer-link:focus-visible {outline:2px solid #60a5fa;outline-offset:3px;border-radius:3px;}
+}

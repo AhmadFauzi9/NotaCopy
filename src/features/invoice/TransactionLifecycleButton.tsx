@@ -1,3 +1,4 @@
+import {ModalBackdrop} from '../../components/ui/modal-backdrop'
 import {paid,total} from '../../domain/calculations'
 import {rupiah} from '../../lib/format'
 import {useBackLayer} from '../../components/ui/useBackLayer'
@@ -28,8 +29,8 @@ export function TransactionLifecycleButton({ transaction, action, onDone, dialog
       if (ok) { setOpen(false); setText(''); onDone?.(); onClose?.() }
     } finally { saving.current = false; setBusy(false) }
   }
-  return <>{!dialogOnly && <button className={action === 'restore' ? 'action-detail' : 'action-danger'} aria-label={label} title={label} onClick={() => { setOpen(true); setStep(1); setText('') }}>{action === 'restore' ? <RotateCcw size={16}/> : <Trash2 size={16}/>}</button>}
-    {open && createPortal(<div className="preview-overlay" onClick={e => e.stopPropagation()}><section className="preview-paper" role="dialog" aria-modal="true" aria-label={label}>
+  return <>{!dialogOnly && <button data-action="destructive" className={action === 'restore' ? 'action-detail' : 'action-danger'} aria-label={label} title={label} onClick={() => { setOpen(true); setStep(1); setText('') }}>{action === 'restore' ? <RotateCcw size={16}/> : <Trash2 size={16}/>}</button>}
+    {open && createPortal(<ModalBackdrop className="preview-overlay" onDismiss={()=>{if(!saving.current){setOpen(false);onClose?.()}}}><section className="preview-paper" role="dialog" aria-modal="true" aria-label={label}>
       <h2>{label}?</h2><p>{current.customer} ? Total {rupiah(total(current))} ? Pembayaran aktif {rupiah(paid(current))}</p><p className="my-3 font-semibold break-all">{current.id}</p>
       {blocked ? <p>Nota dengan pembayaran aktif tidak boleh dihapus. Hapus permanen hanya tersedia untuk draft tanpa riwayat pembayaran. Pengembalian dana nyata belum didukung.</p> : <>
         <p>{action === 'trash' ? 'Nota masuk Tempat Sampah dan tidak dihitung dalam laporan atau piutang. Anda dapat memulihkannya.' : action === 'restore' ? 'Nota kembali dengan status dan tanggal semula. Piutang dan laporan periode terkait akan dihitung kembali.' : 'Draft ini akan dihapus permanen. Penanda penghapusan disimpan agar backup lama tidak menghidupkannya kembali.'}</p>
@@ -38,6 +39,6 @@ export function TransactionLifecycleButton({ transaction, action, onDone, dialog
         {error && <p role="alert" className="form-error mt-3">{error}</p>}
       </>}
       <div className="invoice-actions mt-4"><Button variant="outline" disabled={busy} onClick={() => { setOpen(false); onClose?.() }}>Batal</Button>{!blocked && (action === 'purge' && step === 1 ? <Button onClick={() => setStep(2)}>Lanjutkan</Button> : <Button disabled={busy || (action==='trash'&&!current.draft&&!text.trim()) || (action === 'purge' && text !== current.id)} onClick={() => void commit()}>{busy ? 'Menyimpan…' : label}</Button>)}</div>
-    </section></div>, document.body)}
+    </section></ModalBackdrop>, document.body)}
   </>
 }

@@ -2,16 +2,15 @@ import {confirmDialog} from '../../platform/appDialog'
 import {feedback} from '../../platform/feedback'
 import {registerDataRefresh} from '../../platform/dataRefresh'
 import {useCallback,useEffect,useState,useSyncExternalStore} from 'react'
-import {Cloud,Download,Link2,RefreshCw,Unplug,UploadCloud,Trash2} from 'lucide-react'
+import {Cloud,Link2,RefreshCw,Unplug,UploadCloud} from 'lucide-react'
+import {DriveBackupFileList} from './DriveBackupFileList'
 import {Button} from '../../components/ui/button'
 import {FieldFeedback} from '../../components/ui/field-feedback'
 import {useDemo} from '../../state/demo-context'
 import {invoiceSessionStore} from '../../repositories/InvoiceSessionRepository'
 import {createBrowserBackup} from '../../domain/browserBackup'
 import {driveErrorMessage,googleDriveBackup,type DriveFile} from '../../platform/googleDriveBackup'
-import {dateTime} from '../../lib/format'
 
-const size=(bytes?:string)=>bytes?`${(Number(bytes)/1024).toLocaleString('id-ID',{maximumFractionDigits:1})} KB`:'Ukuran belum tersedia'
 export function GoogleDriveBackupPanel(){
   const {transactions,customers,services,paperSizes,settings,native,loading}=useDemo()
   const connection=useSyncExternalStore(googleDriveBackup.subscribe,googleDriveBackup.snapshot)
@@ -102,12 +101,9 @@ export function GoogleDriveBackupPanel(){
     {error&&<FieldFeedback>{error}</FieldFeedback>}{message&&<FieldFeedback tone="info">{message}</FieldFeedback>}
     <section className="backup-history-section" aria-label="Riwayat backup Google Drive" data-verification-version={version}>
       <h4>Riwayat backup Google Drive</h4>
-      {(!loaded||connection.status!=='connected')&&<p className="backup-empty">{connection.status==='connected'?'Riwayat belum selesai dimuat.':'Hubungkan akun untuk melihat file backup aktual.'}</p>}
+      {(!loaded||connection.status!=='connected')&&<p className="backup-empty drive-history-empty">{connection.status==='connected'?'Riwayat belum selesai dimuat.':'Hubungkan akun untuk melihat file backup aktual.'}</p>}
       {loaded&&connection.status==='connected'&&!files.length&&<p className="backup-empty">Belum ada cadangan browser QA pada folder ini.</p>}
-      <div className="backup-history-list">{(connection.status==='connected'&&historyAccount===connection.account?files:[]).map(file=><article className="backup-history-row drive-file-row" key={file.id}>
-        <div><strong>{file.name}</strong><small>{file.createdTime?dateTime(file.createdTime):'Tanggal belum tersedia'} · {size(file.size)}</small><small>{googleDriveBackup.isVerified(file)?'Terverifikasi: ukuran dan checksum cocok':googleDriveBackup.verificationFailed(file)?'Pemeriksaan belum berhasil · jangan gunakan sebelum diperiksa ulang':'Tersimpan di Drive · belum diverifikasi pada sesi ini'}</small></div>
-        <Button variant="outline" disabled={busy||connection.status!=='connected'} onClick={()=>void download(file)}><Download size={14}/>Unduh & periksa</Button><Button variant="outline" disabled={busy} aria-label={`Hapus backup ${file.name}`} onClick={()=>void removeBackup(file)}><Trash2 size={14}/>Hapus</Button>
-      </article>)}</div>
+      <DriveBackupFileList files={(connection.status==='connected'&&historyAccount===connection.account?files:[]).map(file=>({...file,verified:googleDriveBackup.isVerified(file),verificationFailed:googleDriveBackup.verificationFailed(file)}))} busy={busy||connection.status!=='connected'} onDownload={id=>{const file=files.find(item=>item.id===id);if(file)void download(file)}} onDelete={id=>{const file=files.find(item=>item.id===id);if(file)void removeBackup(file)}}/>
     </section>
   </section>
 }

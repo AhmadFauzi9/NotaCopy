@@ -1,9 +1,10 @@
 import {invoke} from '@tauri-apps/api/core'
 import {notifyDriveChange} from './driveChanges'
-export type DriveScheduleConfig={enabled:boolean;frequency:'daily'|'weekly';weekday:number;time:string}
-export type DriveScheduleStatus={config:DriveScheduleConfig;email?:string;status:string;message:string;nextAt?:string;retryAt?:number;lastVerifiedAt?:number;attempts:number;blocked:boolean}
-export type DriveScheduleAdapter={status:()=>Promise<DriveScheduleStatus>;save:(config:DriveScheduleConfig)=>Promise<DriveScheduleStatus>;tick:()=>Promise<DriveScheduleStatus>;retry:()=>Promise<DriveScheduleStatus>}
+export type DriveScheduleConfig={enabled:boolean;background?:boolean;frequency:'daily'|'weekly';weekday:number;time:string}
+export type DriveScheduleStatus={config:DriveScheduleConfig;email?:string;status:string;message:string;nextAt?:string;retryAt?:number;lastVerifiedAt?:number;attempts:number;blocked:boolean;background?:{platform:string;registered:boolean;message:string;lastRun?:{at:number;ok:boolean;status:string}}}
+export type DriveScheduleAdapter={reconcile?:()=>Promise<DriveScheduleStatus>;status:()=>Promise<DriveScheduleStatus>;save:(config:DriveScheduleConfig)=>Promise<DriveScheduleStatus>;tick:()=>Promise<DriveScheduleStatus>;retry:()=>Promise<DriveScheduleStatus>}
 export const driveSchedule:DriveScheduleAdapter={
+ reconcile:()=>invoke('native_drive',{action:'backgroundReconcile'}),
  status:()=>invoke('native_drive',{action:'scheduleStatus'}),
  save:config=>invoke('native_drive',{action:'scheduleSave',config}),
  tick:async()=>{const status=await invoke<DriveScheduleStatus>('native_drive',{action:'scheduleTick'});notifyDriveChange({kind:'schedule',status});return status},
@@ -25,6 +26,6 @@ export function startDriveScheduleTriggers(adapter:DriveScheduleAdapter,onError:
  const resume=()=>{void check()}
  const timer=window.setInterval(resume,60_000)
  window.addEventListener('focus',resume);window.addEventListener('online',resume);document.addEventListener('visibilitychange',resume)
- resume()
+ if(adapter.reconcile)void adapter.reconcile().then(resume).catch(()=>onError('Pekerjaan background belum dapat didaftarkan. Buka Cadangan data dan simpan jadwal.'));else resume()
  return()=>{disposed=true;window.clearInterval(timer);if(retryTimer!==undefined)window.clearTimeout(retryTimer);window.removeEventListener('focus',resume);window.removeEventListener('online',resume);document.removeEventListener('visibilitychange',resume)}
 }

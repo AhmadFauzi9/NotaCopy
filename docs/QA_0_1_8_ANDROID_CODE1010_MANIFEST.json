@@ -1,0 +1,74 @@
+{
+  "createdAt": "2026-12-30T03:57:18.796Z",
+  "qaVersion": "0.1.8",
+  "androidVersionCode": 1010,
+  "hotfixFor": 1009,
+  "scope": "Android startup constructor and private dataDir guard; UI/Windows unchanged",
+  "artifact": {
+    "file": "NotaCopy-Drive-QA-0.1.8-Android-arm64-code1010.apk",
+    "bytes": 17146482,
+    "sha256": "3FAA818BD2DF5563C5474248C25AECD9CFDE6CC818F3529A072278C4825B21C2",
+    "package": "id.notacopy.app.goal04qa",
+    "signerSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A",
+    "abi": "arm64-v8a"
+  },
+  "frontend": {
+    "js": "index-DM8NPQst.js",
+    "css": "index-DuhO-_3V.css",
+    "preservedFrom": "QA0.1.8 final / Antigravity source"
+  },
+  "sourceFilesVerified": 345,
+  "automated": {
+    "typecheck": "PASS",
+    "lint": "PASS with one existing warning",
+    "vitest": "404 PASS / 55 files",
+    "frontendBuild": "PASS",
+    "kotlinWorkManager": "3 PASS JVM",
+    "releaseConstructorOriginal1009": "FAIL reproduced",
+    "releaseConstructorFixed1010": "PASS actual optimized DEX",
+    "signature": "PASS",
+    "zipAlignment": "PASS",
+    "elfAlignment": "PASS",
+    "jni": "PASS packaged JNI and Worker; runtime NOT VERIFIED"
+  },
+  "nativeDevice": {
+    "oldPackage": {
+      "version": "0.1.8",
+      "code": 1009,
+      "startup": "FAIL actual device",
+      "reason": "NoSuchMethodException androidx.work.impl.WorkDatabase_Impl.<init> []"
+    },
+    "fixedPackage": {
+      "version": "0.1.8",
+      "code": 1010,
+      "package": "id.notacopy.app.goal04qa",
+      "sha256": "3FAA818BD2DF5563C5474248C25AECD9CFDE6CC818F3529A072278C4825B21C2",
+      "signerSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A"
+    },
+    "device": {
+      "model": "M2003J15SC",
+      "android": "12"
+    },
+    "update": "PASS installed with adb install -r; no uninstall/reset/data deletion",
+    "privateFilesDuringInstall": "PASS DB, WAL, Google selector preferences and schedule hashes unchanged before first hotfix launch",
+    "nativeStartup": "PASS cold launch to Dashboard; same PID alive after observation; no fatal crash in that PID",
+    "nativePathReconcile": {
+      "reconcile": "PASS",
+      "backgroundEnabled": false,
+      "scheduleEnabled": false,
+      "osPlatform": "Android WorkManager",
+      "registered": false,
+      "dbRootAccepted": true
+    },
+    "realBackgroundUpload": "NOT VERIFIED; did not activate schedule or access Google"
+  },
+  "notVerified": [
+    "Google background upload while UI closed",
+    "all transaction/payment/restore flows on this hotfix",
+    "other Android versions/devices"
+  ],
+  "uninstall": false,
+  "databaseReset": false,
+  "productionIdentityChanged": false,
+  "windowsRebuilt": false
+}

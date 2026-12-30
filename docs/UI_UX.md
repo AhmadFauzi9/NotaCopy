@@ -1,3 +1,7 @@
+> **Keputusan warna terbaru (30 Desember 2026):** atas permintaan pemilik produk, pewarnaan ulang V3 dibatalkan. Warna kembali mengikuti tema Antigravity sebelum V3. Pilihan tindakan, ikon, layout, target sentuh dan dialog pembayaran bersama tetap dipertahankan. Ketentuan palet `--act-*`, larangan transparan global dan hasil audit palet V3 di bawah merupakan riwayat, bukan syarat warna aktif. Lihat [pengembalian warna](PENGEMBALIAN_WARNA_QA_0_1_9.md).
+
+> **Aturan aktif QA0.1.9 / V3:** satu proses pembayaran, empat akses relevan; Detail hanya informasi/riwayat baca saja dan Bayar. Pengelolaan dokumen dari Daftar Transaksi. Semua kontrol memakai permukaan solid yang berbeda dari wadah, ikon/label dan target ponsel48px. Rincian serta token: [ACTION_SYSTEM_V3_QA_0_1_9.md](ACTION_SYSTEM_V3_QA_0_1_9.md). Ketentuan lama yang bertentangan di bawah menjadi riwayat.
+
 # Standar UI/UX NotaCopy
 
 Dokumen ini mencatat standar antarmuka yang digunakan oleh workflow operasional NotaCopy. Tujuannya menjaga tampilan ringkas dan konsisten tanpa mengubah business rules atau penyimpanan.

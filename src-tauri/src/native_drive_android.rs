@@ -93,3 +93,6 @@ pub fn http() -> Result<reqwest::Client, String> {
         .build()
         .map_err(|_| "Koneksi aman tidak dapat disiapkan.".into())
 }
+
+pub async fn background_sync(app:&AppHandle,root:&std::path::Path,enabled:bool)->Result<(),String>{call(app,"backgroundSync",json!({"root":root,"enabled":enabled})).await?;Ok(())}
+pub async fn background_status(app:&AppHandle)->Result<Value,String>{call(app,"backgroundStatus",json!({})).await}

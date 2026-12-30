@@ -27,3 +27,18 @@
 .orders-table .order-status-controls { flex-direction: row; align-items: center; gap: 8px; }
 .orders-table .order-status-controls select { min-width: 0; flex: 1; }
 .orders-table .transaction-identity strong { color: #47658d; }
+.orders-table .order-status-controls > .nc-button.payment-shortcut {
+ grid-column:1/-1; flex:0 0 auto; min-width:84px; white-space:nowrap;
+}
+.transaction-table .nc-button.payment-shortcut { min-width:84px; white-space:nowrap; }
+@media(max-width:1023px) {
+ /* Slot menu kartu semula hanya selebar ikon. Tombol bayar memakai baris tindakan. */
+ .transaction-table td.transaction-actions:has(.payment-shortcut) {
+  position:static!important; top:auto!important; right:auto!important;
+  grid-column:1/-1!important; grid-row:4!important;
+  justify-self:stretch; width:auto!important; padding:8px 0 0!important;
+ }
+ .transaction-table td.transaction-actions:has(.payment-shortcut) > .inline-flex {
+  display:flex; width:100%; justify-content:flex-end; gap:8px;
+ }
+}

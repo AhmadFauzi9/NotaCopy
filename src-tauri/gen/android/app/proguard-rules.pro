@@ -25,3 +25,12 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+-keep class id.notacopy.app.BackgroundScheduleArgs { *; }
+-keep class id.notacopy.app.BackgroundBackupBridge { *; }
+-keep class id.notacopy.app.DriveBackupWorker { *; }
+# Room loads this generated database using reflection during WorkManager startup.
+# Keep its public no-argument constructor in optimized release APKs.
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    public <init>();
+}

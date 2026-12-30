@@ -1,5 +1,9 @@
 # Laporan perkembangan NotaCopy — QA 0.1.5
 
+> **Laporan terkini:** [QA 0.1.6 dan revisi web terbaru](LAPORAN_PERKEMBANGAN_QA_0_1_6.md). Gunakan [panduan perbaikan tampilan](UJI_PERBAIKAN_TAMPILAN_TERBARU.md) untuk perubahan sesudah packaging. Pernyataan versi terbaru pada isi historis di bawah berlaku pada waktu paket QA 0.1.5 dibuat, bukan status source saat ini.
+
+**Pembaruan lanjutan:** [Audit tahap1 dan QA0.1.6](AUDIT_STABILITAS_QA_0_1_6.md) memuat temuan/perbaikan terbaru serta paket berikutnya. Laporan0.1.5 di bawah dipertahankan sebagai baseline historis; hasil native tidak otomatis dianggap lulus pada0.1.6.
+
 **Tanggal laporan:** 30 Desember 2026.
 
 **Dasar laporan:** source, catatan hasil uji, dan paket QA yang selesai disiapkan pada 29 Desember 2026. Laporan ini tidak menambahkan hasil pengujian perangkat yang belum dikirim pengguna.

@@ -3,7 +3,7 @@ export const profile = { name: 'Salinan Kita', address: 'Jl. Melati No. 12, Yogy
 export const receiptTemplate = { paper: '80 mm', header: 'Terima kasih sudah berkunjung', footer: 'Simpan nota ini untuk pengambilan pesanan.', margin: 8 }
 export const paperSizes = ['A3', 'A4', 'A5', 'F4', 'Legal', 'Letter', 'Custom'].map((name, index) => ({ id: name.toLowerCase(), name, active: true, favorite: index < 3, default: name === 'A4' }))
 export const favoriteServiceIds = ['copy', 'print', 'color', 'bind']
-export const services: Service[] = [
+const legacyDemoServices: Service[] = [
   { id: 'copy', code: 'FC-A4', name: 'Fotokopi A4', category: 'Fotokopi', unit: 'lembar', kind: 'copy', price: 300, duplexPrice: 500, volumePricingEnabled: true, tiers: [{ minimumQuantity: 1, price: 300, duplexPrice: 500 }, { minimumQuantity: 100, price: 250, duplexPrice: 400 }, { minimumQuantity: 500, price: 200, duplexPrice: 350 }], active: true },
   { id: 'print', code: 'PR-BW-A4', name: 'Print hitam putih A4', category: 'Print hitam putih', unit: 'lembar', kind: 'print', price: 500, duplexPrice: 800, volumePricingEnabled: true, tiers: [{ minimumQuantity: 1, price: 500, duplexPrice: 800 }, { minimumQuantity: 100, price: 450, duplexPrice: 700 }, { minimumQuantity: 500, price: 400, duplexPrice: 600 }], active: true },
   { id: 'color', code: 'PR-C-A4', name: 'Print warna A4', category: 'Print warna', unit: 'lembar', kind: 'print', price: 2500, duplexPrice: 4000, volumePricingEnabled: false, tiers: [], active: true },
@@ -16,7 +16,21 @@ const paperRates: Record<string, Record<string, { price: number; duplexPrice?: n
   copy: { A3: { price: 600, duplexPrice: 900 }, A4: { price: 300, duplexPrice: 500 }, A5: { price: 250, duplexPrice: 400 }, F4: { price: 350, duplexPrice: 550 }, Legal: { price: 400, duplexPrice: 650 }, Letter: { price: 300, duplexPrice: 500 } },
   print: { A3: { price: 1200, duplexPrice: 2000 }, A4: { price: 500, duplexPrice: 800 }, A5: { price: 400, duplexPrice: 650 }, F4: { price: 600, duplexPrice: 950 }, Legal: { price: 700, duplexPrice: 1100 }, Letter: { price: 500, duplexPrice: 800 } },
 }
-for (const service of services) if (paperRates[service.id]) service.paperPricing = Object.fromEntries(Object.entries(paperRates[service.id]!).map(([name, rate]) => [name, { ...rate, tiers: service.tiers.map(tier => ({ ...tier, price: Math.round(tier.price * rate.price / service.price), ...(tier.duplexPrice === undefined || rate.duplexPrice === undefined ? {} : { duplexPrice: Math.round(tier.duplexPrice * rate.duplexPrice / (service.duplexPrice ?? tier.duplexPrice)) }) })) }]))
+for (const service of legacyDemoServices) if (paperRates[service.id]) service.paperPricing = Object.fromEntries(Object.entries(paperRates[service.id]!).map(([name, rate]) => [name, { ...rate, tiers: service.tiers.map(tier => ({ ...tier, price: Math.round(tier.price * rate.price / service.price), ...(tier.duplexPrice === undefined || rate.duplexPrice === undefined ? {} : { duplexPrice: Math.round(tier.duplexPrice * rate.duplexPrice / (service.duplexPrice ?? tier.duplexPrice)) }) })) }]))
+/** Data contoh mengikuti template editor: 1–100 dan 101 ke atas. */
+export const services: Service[] = legacyDemoServices.map(service => {
+  if (service.id !== 'copy' && service.id !== 'print') return service
+  const twoRanges = (tiers: Service['tiers']): Service['tiers'] => tiers.slice(0,2).map((tier,index) => ({ ...tier, minimumQuantity:index===0?1:101, maximumQuantity:index===0?100:null }))
+  return { ...service, tiers:twoRanges(service.tiers), paperPricing:Object.fromEntries(Object.entries(service.paperPricing??{}).map(([paper,rate]) => [paper,{ ...rate, tiers:twoRanges(rate.tiers??[]) }])) }
+})
+
+/** Kompatibilitas demo lama saja; layanan yang pernah diubah tetap utuh. Tidak menulis storage. */
+export function updateUntouchedDemoService(service: Service): Service {
+  if (service.id !== 'copy' && service.id !== 'print') return service
+  const legacy = legacyDemoServices.find(item => item.id === service.id)
+  const current = services.find(item => item.id === service.id)
+  return current && JSON.stringify(service) === JSON.stringify(legacy) ? structuredClone(current) : service
+}
 export function createDemo(now = new Date()): Transaction[] {
   const date = (days: number, hour = 9) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, hour, 15).toISOString()
   return [

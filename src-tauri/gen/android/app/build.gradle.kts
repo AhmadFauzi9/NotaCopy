@@ -62,6 +62,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
     }
+    testOptions { unitTests.isIncludeAndroidResources = true }
     buildFeatures {
         buildConfig = true
         resValues = true
@@ -93,6 +94,10 @@ repositories {
 }
 
 dependencies {
+    implementation("androidx.work:work-runtime-ktx:2.10.2")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("androidx.work:work-testing:2.10.2")
     implementation("org.rustls:rustls-platform-verifier:${rustlsAndroidVersion.get()}")
     implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation("androidx.webkit:webkit:1.14.0")

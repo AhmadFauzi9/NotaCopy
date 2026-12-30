@@ -23,7 +23,7 @@ function FeedbackNotice({item}:{item:FeedbackItem}){
  return <article className={`app-feedback app-feedback-${item.tone}${leaving?' is-leaving':''}`} role={item.tone==='error'||item.tone==='warning'?'alert':'status'} onMouseEnter={()=>{if(!leaving)setHovered(true)}} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>{if(!leaving)setHovered(true)}} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setHovered(false)}}>
   <span className="app-feedback-icon" aria-hidden="true"><Icon size={18} className={item.tone==='pending'?'animate-spin':undefined}/></span>
   <div><strong>{titles[item.tone]}</strong><p>{item.message}</p></div>
-  <button type="button" aria-label={`Tutup pemberitahuan ${titles[item.tone]}`} onClick={()=>setLeavingFor(signature)}><X size={16}/></button>
+  <button data-action="neutral" type="button" aria-label={`Tutup pemberitahuan ${titles[item.tone]}`} onClick={()=>setLeavingFor(signature)}><X size={16}/></button>
  </article>
 }
 export function FeedbackHost(){

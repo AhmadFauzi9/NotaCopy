@@ -1,3 +1,4 @@
+import {DialogBackdrop} from './modal-backdrop'
 import {useBackLayer} from './useBackLayer'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type AriaAttributes, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
@@ -105,7 +106,7 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
  }, [isMobile, open])
 
  const triggerButton = (
-  <button
+  <button data-action="neutral"
    ref={triggerRef}
    type="button"
    id={triggerId}
@@ -131,7 +132,7 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
  useBackLayer(open,()=>setOpen(false))
  const optionItems = (
   <>
-   {options.map(option=><button type="button" role="option" aria-selected={option.value===value} disabled={option.disabled} key={option.value} onClick={()=>{onValueChange(option.value);setOpen(false);if(!isMobile)triggerRef.current?.focus()}}><span><strong><ChoiceLabel text={option.label}/></strong>{option.description&&<small>{option.description}</small>}</span>{option.value===value&&<Check size={17} aria-hidden="true"/>}</button>)}
+   {options.map(option=><button data-action="neutral" type="button" role="option" aria-selected={option.value===value} disabled={option.disabled} key={option.value} onClick={()=>{onValueChange(option.value);setOpen(false);if(!isMobile)triggerRef.current?.focus()}}><span><strong><ChoiceLabel text={option.label}/></strong>{option.description&&<small>{option.description}</small>}</span>{option.value===value&&<Check size={17} aria-hidden="true"/>}</button>)}
    {!options.length&&<p className="settings-help">Belum ada pilihan tersedia.</p>}
   </>
  )
@@ -139,8 +140,8 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
  if (isMobile) {
   return <AlertDialog.Root open={open} onOpenChange={setOpen}>
    <AlertDialog.Trigger asChild>{triggerButton}</AlertDialog.Trigger>
-   <AlertDialog.Portal><AlertDialog.Overlay className="dialog-overlay choice-select-overlay"/><AlertDialog.Content className="dialog-content choice-select-dialog" onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false)}}} onOpenAutoFocus={event=>{event.preventDefault();const list=document.getElementById(id);(list?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]:not(:disabled)')??list?.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)')??list?.closest('[role="alertdialog"]')?.querySelector<HTMLButtonElement>('[aria-label="Tutup pilihan"]'))?.focus()}}>
-    <div className="choice-select-heading"><AlertDialog.Title>{label}</AlertDialog.Title><AlertDialog.Cancel asChild><button type="button" className="icon-button" aria-label="Tutup pilihan"><X size={18}/></button></AlertDialog.Cancel></div>
+   <AlertDialog.Portal><DialogBackdrop className="dialog-overlay choice-select-overlay" onDismiss={()=>setOpen(false)}/><AlertDialog.Content className="dialog-content choice-select-dialog" onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false)}}} onOpenAutoFocus={event=>{event.preventDefault();const list=document.getElementById(id);(list?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]:not(:disabled)')??list?.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)')??list?.closest('[role="alertdialog"]')?.querySelector<HTMLButtonElement>('[aria-label="Tutup pilihan"]'))?.focus()}}>
+    <div className="choice-select-heading"><AlertDialog.Title>{label}</AlertDialog.Title><AlertDialog.Cancel asChild><button data-action="neutral" type="button" className="icon-button" aria-label="Tutup pilihan"><X size={18}/></button></AlertDialog.Cancel></div>
     <AlertDialog.Description className="sr-only">Pilih salah satu pilihan berikut.</AlertDialog.Description>
     <div id={id} role="listbox" aria-label={label} className="choice-select-options" onKeyDown={handleListboxKeyDown}>{optionItems}</div>
    </AlertDialog.Content></AlertDialog.Portal>

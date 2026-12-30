@@ -20,7 +20,7 @@ mod scheduler;
 use std::sync::atomic::{AtomicU64,Ordering};
 
 #[derive(Default)]
-pub struct NativeDriveState(pub tokio::sync::Mutex<Runtime>, pub AtomicU64, pub crate::oauth_attempt::Control);
+pub struct NativeDriveState(pub tokio::sync::Mutex<Runtime>, pub AtomicU64, pub crate::oauth_attempt::Control, pub Option<(PathBuf,String)>);
 #[derive(Default)]
 pub struct Runtime {
     session: Option<oauth::Session>,
@@ -95,6 +95,10 @@ async fn access(
     client: &reqwest::Client,
     _app: &AppHandle,
 ) -> Result<String, String> {
+    access_for(runtime,client,Some(_app)).await
+}
+async fn access_for(runtime:&mut Runtime,client:&reqwest::Client,app:Option<&AppHandle>)->Result<String,String>{
+    #[cfg(target_os="windows")] let _=app;
     #[cfg(target_os = "windows")]
     if runtime
         .session
@@ -106,7 +110,7 @@ async fn access(
     #[cfg(target_os = "android")]
     {
         let _ = client;
-        runtime.session = Some(oauth::authorize(_app, false).await?);
+        if let Some(app)=app {runtime.session = Some(oauth::authorize(app, false).await?);}
     }
     Ok(runtime
         .session
@@ -361,7 +365,8 @@ async fn native_drive_action(action:String,path:Option<String>,id:Option<String>
         return Err("Google Drive Android hanya tersedia pada aplikasi QA.".into());
     }
     let directory = guard(&app)?;
-    if action=="scheduleStatus" {return scheduler::view(&directory);}
+    if action=="scheduleStatus" {let mut v=scheduler::view(&directory)?;v["background"]=crate::background_backup::platform_status(&app,&directory).await;return Ok(v);}
+    if action=="backgroundReconcile" {crate::background_backup::sync(&app,&directory).await?;return scheduler::view(&directory);}
     // Cached account status must not wait for an upload/history network request.
     if action=="status" {
         #[cfg(target_os="android")]
@@ -383,7 +388,7 @@ async fn native_drive_action(action:String,path:Option<String>,id:Option<String>
         return connect_account(&app,db,state,&directory,&id.ok_or("Identitas login tidak tersedia.")?).await;
     }
     // Cancellation is signalled before waiting for an existing network operation.
-    if ["disconnect","configure","scheduleSave"].contains(&action.as_str()) {state.1.fetch_add(1,Ordering::SeqCst);}
+    if ["disconnect","configure","scheduleSave"].contains(&action.as_str()) {state.1.fetch_add(1,Ordering::SeqCst);crate::background_backup::invalidate(&directory)?;}
     if action=="scheduleTick" {
         let mut schedule=crate::drive_schedule::load(&directory)?;
         let clock_changed=schedule.normalize_clock(chrono::Local::now().timestamp());
@@ -397,7 +402,7 @@ async fn native_drive_action(action:String,path:Option<String>,id:Option<String>
     let _execution=if action=="status"{None}else{match crate::drive_schedule::claim(&directory){Ok(lock)=>Some(lock),Err(error)=>{if action=="scheduleTick" {return scheduler::view(&directory);}return Err(error);}}};
     let client = oauth::http()?;
     if action == "configure" {
-        scheduler::stop(&directory)?;
+        scheduler::stop(&directory)?;crate::background_backup::invalidate(&directory)?;crate::background_backup::sync(&app,&directory).await?;
         #[cfg(target_os = "android")]
         return Err(
             "Android memakai konfigurasi package/SHA-1 Google Cloud, bukan JSON Desktop.".into(),
@@ -422,7 +427,7 @@ async fn native_drive_action(action:String,path:Option<String>,id:Option<String>
         }
     }
     if action == "disconnect" {
-        scheduler::stop(&directory)?;
+        scheduler::stop(&directory)?;crate::background_backup::invalidate(&directory)?;crate::background_backup::sync(&app,&directory).await?;
         #[cfg(target_os = "windows")]
         oauth::disconnect()?;
         #[cfg(target_os = "android")]
@@ -434,7 +439,9 @@ async fn native_drive_action(action:String,path:Option<String>,id:Option<String>
     }
     let engine = BackupEngine::new(db.0.clone(), directory.join("archives"))?;
     if ["scheduleSave","scheduleTick","scheduleRetry","upload"].contains(&action.as_str()) {
-        return scheduler::run(&action,config,&app,&db,&state,&mut runtime,&client,&directory,&engine).await;
+        let result=scheduler::run(&action,config,Some(&app),&db,&state,&mut runtime,&client,&directory,&engine).await;
+        if action=="scheduleSave" {crate::background_backup::sync(&app,&directory).await?;}
+        let mut v=result?;v["background"]=crate::background_backup::platform_status(&app,&directory).await;return Ok(v);
     }
     if action == "restore" || action == "restoreLocal" {
         if confirmed != Some(true) {
@@ -591,7 +598,7 @@ async fn connect_account(app:&AppHandle,_db:&Database,state:&NativeDriveState,di
         lease.committing()?;
         // Account consent is changed only for a successful new account, never for cancellation.
         let schedule=crate::drive_schedule::load(directory)?;
-        if schedule.account.as_deref().is_some_and(|old|old!=account_id) {scheduler::stop(directory)?;}
+        if schedule.account.as_deref().is_some_and(|old|old!=account_id) {crate::background_backup::invalidate(directory)?;scheduler::stop(directory)?;crate::background_backup::sync(app,directory).await?;}
         let identity_path=directory.join("account.json");
         let previous=fs::read(&identity_path).ok();
         crate::drive_identity::remember(directory,&info)?;
@@ -725,4 +732,23 @@ mod tests {
         assert!(second["accounts"]["account-b"].is_null());
         let _ = fs::remove_dir_all(directory);
     }
+}
+
+pub(crate) async fn background_run(root:&Path,token:Option<String>,job:Option<(String,String)>)->Result<Value,String>{
+    let directory=root.join("drive-qa");
+    let _execution=match crate::drive_schedule::claim(&directory){Ok(lock)=>lock,Err(_)=>return Ok(json!({"status":"deferred"}))};
+    if let Some((id,epoch))=&job{if id.len()>64||!id.chars().all(|c|c.is_ascii_alphanumeric()||c=='-'){return Err("Identitas Worker tidak valid.".into())}if crate::background_backup::check(&directory,epoch).is_err(){return Ok(json!({"status":"deferred"}))}}
+    let mut schedule=crate::drive_schedule::load(&directory)?;
+    if schedule.normalize_clock(chrono::Local::now().timestamp()){crate::drive_schedule::save(&directory,&schedule)?;}
+    if !schedule.config.enabled||!schedule.config.background||!schedule.due(chrono::Local::now().fixed_offset()){return scheduler::view(&directory)}
+    let options=sqlx::sqlite::SqliteConnectOptions::new().filename(root.join("notacopy.db")).create_if_missing(false).foreign_keys(true).busy_timeout(std::time::Duration::from_secs(5));
+    let pool=sqlx::SqlitePool::connect_with(options).await.map_err(|_|"Database belum tersedia untuk backup latar belakang.")?;
+    let valid=sqlx::query_scalar::<_,i64>("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('transactions','payments','app_settings')").fetch_one(&pool).await.map_err(|_|"Schema database belum siap.")?;
+    if valid!=3 {pool.close().await;return Err("Schema database belum siap; buka aplikasi untuk menyelesaikan pembaruan.".into())}
+    let db=Database(pool,tokio::sync::Mutex::new(()));let mut state=NativeDriveState::default();state.3=job.map(|(id,_)|(directory.clone(),id));let mut runtime=Runtime::default();
+    #[cfg(target_os="android")] {runtime.session=token.map(|access|oauth::Session{access});}
+    #[cfg(target_os="windows")] let _=token;
+    let engine=BackupEngine::new(db.0.clone(),directory.join("archives"))?;
+    let result=scheduler::run("scheduleTick",None,None,&db,&state,&mut runtime,&oauth::http()?,&directory,&engine).await;
+    db.0.close().await;result
 }

@@ -72,7 +72,7 @@ export function CalculatorPage() {
 
             <div className="segmented" role="group" aria-label="Jenis kalkulator">
               {(['copy', 'print', 'unit'] as const).map(itemMode => (
-                <button
+                <button data-action="neutral"
                   key={itemMode}
                   type="button"
                   className={mode === itemMode ? 'selected' : ''}
@@ -161,7 +161,7 @@ export function CalculatorPage() {
                   </div>
                   <small>Mengikuti tarif {paper} di pengaturan layanan.</small>
                 </div>
-                <button
+                <button data-action="neutral"
                   type="button"
                   className="calculator-wholesale-link"
                   onClick={() => navigate(`/pengaturan?${new URLSearchParams({ bagian: 'services', layanan: sourceService.id, kertas: paper, dari: 'kalkulator' })}#harga-grosir`)}
@@ -244,7 +244,7 @@ export function CalculatorPage() {
                 <strong className="text-2xl font-bold text-blue-600">{rupiah(result.total)}</strong>
               </div>
 
-              <button
+              <button data-action="save"
                 type="button"
                 className="w-full min-h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors cursor-pointer"
                 onClick={async () => {
@@ -274,11 +274,11 @@ export function CalculatorPage() {
               {waitingForQuantity?<Calculator/>:<TriangleAlert />}
               <strong>{waitingForQuantity?'Isi jumlah untuk menghitung':'Periksa input kalkulator'}</strong>
               <p>{waitingForQuantity?'Masukkan jumlah minimal 1.':'Masukkan bilangan yang valid. Total belum dihitung.'}</p>
-              <button type="button" className="button" disabled>Buat Nota dari hasil ini</button>
+              <button data-action="save" type="button" className="button" disabled>Buat Nota dari hasil ini</button>
             </div>
           )}
 
-          <button
+          <button data-action="neutral"
             type="button"
             className="reset-calc justify-center"
             onClick={() => {

@@ -1,0 +1,23 @@
+/* Satu gaya untuk panah carousel layanan dan tab; tidak mengubah geometri. */
+:root{
+ --nc-carousel-bg:#fff;--nc-carousel-border:#a6b8d2;--nc-carousel-ink:#31577f;
+ --nc-carousel-hover:#eff6ff;--nc-carousel-shadow:0 3px 8px #18325026,0 1px 2px #18325014;
+}
+html[data-theme="dark"]{
+ --nc-carousel-bg:#303e53;--nc-carousel-border:#697f9f;--nc-carousel-ink:#e1edff;
+ --nc-carousel-hover:#3a4c66;--nc-carousel-shadow:0 3px 9px #0007,inset 0 1px 0 #ffffff12;
+}
+@layer nc-carousel-controls{
+html[data-theme] :is(.carousel-arrow,.service-carousel-nav):not(.receipt-print-root):not(.receipt-print-root *){
+ background:var(--nc-carousel-bg)!important;border-color:var(--nc-carousel-border)!important;
+ color:var(--nc-carousel-ink)!important;box-shadow:var(--nc-carousel-shadow)!important;
+ cursor:pointer;
+}
+html[data-theme] :is(.carousel-arrow,.service-carousel-nav):hover:not(:disabled):not(.receipt-print-root):not(.receipt-print-root *){
+ background:var(--nc-carousel-hover)!important;border-color:var(--nc-focus,#60a5fa)!important;color:var(--nc-carousel-ink)!important;
+}
+html[data-theme] :is(.carousel-arrow,.service-carousel-nav):focus-visible{
+ outline:2px solid var(--nc-focus,#60a5fa)!important;outline-offset:3px;
+}
+html[data-theme] :is(.carousel-arrow,.service-carousel-nav):active:not(:disabled){box-shadow:inset 0 1px 3px #0003!important;}
+}

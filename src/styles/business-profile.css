@@ -17,6 +17,8 @@
 .business-profile-grid {display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:12px;align-items:stretch;}
 .business-profile-grid>.settings-form-section {padding:16px;}
 .receipt-numbering {display:grid;gap:12px;}
+.receipt-numbering-row>.field{min-width:0;}
+.receipt-numbering-row input{min-width:0;width:100%;}
 .receipt-designer-editor {display:grid;gap:12px;min-width:0;}
 .receipt-numbering .settings-section-title {margin-bottom:0;}
 .business-profile-identity .settings-form-grid {gap:14px;}

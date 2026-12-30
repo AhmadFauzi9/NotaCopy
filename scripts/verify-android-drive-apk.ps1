@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$ApkPath,[string]$FrontendPath,[string]$ExpectedVersion,[int]$ExpectedVersionCode)
+param([Parameter(Mandatory=$true)][string]$ApkPath,[string]$FrontendPath,[string]$ExpectedVersion,[int]$ExpectedVersionCode,[switch]$ExpectedBackgroundScheduler)
 $ErrorActionPreference='Stop'
 $driveWorkspace=Split-Path -Parent $PSScriptRoot
 if(-not $FrontendPath){$FrontendPath=Join-Path $driveWorkspace 'dist'}
@@ -56,6 +56,8 @@ try{
  if(-not $symbols.Contains('https://www.googleapis.com/drive/v3/files')){throw 'Adapter Drive native tidak ditemukan.'}
  $asset=([regex]::Match([IO.File]::ReadAllText((Join-Path $FrontendPath 'index.html')),'/assets/(index-[^"]+.js)')).Groups[1].Value
  if(-not $asset -or -not $symbols.Contains($asset)){throw 'Asset frontend APK tidak cocok dist terbaru.'}
+ $cssAsset=([regex]::Match([IO.File]::ReadAllText((Join-Path $FrontendPath 'index.html')),'/assets/(index-[^"]+.css)')).Groups[1].Value
+ if(-not $cssAsset -or -not $symbols.Contains($cssAsset)){throw 'Asset CSS APK tidak cocok frontend yang dibekukan.'}
  $combinedDex=''
  foreach($dex in ($entries | Where-Object FullName -match '^classes[0-9]*[.]dex$')){
   $memory=[IO.MemoryStream]::new();$stream=$dex.Open()
@@ -65,7 +67,17 @@ try{
  foreach($required in @('Lid/notacopy/app/GoogleDriveAuthPlugin;','Lorg/rustls/platformverifier/CertificateVerifier;')){
   if(-not $combinedDex.Contains($required)){throw "Kelas native yang diperlukan tidak ditemukan: $required"}
  }
+ if($ExpectedBackgroundScheduler){
+  foreach($entry in @('run','plan','failure','initializeTls')){if(-not $symbols.Contains('Java_id_notacopy_app_BackgroundBackupBridge_'+$entry)){throw 'JNI runner background tidak lengkap.'}}
+  foreach($entry in @('Lid/notacopy/app/BackgroundBackupBridge;','Lid/notacopy/app/DriveBackupWorker;')){if(-not $combinedDex.Contains($entry)){throw 'Kelas background scheduler tidak ditemukan.'}}
+  if($combinedDex.Contains('Lid/notacopy/app/DriveBackgroundSchedulerTest;')){throw 'Kelas pengujian tidak boleh masuk APK release.'}
+ }
  $privateEntries=@($entries | Where-Object FullName -match '(?i)(client_secret|[.]sqlite$|notacopy[.]db$|(^|/)[.]env($|[.]))')
  if($privateEntries.Count -gt 0){throw 'APK mengandung nama file data/config pribadi yang tidak diharapkan.'}
 }finally{$archive.Dispose()}
-[pscustomobject]@{file=$driveApk;bytes=(Get-Item -LiteralPath $driveApk).Length;sha256=(Get-FileHash -LiteralPath $driveApk -Algorithm SHA256).Hash;package='id.notacopy.app.goal04qa';version=$actualVersion;versionCode=$actualCode;abi='arm64-v8a';sha1='D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A';signature='PASS';alignment16KB='PASS';elfAlignment16KB='PASS';nativeDrive='PASS';tlsJni='PASS';frontendAsset=$asset;privateFileNames='NONE';accountLogin='BELUM DIUJI'} | ConvertTo-Json
+[pscustomobject]@{file=$driveApk;bytes=(Get-Item -LiteralPath $driveApk).Length;sha256=(Get-FileHash -LiteralPath $driveApk -Algorithm SHA256).Hash;package='id.notacopy.app.goal04qa';version=$actualVersion;versionCode=$actualCode;abi='arm64-v8a';sha1='D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A';signature='PASS';alignment16KB='PASS';elfAlignment16KB='PASS';nativeDrive='PASS';tlsJni='PASS';frontendAsset=$asset;frontendCssAsset=$cssAsset;privateFileNames='NONE';backgroundScheduler=$(if($ExpectedBackgroundScheduler){'PASS packaged JNI and Worker; runtime NOT VERIFIED'}else{'NOT CHECKED'});accountLogin='BELUM DIUJI'} | ConvertTo-Json
+
+if($ExpectedBackgroundScheduler){
+ & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'verify-workmanager-release-constructor.ps1') -ApkPath $driveApk | Write-Verbose
+ if($LASTEXITCODE -ne 0){throw 'Constructor WorkManager tidak tersedia pada release APK.'}
+}

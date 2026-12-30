@@ -1,0 +1,37 @@
+/* Kartu rekap pelanggan saja; tabel desktop dan perhitungan tagihan tetap. */
+.receivable-unpaid-inline{display:none;}
+@media(max-width:1023px){
+ .payments-page .receivables-table .receivable-card{
+  position:relative;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:12px!important;
+ }
+ .payments-page .receivables-table .receivable-card>.transaction-identity{
+  grid-column:1/-1;grid-row:1;display:block;min-width:0;padding:0 60px 0 0!important;border:0;
+ }
+ .receivables-table .transaction-identity h3{font-size:14px;line-height:20px;overflow-wrap:anywhere;}
+ .receivables-table .transaction-identity small{margin-top:3px;font-size:12px;line-height:18px;}
+ .receivable-unpaid-inline{display:inline;}
+ .payments-page .receivables-table .receivable-unpaid-column{display:none;}
+ .payments-page .receivables-table [data-receivable-amount]{
+  grid-column:1;grid-row:2;gap:3px;align-self:center;min-width:0;font-size:17px;line-height:22px;
+ }
+ .payments-page .receivables-table [data-receivable-amount]::before{font-size:11px;line-height:15px;color:var(--nc-text-muted,#64748b);}
+ .payments-page .receivables-table td.receivable-actions{
+  grid-column:2;grid-row:2;display:flex;align-self:center;align-items:center;justify-content:flex-end;width:auto;padding:0;border:0;
+ }
+ .payments-page .receivables-table .receivable-actions>.nc-button{
+  width:auto;min-width:100px;max-width:140px;min-height:44px;padding:8px 10px;white-space:normal;font-size:12px;line-height:16px;
+ }
+ .payments-page .receivables-table .receivable-actions>.transaction-menu-trigger{
+  position:absolute;top:7px;right:7px;width:44px;height:44px;min-height:44px;margin:0;
+ }
+}
+/* Total harga ditambahkan pada rekap tanpa memperlebar kartu ponsel. */
+@media(max-width:1023px){
+ .payments-page .receivables-table .receivable-card{row-gap:6px;}
+ .payments-page .receivables-table [data-receivable-total]{
+  grid-column:1;grid-row:2;display:grid;gap:2px;min-width:0;align-self:end;font-size:14px;line-height:19px;
+ }
+ .payments-page .receivables-table [data-receivable-total]::before{font-size:11px;line-height:15px;color:var(--nc-text-muted,#64748b);}
+ .payments-page .receivables-table [data-receivable-amount]{grid-row:3;}
+ .payments-page .receivables-table td.receivable-actions{grid-row:2 / 4;}
+}

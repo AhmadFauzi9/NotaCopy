@@ -1,0 +1,68 @@
+{
+  "createdAt": "2026-12-29T23:55:34.073Z",
+  "qaVersion": "0.1.7",
+  "androidVersionCode": 1008,
+  "baselineQa": "0.1.6",
+  "sourceBaseCommit": "329aa42263b3f70c19ee9c14211be9554914d6d3",
+  "includesUncommittedChanges": true,
+  "sourceFilesSha256": "source-input-sha256.json",
+  "frontendAsset": "index-Cpazu8cl.js",
+  "frontendCssAsset": "index-CtPjwMkf.css",
+  "artifacts": {
+    "windows": {
+      "file": "NotaCopy-Drive-QA-0.1.7-Windows-x64-setup.exe",
+      "version": "0.1.7",
+      "identifier": "id.notacopy.driveqa",
+      "architecture": "x64",
+      "authenticode": "NotSigned",
+      "bytes": 4798732,
+      "sha256": "00C55F65978D050CC340168E64119795292ABD0AB29176953D9E6608EDFCBF78"
+    },
+    "android": {
+      "file": "NotaCopy-Drive-QA-0.1.7-Android-arm64-code1008.apk",
+      "version": "0.1.7",
+      "versionCode": 1008,
+      "identifier": "id.notacopy.app.goal04qa",
+      "architecture": "ARM64",
+      "certificateSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A",
+      "bytes": 16706042,
+      "sha256": "EF8B8DC2AD152B095C4C70C5353193108C4BE9BDE7CFE8B62EFED1C6B72254C5"
+    }
+  },
+  "automated": {
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "vitest": "401 PASS / 54 files",
+    "rustHostWindowsX64": "67 PASS / 1 Credential Manager ignored",
+    "concurrency": "4 PASS shared engine/repository/SQLite host Windows; not installed native runtime",
+    "browserVisibility": "77 PASS across 21 routes; includes isolated visualViewport adapter",
+    "backupLayout": "48 backup rows / 8 viewport-theme combinations PASS with isolated native adapters",
+    "feedbackOpacity": "40 PASS pixel comparison cases",
+    "businessBrowser": "PASS 320/399/768/1440 light and 399/1440 dark",
+    "nativePackaging": "PASS Windows x64 + Android ARM64"
+  },
+  "packageVerification": {
+    "windowsVersion": "0.1.7",
+    "androidVersion": "0.1.7",
+    "androidVersionCode": 1008,
+    "signature": "PASS",
+    "zipAlignment16KB": "PASS",
+    "elfAlignment16KB": "PASS",
+    "tlsJni": "PASS",
+    "nativeDrive": "PASS",
+    "privateFileNames": "NONE",
+    "sourceInputsUnchanged": 310,
+    "matchingFrontend": "PASS"
+  },
+  "manualNative": "NOT VERIFIED; owner testing required",
+  "realGoogleAccountUsedForThisBuild": false,
+  "resetOrUninstallPerformed": false,
+  "productionIdentityChanged": false,
+  "stage": "Stage 1 stability; background scheduler awaiting acceptance and design approval",
+  "warnings": [
+    "Windows unsigned; SmartScreen reputation warning may remain",
+    "Android retains QA signing/debuggable identity, not production",
+    "Native update/data retention, keyboard/insets, real Google and physical printer not verified by packaging",
+    "No Windows Task Scheduler, Android WorkManager or cloud sync added"
+  ]
+}

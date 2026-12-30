@@ -198,3 +198,14 @@ W01, W02paketlayanan/Kalkulator, W03langkah1-7 dan W04 dilaporkan PASS melalui l
 # Penyerahan QA 0.1.5 — 29 Desember 2026
 
 Panduan terbaru: [UJI_NOTACOPY_QA_0_1_5.md](UJI_NOTACOPY_QA_0_1_5.md), hasil per perangkat [HASIL_NOTACOPY_QA_0_1_5.csv](HASIL_NOTACOPY_QA_0_1_5.csv). Semua41 baris native baru BELUM DIUJI; hasil PASS historis di bawah tetap berlaku sesuai cakupan asalnya. Prioritas: update tanpa uninstall, tema/fokus/Smart Input/Ubah Harga, installer/printer fisik Windows, padding/sentuh Android, serta penerimaan alur satu pintu dan isolasi akun Google yang belum tuntas. Tidak meminta uji konkurensi melalui gerak cepat UI; empat skenario engine host telah otomatis.
+# QA0.1.6 — tahap1 stabilitas, 30 Desember 2026
+
+Lihat [audit aktual](AUDIT_STABILITAS_QA_0_1_6.md), [panduan QA016](UJI_NOTACOPY_QA_0_1_6.md), [CSV hasil](HASIL_NOTACOPY_QA_0_1_6.csv). Dua bug diperbaiki dengan regresi browser. Seluruh41baris manual0.1.6 tetap BELUM DIUJI; prioritaskan update, tap Ubah Harga/Reset dan batas konten pada HP, profil/desain/printer serta native pembayaran/Google yang belum diterima. Status ini tidak menghapus PASS historis. Tahap2 background backup menunggu penerimaan tahap1 dan persetujuan rancangan terpisah.
+
+
+## 2026-12-30 ? Persetujuan rancangan scheduler native
+[Rancangan Native Background Scheduler](RANCANGAN_NATIVE_BACKGROUND_SCHEDULER.md) siap ditinjau. Pengguna meminta scheduler diselesaikan sebelum build EXE/APK; source membuktikan pemicu OS belum tersedia. Persetujuan rancangan tahap2 masih diperlukan sesuai instruksi tahap2 sebelumnya. Tidak memasang task/worker atau mengubah data. Pengujian stabilitas perangkat tetap belum diterima otomatis.
+
+
+## 30 Desember 2026 - Persetujuan tahap 2 diterima
+Pemilik produk memberi persetujuan eksplisit Native Background Scheduler, integrasi, tes otomatis dan build QA0.1.8/code1009; urutan menunggu seluruh uji manual tampilan dicabut. Rancangan tahap2 tidak lagi menunggu persetujuan. Penerimaan perangkat/Google nyata tetap menunggu hasil aktual. Perubahan CSS Antigravity milik pengguna harus dipertahankan.

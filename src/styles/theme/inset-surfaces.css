@@ -1,0 +1,31 @@
+/* Lapisan pengelompokan: abu-abu pada tema terang tetap menjadi blok hitam
+   pada tema gelap. Hanya warna; ukuran, spasi dan susunan tidak disentuh. */
+html[data-theme="dark"] :is(
+ .invoice-items-list .invoice-item-editor,
+ .checkout-body .checkout-customer-card,
+ .checkout-body .invoice-optional,
+ .checkout-body .invoice-order-options,
+ .checkout-body .checkout-receipt-card,
+ .checkout-header,
+ .toggle-row,.detailed-calculator,.price-override-box,
+ .snapshot-info,.snapshot-details pre,.history-event,
+ .composer-rate-reference,.composer-selected-service,
+ .drive-connection,.drive-schedule-summary,.drive-schedule-state,
+ .backup-empty:not(.drive-history-empty,.local-history-empty),.backup-drive-note,.backup-manifest-note,
+ .report-chart-empty,.report-services-empty,
+ .transaction-mobile-summary-box,.receipt-internal-pricing,
+ .order-status-filters,.service-filter-tabs,.workspace-tabs,.segmented-control,.segmented,
+ .smart-conversation,
+ .bg-slate-50,.bg-slate-50\/70,.bg-slate-50\/60,.bg-slate-100
+):not(.receipt-print-root):not(.receipt-print-root *):not(.badge){
+ background-color:var(--nc-inset)!important;
+}
+/* Kontrol/tarif di dalam blok hitam tetap dapat dibedakan dari wadahnya. */
+html[data-theme="dark"] .invoice-item-editor :is(.invoice-item-service-selected,.service-paper-value,.price-override-box):not(.receipt-print-root):not(.receipt-print-root *):not(.badge){
+ background-color:var(--nc-inset-nested)!important;
+}
+html[data-theme="dark"] .checkout-body .payment-choice label:not(:has(input:checked)):not(.receipt-print-root):not(.receipt-print-root *){
+ background-color:var(--nc-inset)!important;
+}
+/* .service-volume-heading dan .pricing-preview adalah pembungkus isi kartu
+   layanan. Biarkan latarnya mengikuti section-cards.css, bukan blok bersarang. */

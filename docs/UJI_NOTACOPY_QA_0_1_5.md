@@ -1,4 +1,8 @@
+> **Arsip paket lama.** Aturan tindakan dan alur web terbaru mengikuti [panduan QA0.1.9](UJI_NOTACOPY_QA_0_1_9.md). U13 kini memakai empat akses; U10/U11 dokumen dari Daftar Transaksi, bukan Detail Nota. Hasil perangkat lama tidak berlaku otomatis pada QA0.1.9.
+
 # Panduan pengujian NotaCopy Drive QA 0.1.5
+
+> **Panduan historis untuk paket 0.1.5.** Kelanjutan tersedia pada [QA 0.1.6](UJI_NOTACOPY_QA_0_1_6.md) dan [uji perbaikan tampilan terbaru](UJI_PERBAIKAN_TAMPILAN_TERBARU.md). Revisi web terbaru belum masuk installer/APK yang dibuat sebelumnya; jangan menandainya PASS native dari hasil browser.
 
 **Dokumen pendamping:** [Laporan perkembangan aplikasi](LAPORAN_PERKEMBANGAN_QA_0_1_5.md). Baca laporan untuk mengetahui yang sudah tersedia dan yang masih menunggu hasil Anda; gunakan panduan ini untuk langkah pengujiannya.
 

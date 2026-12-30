@@ -31,7 +31,7 @@ describe('QA 0.1.4 satu pintu dan keamanan transaksi', () => {
   })
   it('generic save final tidak boleh mengubah riwayat pembayaran', () => {
     const old = invoice(), next = appendPayment(old, request(1000))
-    expect(() => assertTransactionUpdate(old, next)).toThrow('Pembayaran & Piutang')
+    expect(() => assertTransactionUpdate(old, next)).toThrow('harus menggunakan proses pembayaran, bukan Edit nota')
   })
   it.each([120000, 110000])('edit DP total %s sah dan total sama menjadi lunas', amount => {
     const t = appendPayment(invoice(), request(110000)), next = { ...t, items: [{ ...t.items[0]!, price: amount }] }

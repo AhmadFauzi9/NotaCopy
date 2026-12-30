@@ -33,7 +33,7 @@ pub(super) fn stop(directory: &Path) -> Result<(), String> {
     policy::save(directory, &s)
 }
 fn current(state: &NativeDriveState, generation: u64) -> Result<(), String> {
-    if state.1.load(Ordering::SeqCst) != generation {
+    if state.1.load(Ordering::SeqCst) != generation || state.3.as_ref().is_some_and(|(dir,id)|dir.join(format!("cancel-{id}")).exists()) {
         return Err(
             "Pekerjaan dihentikan karena pengaturan atau akun berubah. Periksa kembali jadwal."
                 .into(),
@@ -45,7 +45,7 @@ fn current(state: &NativeDriveState, generation: u64) -> Result<(), String> {
 pub(super) async fn run(
     action: &str,
     config: Option<Config>,
-    app: &AppHandle,
+    app: Option<&AppHandle>,
     db: &Database,
     state: &NativeDriveState,
     runtime: &mut Runtime,
@@ -58,11 +58,12 @@ pub(super) async fn run(
         policy::save(directory, &s)?;
     }
     let generation = state.1.load(Ordering::SeqCst);
+    let epoch=crate::background_backup::generation(directory)?;
     if action == "scheduleSave" {
         let config = config.ok_or("Pengaturan jadwal belum diisi.")?;
         config.validate()?;
         let (account, email) = if config.enabled {
-            let token = access(runtime, client, app).await?;
+            let token = access_for(runtime, client, app).await?;
             let user = account(client, &token).await?;
             crate::drive_identity::remember(directory, &user)?;
             (
@@ -78,6 +79,7 @@ pub(super) async fn run(
             (s.account.clone(), s.email.clone())
         };
         current(state, generation)?;
+    crate::background_backup::check(directory, &epoch)?;
         s.reconfigure(config, account, email, chrono::Local::now().fixed_offset());
         policy::save(directory, &s)?;
         return view_unlocked(directory);
@@ -115,7 +117,7 @@ pub(super) async fn run(
     s.message.clear();
     policy::save(directory, &s)?;
     let result = execute(
-        manual, app, db, state, generation, runtime, client, directory, engine, &mut s,
+        manual, app, db, state, generation, &epoch, runtime, client, directory, engine, &mut s,
     )
     .await;
     match result {
@@ -142,7 +144,7 @@ pub(super) async fn run(
             if error == SESSION_EXPIRED {
                 runtime.session = None;
                 #[cfg(target_os = "android")]
-                let _ = oauth::clear_access(app).await;
+                if let Some(app)=app {let _ = oauth::clear_access(app).await;}
             }
             if error == "Akun Google berubah. Aktifkan kembali jadwal untuk menyetujui akun ini." {
                 s.config.enabled = false;
@@ -153,7 +155,7 @@ pub(super) async fn run(
                 s.blocked = false;
                 s.status = "disabled".into();
                 s.message = error.clone();
-            } else if state.1.load(Ordering::SeqCst) != generation {
+            } else if state.1.load(Ordering::SeqCst) != generation || crate::background_backup::check(directory,&epoch).is_err() {
                 s.config.enabled = false;
                 s.status = "disabled".into();
                 s.message = error.clone();
@@ -189,24 +191,25 @@ fn view_unlocked(directory: &Path) -> Result<Value, String> {
 #[allow(clippy::too_many_arguments)]
 async fn execute(
     manual: bool,
-    app: &AppHandle,
+    app: Option<&AppHandle>,
     db: &Database,
     state: &NativeDriveState,
     generation: u64,
+    epoch: &str,
     runtime: &mut Runtime,
     client: &reqwest::Client,
     directory: &Path,
     engine: &BackupEngine,
     s: &mut Schedule,
 ) -> Result<Value, String> {
-    let token = access(runtime, client, app).await?;
+    let token = access_for(runtime, client, app).await?;
     let user = account(client, &token).await?;
-    crate::drive_identity::remember(directory, &user)?;
     let account = user["user"]["permissionId"]
         .as_str()
         .ok_or("Identitas akun Google belum tersedia.")?
         .to_string();
     current(state, generation)?;
+    crate::background_backup::check(directory, epoch)?;
     if s.config.enabled && !s.accepts_account(&account) {
         s.revoke_consent();
         if !manual {
@@ -215,6 +218,7 @@ async fn execute(
             );
         }
     }
+    crate::drive_identity::remember(directory, &user)?;
     // A pending operation belongs to one account forever. Other accounts never receive its archive.
     let pending = s.accounts.get(&account).and_then(|a| a.pending.clone());
     if !manual && pending.is_none() {
@@ -232,6 +236,7 @@ async fn execute(
     } else {
         let (folder, device) = folder(client, &token, directory).await?;
         current(state, generation)?;
+    crate::background_backup::check(directory, epoch)?;
         let op = Operation {
             id: oauth::random_id(),
             account: account.clone(),
@@ -269,6 +274,7 @@ async fn execute(
         directory,
         state,
         generation,
+        epoch,
         s,
         local: &local,
     };
@@ -279,6 +285,7 @@ async fn execute(
         .ok_or("ID backup tidak tersedia.")?
         .clone();
     current(state, generation)?;
+    crate::background_backup::check(directory, epoch)?;
     record_verification(
         directory, s, &account, &created, &remote, &checked,
         chrono::Local::now().timestamp(),
@@ -377,12 +384,14 @@ struct DrivePort<'a> {
     directory: &'a Path,
     state: &'a NativeDriveState,
     generation: u64,
+    epoch: &'a str,
     s: &'a mut Schedule,
     local: &'a Path,
 }
 impl crate::drive_transfer::Port for DrivePort<'_> {
     fn check(&self) -> Result<(), String> {
-        current(self.state, self.generation)
+        current(self.state, self.generation)?;
+        crate::background_backup::check(self.directory,self.epoch)
     }
     fn checkpoint(&mut self, op: &Operation) -> Result<(), String> {
         checkpoint(self.directory, self.s, &op.account, op)
@@ -543,3 +552,5 @@ mod tests {
         });
     }
 }
+
+#[cfg(test)]mod job_cancellation_tests{use super::*;#[test]fn stopped_worker_does_not_cancel_manual_or_other_job(){let dir=crate::tests::test_directory("worker-stop");let manual=NativeDriveState::default();let mut job=NativeDriveState::default();job.3=Some((dir.clone(),"worker-a".into()));fs::write(dir.join("cancel-worker-a"),b"stop").unwrap();assert!(current(&job,0).is_err());assert!(current(&manual,0).is_ok());job.3=Some((dir.clone(),"worker-b".into()));assert!(current(&job,0).is_ok());let _=fs::remove_dir_all(dir);}}

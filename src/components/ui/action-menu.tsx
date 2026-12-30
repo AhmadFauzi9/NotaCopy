@@ -1,9 +1,10 @@
 import {useBackLayer} from './useBackLayer'
+import {actionIntent,type ActionIntent} from './action-intent'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { EllipsisVertical } from 'lucide-react'
 
-export interface ActionMenuItem { label: string; icon: ReactNode; action: () => void; danger?: boolean; separator?: boolean }
+export interface ActionMenuItem { label: string; icon: ReactNode; action: () => void; intent?:ActionIntent; danger?: boolean; separator?: boolean }
 export function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }) {
   const [open, setOpen] = useState(false)
   useBackLayer(open,()=>setOpen(false))
@@ -46,7 +47,8 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
     const onScroll = (event: Event) => {
       const target = event.target as Node | null
       if (target && panel.current?.contains(target)) return
-      setOpen(false)
+      // Ikuti pemicu yang masih terlihat; scroll otomatis saat tap tidak menutup menu baru.
+      positionPanel()
     }
     document.addEventListener('pointerdown', close)
     document.addEventListener('keydown', escape)
@@ -63,7 +65,7 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
       window.visualViewport?.removeEventListener('scroll', onScroll)
     }
   }, [open])
-  return <><button type="button" ref={trigger} className="transaction-menu-trigger" aria-label={label} title="Tindakan nota" aria-haspopup="menu" aria-expanded={open} onClick={e => { e.stopPropagation(); setOpen(!open) }}><EllipsisVertical size={20}/></button>
+  return <><button data-action="neutral" type="button" ref={trigger} className="transaction-menu-trigger" aria-label={label} title="Tindakan nota" aria-haspopup="menu" aria-expanded={open} onClick={e => { e.stopPropagation(); setOpen(!open) }}><EllipsisVertical size={20}/></button>
     {open && createPortal(<div ref={panel} className="app-action-menu" role="menu" aria-label="Tindakan nota" onClick={e => e.stopPropagation()} onKeyDown={e => {
       const buttons = [...(panel.current?.querySelectorAll<HTMLButtonElement>('[role=menuitem]') ?? [])]
       const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
@@ -73,6 +75,6 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
         buttons[next]?.focus({ preventScroll: true })
       }
       if (e.key === 'Tab') setOpen(false)
-    }}>{items.map(item => <div key={item.label}>{item.separator && <hr role="separator"/>}<button type="button" role="menuitem" className={item.danger ? 'danger' : undefined} onClick={() => { setOpen(false); item.action() }}>{item.icon}<span>{item.label}</span></button></div>)}</div>, document.body)}
+    }}>{items.map(item => <div key={item.label}>{item.separator && <hr role="separator"/>}<button data-action={item.intent??(item.danger?'destructive':actionIntent(item.label))} type="button" role="menuitem" className={item.danger ? 'danger' : undefined} onClick={() => { setOpen(false); item.action() }}>{item.icon}<span>{item.label}</span></button></div>)}</div>, document.body)}
   </>
 }

@@ -52,10 +52,10 @@ describe('Smart Input offline', () => {
     if (result.type === 'items') expect(() => proposalToItem(result.items[0]!, catalog)).toThrow()
     else expect(result.type).toBe('clarify')
   })
-  it.each([99,100,499,500])('menggunakan tarif grosir aktual pada %i lembar dan override independen', count => {
+  it.each([99,100,101,499,500])('menggunakan tarif grosir aktual pada %i lembar dan override independen', count => {
     const p = proposal(`Fotokopi A4 ${count} lembar satu sisi`)
     const item = proposalToItem(p, catalog)
-    expect(itemCalculation(item, services)?.total).toBe(count * (count >= 500 ? 200 : count >= 100 ? 250 : 300))
+    expect(itemCalculation(item, services)?.total).toBe(count * (count >= 101 ? 250 : 300))
     const manual = itemCalculation(proposalToItem({ ...p, manualSingle: '777' }, catalog), services)!
     expect(manual.unitPrice).toBe(777)
     expect(manual.duplexUnitPrice).toBe(manual.automaticDuplexUnitPrice)

@@ -6,8 +6,12 @@ html[data-theme="dark"] :is(.badge.red,.stat-icon.red,.field-feedback-error,.app
 html[data-theme="dark"] :is(.badge.blue,.stat-icon.blue,.field-feedback-info,.app-feedback-info,.app-feedback-pending,.native-drive-feedback:not(.error)){--tone-bg:var(--nc-accent-bg);--tone-ink:var(--nc-accent-ink);--tone-border:var(--nc-accent-border);}
 html[data-theme="dark"] :is(.badge.violet,.stat-icon.violet){--tone-bg:var(--nc-violet-bg);--tone-ink:var(--nc-violet-ink);--tone-border:var(--nc-violet-border);}
 html[data-theme="dark"] :is(.badge,.stat-icon,.field-feedback,.app-feedback,.native-drive-feedback,.settings-success,.settings-save-feedback):not(.receipt-print-root *){background:var(--tone-bg)!important;color:var(--tone-ink)!important;border-color:var(--tone-border)!important;}
+html[data-theme="dark"] .queue-dot.blue:not(.receipt-print-root *){color:var(--nc-link)!important;background:currentColor!important;}
+html[data-theme="dark"] .queue-dot.green:not(.receipt-print-root *){color:var(--nc-success-ink)!important;background:currentColor!important;}
 html[data-theme="dark"] :is(.badge,.field-feedback,.app-feedback,.native-drive-feedback,.settings-success,.settings-save-feedback) :is(strong,span,small,p):not(.receipt-print-root *){color:inherit!important;}
 html[data-theme="dark"] .app-feedback .app-feedback-icon{background:color-mix(in srgb,var(--tone-ink) 12%,var(--tone-bg))!important;color:var(--tone-ink)!important;}
+/* Toast melayang harus menutup tulisan di belakangnya, termasuk tone informasi/pending. */
+html[data-theme="dark"] .app-feedback{background:linear-gradient(var(--tone-bg),var(--tone-bg)),var(--nc-surface-raised)!important;}
 html[data-theme="dark"] :is(.form-error,.calc-error,.backup-invalid-note,.validation-error):not(.receipt-print-root *){color:var(--nc-danger-ink)!important;}
 
 html[data-theme="dark"] :is(.pricing-delete,.service-delete-button,.nc-button.action-danger,.nc-button[class*="text-red-"]){background:var(--nc-danger-bg)!important;color:var(--nc-danger-ink)!important;border-color:var(--nc-danger-border)!important;}

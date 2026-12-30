@@ -26,6 +26,9 @@ import com.google.android.gms.common.AccountPicker
 import com.google.android.gms.common.api.Scope
 
 @InvokeArg
+class BackgroundScheduleArgs { var root: String = ""; var enabled: Boolean = false }
+
+@InvokeArg
 class DriveAuthorizationArgs { var interactive: Boolean = false; var email: String = ""; var attemptId: String = "" }
 
 /** Tokens cross the private Kotlin/Rust plugin channel only, never the WebView. */
@@ -189,5 +192,15 @@ class GoogleDriveAuthPlugin(private val activity: Activity): Plugin(activity) {
     if (token == null) { invoke.resolve(); return }
     Identity.getAuthorizationClient(activity).clearToken(ClearTokenRequest.builder().setToken(token).build())
       .addOnCompleteListener { invoke.resolve() }
+  }
+
+  @Command
+  fun backgroundSync(invoke: Invoke) {
+    val args=invoke.parseArgs(BackgroundScheduleArgs::class.java)
+    Thread { try { DriveBackgroundScheduler.sync(activity.applicationContext,args.root,args.enabled);invoke.resolve() } catch (_:Exception) {invoke.reject("WorkManager belum dapat didaftarkan. Buka kembali Cadangan data dan simpan jadwal.")} }.start()
+  }
+  @Command
+  fun backgroundStatus(invoke: Invoke) {
+    Thread { try {invoke.resolve(JSObject(DriveBackgroundScheduler.status(activity.applicationContext).toString()))}catch (_:Exception){invoke.reject("Status WorkManager belum dapat diperiksa.")} }.start()
   }
 }

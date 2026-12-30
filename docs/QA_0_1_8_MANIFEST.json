@@ -1,0 +1,73 @@
+{
+  "createdAt": "2026-12-30T03:21:47.292Z",
+  "qaVersion": "0.1.8",
+  "androidVersionCode": 1009,
+  "baselineQa": "0.1.7",
+  "sourceBaseCommit": "329aa42263b3f70c19ee9c14211be9554914d6d3",
+  "includesUncommittedChanges": true,
+  "sourceFilesSha256": "source-input-sha256.json",
+  "sourceFilesVerified": 345,
+  "frontendAsset": "index-DM8NPQst.js",
+  "frontendCssAsset": "index-DuhO-_3V.css",
+  "antigravityChangesPreserved": true,
+  "artifacts": {
+    "windows": {
+      "file": "NotaCopy-Drive-QA-0.1.8-Windows-x64-setup.exe",
+      "identifier": "id.notacopy.driveqa",
+      "version": "0.1.8",
+      "architecture": "x64",
+      "authenticode": "NotSigned",
+      "bytes": 4824930,
+      "sha256": "679CA3113EA8DBEA8BA2A255074BFA0F69AFAA160912A4E4CB58A555D2101FC9"
+    },
+    "android": {
+      "file": "NotaCopy-Drive-QA-0.1.8-Android-arm64-code1009.apk",
+      "identifier": "id.notacopy.app.goal04qa",
+      "version": "0.1.8",
+      "versionCode": 1009,
+      "architecture": "ARM64",
+      "certificateSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A",
+      "bytes": 17130416,
+      "sha256": "A3738C1D6C82930A2CCD7255917F1E6E7C23C8F913644B78B98A3157E996CD10"
+    }
+  },
+  "automated": {
+    "vitest": "404 PASS / 55 files",
+    "rustHost": "74 PASS / 1 Credential Manager ignored",
+    "rustDocTests": "Completed; 0 documentation tests available",
+    "kotlinWorkManager": "2 PASS JVM/Robolectric; not Android device",
+    "windowsTaskSchedulerHost": "PASS register/update unique/hidden probe/disable/cleanup; temporary task without real credentials",
+    "headlessWindows": "PASS final executable bootstrap disabled with temporary profile; not real upload",
+    "typecheck": "PASS",
+    "lint": "Completed; 1 existing unused variable warning",
+    "frontendBuild": "PASS; existing chunk-size warning",
+    "visibility": "77 PASS / 21 routes",
+    "modals": "176 PASS isolated UI",
+    "receivables": "10 PASS",
+    "backupLayout": "48 rows / 8 viewport-theme combinations PASS",
+    "feedback": "40 opaque cases PASS",
+    "backgroundSettings": "8 viewport-theme cases PASS",
+    "backupCardActions": "PASS isolated adapters cancel/selected file/verification failure/busy",
+    "businessBrowser": "PASS 4 light widths + 2 dark widths",
+    "concurrency": "PASS shared repository/SQLite/engine plus cross-process maintenance; not installed runtime"
+  },
+  "nativeBackground": {
+    "windows": "Implemented per-user InteractiveToken Task Scheduler and headless runner; Google transfer when closed NOT VERIFIED",
+    "android": "Implemented WorkManager + Application Context auth/JNI; physical device/real Google execution NOT VERIFIED",
+    "activation": "Explicit opt-in; legacy config defaults background=false",
+    "limits": [
+      "Windows requires owning Windows user logged in",
+      "Android work timing is inexact; execution after force stop not promised"
+    ]
+  },
+  "manualNative": "NOT VERIFIED; 64 manual CSV rows BELUM DIUJI",
+  "productionIdentityChanged": false,
+  "resetOrUninstallPerformed": false,
+  "realGoogleUsedForThisBuild": false,
+  "warnings": [
+    "Windows Authenticode unsigned (existing QA behavior)",
+    "Android existing QA signing/debuggable identity retained",
+    "Gradle deprecated API and large frontend chunks warnings",
+    "Installed upgrade/data retention/real Google/Android OEM behavior require owner tests"
+  ]
+}

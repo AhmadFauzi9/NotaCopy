@@ -1,3 +1,7 @@
+> **Keputusan warna terbaru (30 Desember 2026):** atas permintaan pemilik produk, pewarnaan ulang V3 dibatalkan. Warna kembali mengikuti tema Antigravity sebelum V3. Pilihan tindakan, ikon, layout, target sentuh dan dialog pembayaran bersama tetap dipertahankan. Ketentuan palet `--act-*`, larangan transparan global dan hasil audit palet V3 di bawah merupakan riwayat, bukan syarat warna aktif. Lihat [pengembalian warna](PENGEMBALIAN_WARNA_QA_0_1_9.md).
+
+> **Kontrak kontrol V3 QA0.1.9:** warna tombol kini menggunakan token --act-* pada src/styles/actions.css dengan intent/emphasis di Button bersama. Layer nc-actions dideklarasikan lebih dahulu untuk memusatkan prioritas !important legacy. Kartu/kanvas tetap --nc-* dan renderer cetak dikecualikan. Jangan menambah override warna tombol per halaman. Lihat [spesifikasi V3](ACTION_SYSTEM_V3_QA_0_1_9.md).
+
 # Warna tema NotaCopy
 
 ## Struktur bersama

@@ -25,7 +25,12 @@ const validMargin = (value: string) => value.trim() !== '' && Number.isInteger(N
 export function ProfileSettingsPage({ onDirtyChange, embedded = false }: { onDirtyChange?: DirtyHandler; embedded?: boolean } = {}) {
   const { settings, updateSettings, native } = useDemo()
   const [draft, setDraft] = useState<AppSettings>(() => structuredClone(settings))
+  const initialCategory=settings.businessProfile.category??'Fotokopi & Print'
+  const [categoryChoice,setCategoryChoice]=useState(businessCategories.includes(initialCategory)?initialCategory:'Lainnya')
+  const [customCategory,setCustomCategory]=useState(businessCategories.includes(initialCategory)?'':initialCategory)
+  const [categoryError,setCategoryError]=useState('')
   const [message, setMessage] = useState('')
+  const [saveSucceeded, setSaveSucceeded] = useState(false)
   const [error,setError]=useState('')
   const [logoBusy,setLogoBusy]=useState(false)
   const logoInput=useRef<HTMLInputElement>(null)
@@ -35,9 +40,13 @@ export function ProfileSettingsPage({ onDirtyChange, embedded = false }: { onDir
     setMessage('')
   }
   const save = async () => {
-    const saved = await updateSettings({...settings,businessProfile:draft.businessProfile})
+    const category=categoryChoice==='Lainnya'?customCategory.trim():categoryChoice
+    if(!category){setCategoryError('Isi kategori usaha Anda.');setMessage('');return}
+    setCategoryError('')
+    const saved = await updateSettings({...settings,businessProfile:{...draft.businessProfile,category}})
+    setSaveSucceeded(saved)
     setMessage(saved ? 'Profil usaha tersimpan.' : 'Profil usaha gagal disimpan.')
-    if (saved) onDirtyChange?.(false)
+    if (saved) {setDraft(current=>({...current,businessProfile:{...current.businessProfile,category}}));if(categoryChoice==='Lainnya')setCustomCategory(category);onDirtyChange?.(false)}
   }
   const chooseLogo = async () => {
     setError('');setLogoBusy(true)
@@ -62,10 +71,10 @@ export function ProfileSettingsPage({ onDirtyChange, embedded = false }: { onDir
   return <div className={`settings-form-stack business-profile-page${embedded ? '' : ' page-content'}`}>{!embedded && <div className="page-heading"><div><div className="eyebrow">USAHA</div><h1>Profil usaha</h1><p>Foto, logo dan identitas usaha.</p></div></div>}
     <div className="business-profile-grid">
     <section className="settings-form-section business-profile-photo" aria-label="Foto dan logo usaha">
-      <button type="button" className="business-profile-photo-picker" onClick={pickLogo} disabled={logoBusy} aria-label="Ubah foto atau logo usaha">
+      <button data-action="edit" type="button" className="business-profile-photo-picker" onClick={pickLogo} disabled={logoBusy} aria-label="Ubah foto atau logo usaha">
         {draft.businessProfile.logoDataUrl?<><img src={draft.businessProfile.logoDataUrl} alt="Pratinjau logo usaha"/><span className="business-profile-camera"><Camera size={13}/></span></>:<Camera size={25}/>}
       </button>
-      <div className="business-profile-photo-copy"><h3>Foto / Logo Usaha</h3><p>Unggah logo usaha Anda (maks. 2 MB).</p><div className="business-profile-photo-actions"><button type="button" disabled={logoBusy} onClick={pickLogo}><Upload size={13}/>{logoBusy?'Memuat logo…':native?'Pilih logo dari file':draft.businessProfile.logoDataUrl?'Ganti logo':'Unggah logo'}</button>{draft.businessProfile.logoDataUrl&&<button type="button" disabled={logoBusy} onClick={()=>{change({logoDataUrl:undefined});setError('')}}><Trash2 size={13}/>Hapus logo</button>}</div></div>
+      <div className="business-profile-photo-copy"><h3>Foto / Logo Usaha</h3><p>Unggah logo usaha Anda (maks. 2 MB).</p><div className="business-profile-photo-actions"><button data-action="neutral" type="button" disabled={logoBusy} onClick={pickLogo}><Upload size={13}/>{logoBusy?'Memuat logo…':native?'Pilih logo dari file':draft.businessProfile.logoDataUrl?'Ganti logo':'Unggah logo'}</button>{draft.businessProfile.logoDataUrl&&<button data-action="destructive" type="button" disabled={logoBusy} onClick={()=>{change({logoDataUrl:undefined});setError('')}}><Trash2 size={13}/>Hapus logo</button>}</div></div>
       {!native&&<input ref={logoInput} className="sr-only" type="file" accept="image/*" aria-label="Logo usaha (maksimal 2 MB)" disabled={logoBusy} onChange={event=>{uploadLogo(event.target.files?.[0]);event.target.value=''}}/>}
     </section>
       <section className="settings-form-section business-profile-identity">
@@ -74,13 +83,14 @@ export function ProfileSettingsPage({ onDirtyChange, embedded = false }: { onDir
           <label className="field"><span>Nama usaha</span><input value={draft.businessProfile.name} onChange={event => change({ name: event.target.value })} placeholder="Contoh: Fotokopi Jaya"/></label>
           <label className="field"><span>Nomor WhatsApp</span><span className="business-profile-whatsapp"><input value={draft.businessProfile.whatsapp} onChange={event => change({ whatsapp: event.target.value })} placeholder="08xxxxxxxxxx"/><MessageCircle size={17} aria-hidden="true"/></span></label>
           <label className="field settings-field-wide"><span>Alamat</span><textarea aria-label="Alamat" rows={2} value={draft.businessProfile.address} onChange={event => change({ address: event.target.value })} placeholder="Alamat usaha"/></label>
-          <label className="field settings-field-wide"><span>Kategori usaha</span><AppSelect value={draft.businessProfile.category??'Fotokopi & Print'} onChange={event=>change({category:event.target.value})}>{!businessCategories.includes(draft.businessProfile.category??'Fotokopi & Print')&&<option>{draft.businessProfile.category}</option>}{businessCategories.map(category=><option key={category}>{category}</option>)}</AppSelect></label>
+          <label className="field settings-field-wide"><span>Kategori usaha</span><AppSelect value={categoryChoice} onChange={event=>{setCategoryChoice(event.target.value);setCategoryError('');change({category:event.target.value==='Lainnya'?customCategory:event.target.value})}}>{businessCategories.map(category=><option key={category}>{category}</option>)}</AppSelect></label>
+          {categoryChoice==='Lainnya'&&<label className="field settings-field-wide"><span>Kategori usaha lainnya</span><input aria-label="Kategori usaha lainnya" value={customCategory} aria-invalid={!!categoryError} aria-describedby={categoryError?'business-category-error':undefined} onChange={event=>{setCustomCategory(event.target.value);setCategoryError('');change({category:event.target.value})}} placeholder="Tulis kategori usaha Anda"/>{categoryError&&<FieldFeedback id="business-category-error">{categoryError}</FieldFeedback>}</label>}
         </div>
       </section>
 
     </div>
     {error&&<FieldFeedback>{error}</FieldFeedback>}
-    <div className="settings-form-actions business-profile-save"><Button disabled={logoBusy} onClick={() => void save()}><Check size={15}/>Simpan perubahan</Button>{message && <FieldFeedback tone="success">{message}</FieldFeedback>}{!native&&<p className="settings-mode-note">Mode demo: perubahan disimpan pada data demo.</p>}</div>
+    <div className="settings-form-actions business-profile-save"><Button disabled={logoBusy} onClick={() => void save()}><Check size={15}/>Simpan perubahan</Button>{message && <FieldFeedback tone={saveSucceeded?'success':'error'}>{message}</FieldFeedback>}{!native&&<p className="settings-mode-note">Mode demo: perubahan disimpan pada data demo.</p>}</div>
   </div>
 }
 
@@ -88,6 +98,7 @@ export function PreferenceSettingsPage({ category, onDirtyChange }: { category: 
   const { settings, updateSettings, native } = useDemo()
   const [value, setValue] = useState<string>(category === 'printer' ? settings.preferences.printerPreference==='Printer native belum tersedia'?'Dialog cetak Windows':settings.preferences.printerPreference : settings.preferences.appearance)
   const [message, setMessage] = useState('')
+  const [saveSucceeded, setSaveSucceeded] = useState(false)
   const isPrinter = category === 'printer'
   const windows = native && !/Android/i.test(navigator.userAgent)
   const [printers,setPrinters]=useState<WindowsPrinter[]>([])
@@ -101,6 +112,7 @@ export function PreferenceSettingsPage({ category, onDirtyChange }: { category: 
       ? { ...settings.preferences, printerName, printerPreference: value as AppSettings['preferences']['printerPreference'] }
       : { ...settings.preferences, appearance: value as AppSettings['preferences']['appearance'] }
     const saved = await updateSettings({ ...settings, preferences })
+    setSaveSucceeded(saved)
     setMessage(saved ? 'Preferensi tersimpan.' : 'Preferensi gagal disimpan.')
     if (saved) onDirtyChange?.(false)
   }
@@ -112,7 +124,7 @@ export function PreferenceSettingsPage({ category, onDirtyChange }: { category: 
       {isPrinter&&!windows&&<p className="settings-help">Daftar driver printer Windows tersedia pada aplikasi Windows. Di browser/Android, pilih printer melalui dialog cetak perangkat.</p>}
       {!isPrinter && <p className="settings-help">Tema diterapkan setelah disimpan. Tampilan nota cetak dan PDF tetap menggunakan kertas putih.</p>}
     </section>
-    <div className="settings-form-actions"><Button onClick={() => void save()}>Simpan perubahan</Button>{message && <FieldFeedback tone="success">{message}</FieldFeedback>}{!native && <p className="settings-mode-note">Mode demo: perubahan disimpan pada data demo.</p>}</div>
+    <div className="settings-form-actions"><Button onClick={() => void save()}>Simpan perubahan</Button>{message && <FieldFeedback tone={saveSucceeded?'success':'error'}>{message}</FieldFeedback>}{!native && <p className="settings-mode-note">Mode demo: perubahan disimpan pada data demo.</p>}</div>
   </div>
 }
 
@@ -134,6 +146,7 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
   const { settings, updateSettings, native } = useDemo()
   const [draft, setDraft] = useState<AppSettings>(() => structuredClone(settings))
   const [message, setMessage] = useState('')
+  const [saveSucceeded, setSaveSucceeded] = useState(false)
   const [marginInputs, setMarginInputs] = useState(() => ({
     top: String(settings.receiptTemplate.margins.top),
     right: String(settings.receiptTemplate.margins.right),
@@ -170,6 +183,7 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
     }
     const nextSettings: AppSettings = { ...settings, receiptTemplate: draft.receiptTemplate, preferences: { ...settings.preferences, invoicePrefix: draft.preferences.invoicePrefix, invoiceResetMethod: resetMethod } }
     const saved = await updateSettings(nextSettings)
+    setSaveSucceeded(saved)
     setMessage(saved ? 'Desain nota tersimpan.' : 'Desain nota gagal disimpan.')
     if (saved) onDirtyChange?.(false)
   }
@@ -185,12 +199,12 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
     <div className="receipt-designer-editor">
       <section className="settings-form-section receipt-numbering">
         <div className="settings-section-title"><span className="settings-section-icon">NC</span><div><h3>Penomoran Nota</h3><p>Nomor yang sudah terbit tetap tidak berubah.</p></div></div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+        <div className="receipt-numbering-row grid grid-cols-2 gap-3 items-start">
           <label className="field"><span>Awalan nomor nota</span><input aria-label="Prefix nomor nota" maxLength={10} value={draft.preferences.invoicePrefix} onChange={event => changePrefix(event.target.value)}/></label>
           <div className="field">
             <span>Contoh nomor</span>
             <div className="min-h-[42px] rounded-[7px] bg-slate-50 border border-slate-200/80 px-3 py-2 flex items-center justify-end sm:justify-start">
-              <strong className="font-mono text-sm text-slate-800">{invoiceNumberExample(draft.preferences.invoicePrefix,resetMethod,numberingDate)}</strong>
+              <strong className="min-w-0 break-all font-mono text-sm text-slate-800">{invoiceNumberExample(draft.preferences.invoicePrefix,resetMethod,numberingDate)}</strong>
             </div>
           </div>
         </div>
@@ -206,7 +220,7 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
         <div className="receipt-template-options"><label><input type="checkbox" checked={template.showCustomer} onChange={event => updateTemplate({ showCustomer: event.target.checked })}/> Tampilkan nama pelanggan</label><label><input type="checkbox" checked={template.showNote} onChange={event => updateTemplate({ showNote: event.target.checked })}/> Tampilkan catatan pesanan</label></div>
         <details ref={marginOptions} className="receipt-margin-options"><summary>Atur margin (lanjutan)</summary><div className="calc-two-fields">{marginSides.map(side => <label className="field" key={side}><span>Margin {side} (mm)</span><NumberInput aria-label={`Margin ${side}`} inputMode="numeric" min="0" max="100" step="1" value={marginInputs[side]} aria-invalid={validateMargins && !validMargin(marginInputs[side])} aria-describedby={validateMargins && !validMargin(marginInputs[side]) ? `margin-${side}-error` : undefined} onChange={event => setMargin(side, event.target.value)} onBlur={() => { if (validMargin(marginInputs[side])) setMarginInputs(current => ({ ...current, [side]: String(Number(current[side])) })) }}/>{validateMargins && !validMargin(marginInputs[side]) && <small id={`margin-${side}-error`} className="form-error">Isi angka bulat 0–100 mm.</small>}</label>)}</div></details>
       </div>
-      <div className="settings-form-actions"><Button onClick={() => void save()}>Simpan desain nota</Button><Button variant="outline" onClick={() => printReceipt(settings.preferences)}>Cetak preview</Button>{message && <FieldFeedback tone="success">{message}</FieldFeedback>}</div>
+      <div className="settings-form-actions"><Button onClick={() => void save()}>Simpan desain nota</Button><Button variant="outline" onClick={() => printReceipt(settings.preferences)}>Cetak preview</Button>{message && <FieldFeedback tone={saveSucceeded?'success':'error'}>{message}</FieldFeedback>}</div>
       {!native && <p className="settings-mode-note">Mode demo: perubahan disimpan pada data demo.</p>}
     </section>
     </div>

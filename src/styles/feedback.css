@@ -19,6 +19,4 @@
 .app-shell .field-feedback-info{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8}
 .invoice-row-number{display:inline-flex;align-items:center;justify-content:center;min-width:25px;padding:2px 5px;margin-right:6px;border:1px solid #dbe3ee;border-radius:6px;background:#f1f5f9;color:#64748b;font-size:10px;font-weight:600;vertical-align:middle}
 .transaction-row.is-recent-copy{background:#f2fbf6;box-shadow:inset 3px 0 0 #22c55e}
-.native-drive-history article,.drive-file-row{gap:8px}.native-drive-history article>div,.drive-file-row>div{min-width:0;flex:1}
 .invoice-identity-heading{display:flex;align-items:center;gap:4px;min-width:0}.invoice-identity-heading>.invoice-row-number{flex-shrink:0;margin:0}.invoice-identity-heading>.invoice-link{min-width:0;overflow-wrap:anywhere}
-@media(max-width:640px){.native-drive-history article,.drive-file-row{display:grid;grid-template-columns:minmax(0,1fr) auto}.native-drive-history article>div,.drive-file-row>div{grid-column:1/-1}.native-drive-history article>button,.drive-file-row>button{width:auto}}

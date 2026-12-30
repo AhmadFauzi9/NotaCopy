@@ -1,0 +1,14 @@
+/* Satu kontrak ruang layar: bilah diukur, bukan menggantikan footer dengan angka tetap. */
+:root{--bottom-nav-height:0px;--fixed-bottom-space:0px;--fixed-top-space:0px;}
+html{scroll-padding-block-start:calc(var(--fixed-top-space,0px) + 12px);scroll-padding-block-end:calc(var(--fixed-bottom-space,0px) + 16px);}
+.main-area>main>:is(.page-content,.dashboard,.settings-detail-content,.settings-service-page,.receipt-designer-page){padding-bottom:calc(var(--fixed-bottom-space,0px) + 16px);}
+.main-area :is(input,textarea,select,button,[tabindex]),.preview-overlay :is(input,textarea,select,button),.dialog-content :is(input,textarea,select,button){scroll-margin-block:12px;}
+.preview-paper,.invoice-summary,.dialog-content,.smart-conversation{scroll-padding-block:12px;}
+/* Grid/flex dialog mengikuti viewport yang terlihat; warna, lebar dan padding existing tetap. */
+.preview-overlay{top:var(--app-viewport-top,0px);bottom:auto;height:var(--app-viewport-height,100dvh);}
+html[data-reduced-viewport] .preview-overlay>:is(section,aside){max-height:100%!important;}
+html[data-reduced-viewport] .dialog-content{top:calc(var(--app-viewport-top,0px) + var(--app-viewport-height,100dvh)/2);max-height:calc(var(--app-viewport-height,100dvh) - 32px);}
+@media(max-width:1023px){
+ :root{--bottom-nav-height:64px;--fixed-bottom-space:64px;}
+ .invoice-mobile-actions{bottom:var(--bottom-nav-height,64px);}
+}

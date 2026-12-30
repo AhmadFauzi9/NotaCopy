@@ -34,7 +34,7 @@ html[data-theme="dark"] .nc-button[data-variant="default"]{background:var(--nc-a
 html[data-theme="dark"] .nc-button[data-variant="default"]:hover:not(:disabled){background:var(--nc-action-hover)!important;}
 html[data-theme="dark"] .nc-button[data-variant="outline"]{background:var(--nc-surface)!important;color:var(--nc-text)!important;border-color:var(--nc-border-strong)!important;}
 html[data-theme="dark"] .nc-button[data-variant="outline"]:hover:not(:disabled){background:var(--nc-surface-raised)!important;border-color:var(--nc-border-hover)!important;color:var(--nc-text-strong)!important;}
-html[data-theme="dark"] :is(.invoice-link,.queue-footer,.business-profile-photo-actions button,.reset-calc){color:var(--nc-link)!important;}
+html[data-theme="dark"] :is(.transactions-panel .invoice-link,.queue-footer,.business-profile-photo-actions button,.reset-calc){color:var(--nc-link)!important;}
 
 html[data-theme="dark"] .bottom-nav>a.active{color:var(--nc-link)!important;}
 
@@ -60,3 +60,5 @@ html[data-theme="dark"] .pricing-range-summary{color:var(--nc-text)!important;bo
 html[data-theme="dark"] :is(.checkout-optional-chips>button,.invoice-item-actions button){background:var(--nc-surface-muted)!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
 html[data-theme="dark"] :is(.checkout-optional-chips>button,.invoice-item-actions button):hover{background:var(--nc-surface-hover)!important;color:var(--nc-text-strong)!important;}
 html[data-theme="dark"] .checkout-optional-chips>button[aria-expanded="true"]{background:var(--nc-accent-bg)!important;color:var(--nc-accent-ink)!important;border-color:var(--nc-accent-border)!important;}
+/* Pilihan unit dibedakan dari blok pembungkus, mengikuti permukaan judul Ukuran kertas. */
+html[data-theme="dark"] .paper-settings-panel .paper-format-preference label.field button.choice-select-trigger:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-surface)!important;}

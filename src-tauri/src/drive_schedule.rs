@@ -12,6 +12,8 @@ use std::{
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Config {
     pub enabled: bool,
+    #[serde(default)]
+    pub background: bool,
     pub frequency: String,
     pub weekday: u32,
     pub time: String,
@@ -20,6 +22,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             enabled: false,
+            background: false,
             frequency: "daily".into(),
             weekday: 0,
             time: "21:00".into(),

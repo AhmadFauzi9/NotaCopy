@@ -31,6 +31,6 @@ export function SmartFormRecord({entry,items,catalog,onEdit}:{entry:ChatEntry;it
   return <article className="smart-form-record" data-item-id={record.itemId} aria-label={`Ringkasan ${name}`}>
     <header><strong>{name}</strong><span className={`badge ${record.state==='cancelled'?'gray':item?'green':'red'}`}>{status}</span></header>
     <dl className="smart-record-fields">{rows.map(row=><div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
-    {item&&<button type="button" className="smart-text-button" onClick={()=>onEdit(item.id)}>Edit Item</button>}
+    {item&&<button data-action="edit" type="button" className="smart-text-button" onClick={()=>onEdit(item.id)}>Edit Item</button>}
   </article>
 }

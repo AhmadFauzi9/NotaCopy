@@ -1,0 +1,45 @@
+/* Tab Transaksi mengikuti ukuran dan hierarki visual tab Pesanan. */
+.app-shell .order-status-filters.transaction-reference-tabs {
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(72px,1fr);
+ width:100%;max-width:800px;gap:8px;margin:0 0 18px;padding:6px;
+ overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+ border:1px solid var(--nc-border,#dbe3ed);border-radius:14px;
+}
+.transaction-reference-tabs::-webkit-scrollbar {display:none;}
+.app-shell .transaction-reference-tabs > button[data-transaction-filter] {grid-column:auto!important;}
+html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter] {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-width:0;min-height:68px;padding:7px 4px;gap:3px;line-height:16px;
+ border:1px solid var(--nc-border,#dbe3ed)!important;border-radius:11px;
+ background:var(--nc-surface,#fff)!important;color:var(--nc-text-subtle,#64748b)!important;
+ box-shadow:inset 0 1px 0 #ffffff08;font-size:12px;font-weight:600;
+ white-space:nowrap;scroll-snap-align:start;cursor:pointer;
+}
+.app-shell .transaction-reference-tabs > button[data-transaction-filter] > svg {width:23px;height:23px;}
+.transaction-reference-tabs > button[data-transaction-filter="Belum lunas"] > svg {color:#d9a633;}
+.transaction-reference-tabs > button[data-transaction-filter="Lunas"] > svg {color:#4cb98b;}
+.transaction-reference-tabs > button[data-transaction-filter="Tempat Sampah"] > svg {color:#dc7777;}
+html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter]:hover {
+ background:var(--nc-surface-hover,#f1f5f9)!important;color:var(--nc-text,#1e293b)!important;
+}
+html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter][aria-selected="true"] {
+ background:#2563eb!important;color:#fff!important;border-color:#3974f0!important;
+ box-shadow:0 2px 8px #2563eb30!important;
+}
+.app-shell .transaction-reference-tabs > button[aria-selected="true"] > svg {color:#fff;}
+.app-shell .transaction-reference-tabs > button:focus-visible {outline:3px solid #60a5fa;outline-offset:2px;}
+@media(min-width:1024px){
+ .app-shell .order-status-filters.transaction-reference-tabs {max-width:540px;grid-auto-columns:minmax(0,1fr);gap:6px;padding:5px;margin-bottom:14px;}
+ html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter] {min-height:52px;padding:5px 4px;gap:2px;font-size:11px;line-height:15px;}
+ .app-shell .transaction-reference-tabs > button[data-transaction-filter] > svg {width:19px;height:19px;}
+}
+@media(max-width:767px){
+ .app-shell .order-status-filters.transaction-reference-tabs {grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;overflow:visible;scroll-snap-type:none;}
+ html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter] {min-height:54px;padding:5px 0;font-size:clamp(8px,2.5vw,11px);line-height:14px;letter-spacing:-.15px;}
+ .app-shell .transaction-reference-tabs > button[data-transaction-filter] > svg {width:19px;height:19px;}
+}
+@layer nc-actions {
+ @media(max-width:767px){
+  html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter] {min-width:0!important;}
+ }
+}

@@ -1,4 +1,16 @@
-# Prioritas aktif — Native QA 0.1.4, 29 Desember 2026
+> **Keputusan warna terbaru (30 Desember 2026):** atas permintaan pemilik produk, pewarnaan ulang V3 dibatalkan. Warna kembali mengikuti tema Antigravity sebelum V3. Pilihan tindakan, ikon, layout, target sentuh dan dialog pembayaran bersama tetap dipertahankan. Ketentuan palet `--act-*`, larangan transparan global dan hasil audit palet V3 di bawah merupakan riwayat, bukan syarat warna aktif. Lihat [pengembalian warna](PENGEMBALIAN_WARNA_QA_0_1_9.md).
+
+# Status aktif ? QA 0.1.9 Action System V3, tahap web
+
+Implementasi source V3 dan verifikasi otomatis/web selesai; hasil siap ditinjau pemilik produk, belum dinyatakan diterima. Native Background Scheduler QA0.1.8/hotfix Android1010 dipertahankan; jangan mengikuti larangan scheduler historis di bawah sebagai status terbaru. EXE/APK dan push GitHub belum diizinkan pada tahap ini. Penerimaan perangkat QA0.1.9 NOT VERIFIED. Lihat ACTION_SYSTEM_V3_QA_0_1_9.md dan UJI_NOTACOPY_QA_0_1_9.md.
+
+# Prioritas aktif — tahap1 stabilitas QA0.1.6, 30 Desember 2026
+
+BaselineQA0.1.5; audit U01–U21 dan perbaikan bug terbukti menghasilkan paketQA0.1.6 Windows x64/Android ARM64code1007. [Audit aktual](AUDIT_STABILITAS_QA_0_1_6.md), [panduan](UJI_NOTACOPY_QA_0_1_6.md), [hasil tertunda](HASIL_NOTACOPY_QA_0_1_6.csv), [PROGRESS](PROGRESS.md). Build dan tes host/browser bukan penerimaan native. Pembayaran tambahan/koreksi tetap hanya Transaksi → Pembayaran & piutang; keputusan tombol Bayar sementara pada catatan lama telah digantikan.
+
+Fokus berikutnya hanya background backup setelah tahap1 diterima dan pengguna menyetujui rancangan arsitektur/file/risiko/migrasi/uji. Windows Task Scheduler dan Android WorkManager belum diimplementasikan. Tidak membuka licensing, AI, Voice, retensi, stok, layanan custom, printer thermal langsung atau cloud sync. Hasil historis tetap mengikuti bukti pada PROGRESS/TESTING; bagian lama berikut adalah riwayat, bukan aturan atau gate aktif baru.
+
+# Riwayat prioritas — Native QA 0.1.4, 29 Desember 2026
 
 Scope aktif: pembatalan OAuth native dan penyempurnaan riwayat transaksi, kemudian penyerahan EXE/APK QA0.1.4 (Android code1004). Hasil 0.1.3: 08 Windows PASS, 12 kedua platform diterima, manual backup/restore merge/no loss/no duplication PASS. Hambatan akun kedua terselesaikan melalui Test users External/Testing; Uji11 consent/jurnal A/B tetap menunggu konfirmasi lengkap. Konkurensi shared engine host Windows PASS otomatis, runtime native langsung tetap NOT VERIFIED.
 
@@ -163,3 +175,7 @@ Browser QA Drive telah menerima bukti akun nyata. Pengguna mengizinkan Native Ba
 ### QA 0.1.4 - aturan satu pintu pembayaran (29 Desember 2026)
 
 Implementasi terarah disetujui pengguna: pembayaran tambahan/koreksi terpusat di Pembayaran & Piutang, edit DP bersyarat/lunas terkunci, pembatalan beralasan, final tanpa purge, tombstone draft dan rasio pelunasan kelompok nota. Desktop tetap tabel, Android kartu existing. Hasil otomatis dan delivery: PERBAIKAN_QA_0_1_4.md. Milestone belum ditutup; pengujian native dan pergantian akun lengkap masih menunggu. Task Scheduler/WorkManager/refund/sync/AI/licensing tidak dimulai.
+
+
+### 30 Desember 2026 - Scheduler native memasuki QA0.1.8
+Dengan persetujuan eksplisit pengguna, Task Scheduler Windows dan WorkManager Android telah diimplementasikan dan dipaketkan bersama source tampilan terbaru. Implementasi/build otomatis selesai; milestone penerimaan perangkat **belum ditutup**. Pengujian pemilik produk mengikuti UJI_NOTACOPY_QA_0_1_8.md dan CSV64baris. Batas logout Windows/force stop serta penundaan Android tetap berlaku. Tidak melanjutkan fitur di luar scope.

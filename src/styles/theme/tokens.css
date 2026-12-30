@@ -18,17 +18,19 @@
 }
 html[data-theme="dark"] {
  color-scheme:dark;
+ --nc-inset:#0c1119; --nc-inset-nested:#141c28;
  --nc-canvas:#11151d; --nc-surface:#1b222e; --nc-surface-muted:#161c26; --nc-surface-raised:#252e3d; --nc-surface-hover:rgba(148,163,184,.08); --nc-input:#141b26;
  --nc-text:#d9e2f0; --nc-text-strong:#f1f5fb; --nc-text-muted:#afbbce; --nc-text-subtle:#96a6bd;
  --nc-border:rgba(148,163,184,.09); --nc-border-strong:rgba(148,163,184,.16); --nc-border-hover:rgba(148,163,184,.26);
  --nc-action:#2563eb; --nc-on-action:#fff; --nc-ink-base:#000;
- --nc-action-hover:color-mix(in srgb,var(--nc-action) 85%,var(--nc-ink-base)); --nc-link:color-mix(in srgb,var(--nc-action) 38%,var(--nc-on-action));
- --nc-accent-bg:rgba(37,99,235,.11); --nc-accent-hover:rgba(37,99,235,.17); --nc-accent-ink:color-mix(in srgb,var(--nc-action) 20%,var(--nc-text-strong)); --nc-accent-border:rgba(59,130,246,.24);
- --nc-success-hover:#2a5144; --nc-success-bg:#1c3c33; --nc-success-ink:#a4e6c9; --nc-success-border:#497761;
- --nc-warning-bg:#40331e; --nc-warning-ink:#f2d295; --nc-warning-border:#8b7043;
- --nc-danger-bg:#442930; --nc-danger-ink:#ffc1c7; --nc-danger-border:#925a67;
- --nc-violet-bg:#352d4d; --nc-violet-ink:#d7c7fb; --nc-violet-border:#75618f;
- --nc-cyan-bg:#1c3b47; --nc-cyan-ink:#a3dfed; --nc-cyan-border:#477587;
+ --nc-action-hover:color-mix(in srgb,var(--nc-action) 85%,var(--nc-ink-base)); --nc-link:#60a5fa;
+ --nc-accent-bg:#1c3154; --nc-accent-hover:#243f6b; --nc-accent-ink:#8ec5ff; --nc-accent-border:#36598f;
+ --nc-success-hover:#255042; --nc-success-bg:#183a30; --nc-success-ink:#6ee7b7; --nc-success-border:#3d755d;
+ --nc-warning-bg:#402f16; --nc-warning-ink:#fbbf24; --nc-warning-border:#8a662b;
+ --nc-debt-ink:#fb923c;
+ --nc-danger-bg:#452129; --nc-danger-ink:#fca5a5; --nc-danger-border:#914957;
+ --nc-violet-bg:#2f2549; --nc-violet-ink:#c4b5fd; --nc-violet-border:#6c5594;
+ --nc-cyan-bg:#193947; --nc-cyan-ink:#7dd3fc; --nc-cyan-border:#3e7087;
  --nc-neutral-bg:#2c3747; --nc-neutral-ink:#d4deed; --nc-neutral-border:#586b85;
  --nc-focus:#60a5fa; --nc-focus-halo:rgba(59,130,246,.18); --nc-danger-focus-halo:rgba(248,113,113,.16); --nc-scrim:#030710bd; --nc-shadow-color:#0004; --nc-shadow-popover:0 12px 28px -6px #0008;
  --nc-chart-track:#354154; --nc-chart-paid:#73ceac; --nc-chart-debt:#e2bc72;

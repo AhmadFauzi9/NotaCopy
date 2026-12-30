@@ -1,25 +1,18 @@
-/* Jarak konten cukup sekali; footer menampung ruang navigasi bawah. */
+/* Ruang gulir mengikuti tinggi bilah tetap, tanpa menambah footer kosong. */
 .main-area>main{min-height:0!important;}
 .settings-page .settings-content-panel,.settings-empty-prompt{min-height:0;}
 .settings-empty-prompt{padding:24px;}
-.main-area .page-content,.main-area .dashboard{padding-bottom:calc(var(--fixed-bottom-space,0px) + 16px);}
-@media(max-width:1023px){.main-area .page-content,.main-area .dashboard{padding-bottom:max(84px,calc(var(--fixed-bottom-space,0px) + 16px));}}
 .receipt-config-controls .field textarea{min-height:42px;height:42px;line-height:1.4;padding:9px 11px;}
-.backup-history-list .backup-history-row{grid-template-columns:20px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;}
-.backup-history-row>div{min-width:0;}
-.backup-history-row strong{display:block;overflow-wrap:anywhere;}
-.backup-history-row>span:nth-of-type(2){white-space:nowrap;}
-.backup-history-row>button{white-space:nowrap;}
-@media(max-width:600px){
- .backup-history-list .backup-history-row{grid-template-columns:20px minmax(0,1fr) auto;gap:6px 9px;}
- .backup-history-row>.backup-file-state{grid-row:1/3;align-self:start;margin-top:3px;}
- .backup-history-row>div{grid-column:2;grid-row:1/3;}
- .backup-history-row>span:nth-of-type(2){grid-column:3;grid-row:1;font-size:11px;text-align:right;}
- .backup-history-row>button{grid-column:3;grid-row:2;min-height:36px;padding:6px 8px;}
- .backup-history-row small{display:flex;flex-wrap:wrap;font-size:10px;}
-}
-.main-area .invoice-page{padding-bottom:12px;}
 
 .settings-printer-page .settings-form-section{display:grid;gap:12px;}
 .settings-printer-page .settings-preference-field{max-width:none;}
 .settings-printer-page .settings-form-section>.nc-button{justify-self:start;}
+.service-catalog-actions {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-block:12px;}
+.service-catalog-actions > p {flex:1 1 240px;font-size:12px;}
+.service-catalog-actions > .action-group {margin-left:auto;}
+@media(max-width:767px){
+ .service-catalog-actions {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;}
+ .service-catalog-actions > p {margin:0;line-height:1.5;}
+ .service-catalog-actions > .action-group {display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2fr);gap:8px;width:100%;margin:0;}
+ .service-catalog-actions > .action-group > .nc-button {width:100%;min-width:0;justify-content:center;padding-inline:10px;white-space:nowrap;}
+}

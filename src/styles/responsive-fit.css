@@ -553,6 +553,30 @@ html, body { overflow-x: clip; }
  }
 }
 
+@media (max-width: 1023px) {
+ :is(.orders-manager, .transaction-manager),
+ html[data-theme="dark"] :is(.orders-manager, .transaction-manager) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+ }
+ :is(.orders-manager, .transaction-manager) .advanced-filters {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+ }
+ :is(.orders-manager, .transaction-manager) .table-scroll {
+  padding: 0;
+  overflow: visible;
+ }
+ :is(.orders-table, .transaction-table) tbody {
+  padding: 0;
+  gap: 10px;
+ }
+}
+
 /* Tampilan modern pada layar untuk seluruh nota (ReceiptView), tetap monochrome saat dicetak. */
 @media screen {
  .receipt-print-root {
@@ -756,22 +780,7 @@ tr.is-pinned td:first-child {
  border-radius:10px;
  background:#fff;
 }
-.native-drive-history .native-drive-row {
- grid-template-columns:24px minmax(0,1fr) auto;
- align-items:center;
- gap:10px;
- padding:12px 2px;
-}
-.native-drive-row-actions {
- display:flex;
- align-items:center;
- gap:6px;
- flex-shrink:0;
-}
-.backup-history-row:not(.native-drive-row) {
- grid-template-columns:24px minmax(0,1fr) auto auto !important;
- gap:10px !important;
-}
+
 .native-drive-local { padding-top:12px; border-top:1px solid #e2e8f0; }
 .backup-settings > p,
 .backup-manifest-note {
@@ -797,31 +806,11 @@ tr.is-pinned td:first-child {
   grid-column:1 / -1;
   order:-1;
  }
- .backup-history-row:not(.native-drive-row) {
-  grid-template-columns:22px minmax(0,1fr) auto !important;
-  gap:8px !important;
- }
- .backup-history-row:not(.native-drive-row) > button {
-  grid-column:2 / -1;
-  justify-self:end;
-  width:auto !important;
- }
+
  .native-drive-history {
   padding:12px;
  }
- .native-drive-history .native-drive-row {
-  grid-template-columns:22px minmax(0,1fr);
-  gap:8px;
- }
- .native-drive-row-actions {
-  grid-column:1 / -1;
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
- }
- .native-drive-row-actions > button {
-  flex:1 1 auto;
- }
+
 }
 .main-area main>.standalone-services-page { padding:24px; min-width:0; }
 .main-area>.form-error { margin:12px 24px; }
@@ -1238,6 +1227,16 @@ tr.is-pinned td:first-child {
  .page-heading {
   margin-bottom:10px;
  }
+ .page-heading > div:first-child {
+  min-width:0;
+  flex:1 1 auto;
+ }
+ .page-heading p {
+  max-width:none;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+ }
  .panel-heading {
   padding:11px 13px;
  }
@@ -1258,4 +1257,60 @@ tr.is-pinned td:first-child {
  .page-footer {
   padding:8px 12px 70px;
  }
+}
+/* Beranda HP: identitas satu baris, tanggal di bawah; tabel desktop tetap. */
+@media(max-width:767px) {
+ .transactions-panel .table-scroll {overflow-x:auto;}
+ .transactions-panel table {table-layout:fixed;width:100%;min-width:360px;}
+ .transactions-panel th {padding:9px 6px;white-space:nowrap;}
+ .transactions-panel td {padding:10px 6px;}
+ .transactions-panel :is(th,td):first-child {padding-left:12px;}
+ .transactions-panel :is(th,td):last-child {padding-right:4px;padding-left:2px;width:54px;}
+ .transactions-panel :is(th,td):nth-child(2) {width:76px;white-space:nowrap;}
+ .transactions-panel :is(th,td):nth-child(3) {width:98px;white-space:nowrap;}
+ .transactions-panel .transaction-row-primary {flex-wrap:nowrap;align-items:center;min-width:0;}
+ .transactions-panel .customer-name {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+ .transactions-panel .invoice-link {position:relative;flex-shrink:0;}
+ .transactions-panel .invoice-link::after {content:"";position:absolute;left:0;top:50%;width:100%;height:48px;transform:translateY(-50%);}
+}
+@layer nc-actions {
+ @media(max-width:767px) {
+  .app-shell .transactions-panel .transaction-row-primary .invoice-link {min-height:0!important;min-width:0!important;}
+ }
+}
+/* Tinggi visual tab HP diringkas; area sentuh tetap diperluas tanpa latar. */
+@media(max-width:767px) {
+ .calculator-page .segmented {margin:0;padding:4px;gap:2px;}
+ .app-shell .calculator-page .segmented > button {position:relative;margin:0;padding:4px 6px;height:32px;line-height:20px;white-space:nowrap;}
+ .calculator-page .segmented > button::after {content:"";position:absolute;inset-inline:0;top:50%;height:48px;transform:translateY(-50%);}
+ .app-shell .settings-service-page .service-filter-tabs > button {position:relative;padding:4px 6px;height:32px;line-height:20px;white-space:nowrap;}
+ .settings-service-page .service-filter-tabs > button::after {content:"";position:absolute;inset-inline:0;top:50%;height:48px;transform:translateY(-50%);}
+}
+@layer nc-actions {
+ @media(max-width:767px) {
+  .app-shell .calculator-page .calc-layout .segmented > button {min-height:32px!important;}
+  .app-shell .settings-service-page .service-list-panel .service-filter-tabs > button {min-height:32px!important;}
+ }
+}
+/* Tinggi filter layanan desktop mengikuti tab Kalkulator. */
+@media(min-width:1024px) and (pointer:fine) {
+ .settings-service-page .service-filter-tabs > button {height:36px;}
+}
+@layer nc-actions {
+ @media(min-width:1024px) and (pointer:fine) {
+  .app-shell .settings-service-page .service-list-panel .service-filter-tabs > button {min-height:36px!important;}
+ }
+}
+/* Kalkulator HP: tautan grosir di kanan, kedua isian diskon sejajar. */
+@media(max-width:767px) {
+ .calculator-page .calculator-advanced-content .calculator-wholesale {flex-wrap:nowrap;gap:8px;}
+ .calculator-page .calculator-wholesale > div {flex:1;min-width:0;}
+ .calculator-page .calculator-wholesale-link {margin-left:auto;white-space:nowrap;}
+ .calculator-page .calculator-advanced-content > .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+ .calculator-page .calculator-advanced-content > .grid .choice-select-trigger {padding-inline:8px;gap:6px;}
+}
+/* Samakan pasangan field dengan tinggi kontrol sentuh yang berlaku. */
+@media(max-width:1023px),(pointer:coarse) {
+ .calculator-page .calculator-advanced-content > .grid > .field {align-content:start;}
+ .calculator-page .calculator-advanced-content > .grid :is(input,.choice-select-trigger) {height:48px;min-height:48px;}
 }
