@@ -1,3 +1,4 @@
+import {CatalogPriceGate} from './features/services/CatalogPriceGate'
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { invoke, isTauri } from '@tauri-apps/api/core'
@@ -11,13 +12,12 @@ import { InvoiceBuilder } from './features/invoice/InvoiceBuilder'
 import { InvoiceSessionGate } from './features/invoice/InvoiceSessionGate'
 import { ModulePlaceholder } from './features/navigation/ModulePlaceholder'
 import { OrdersPage } from './features/orders/OrdersPage'
-import { PaymentsPage } from './features/payments/PaymentsPage'
 import { ServicesPage } from './features/services/ServicesPage'
 import { BackupPage } from './features/settings/BackupPage'
 import { LicensePage } from './features/settings/PrototypePages'
 import { ReceiptTemplatePage, ProfileSettingsPage } from './features/settings/PersistentPreferences'
 import { SettingsPage } from './features/settings/SettingsHub'
-import { TransactionWorkspace } from './features/invoice/TransactionWorkspace'
+import { TransactionWorkspace, LegacyPaymentsRoute } from './features/invoice/TransactionWorkspace'
 import { ReportsPage } from './features/reports/ReportsPage'
 import {driveSchedule,startDriveScheduleTriggers} from './platform/driveSchedule'
 import {nativeDriveBackup} from './platform/nativeDriveBackup'
@@ -48,6 +48,6 @@ function BackupScheduler() {
   return null
 }
 export default function App() {
-  return <DemoProvider repository={repositories.transactions} catalogRepository={repositories.catalog} settingsRepository={repositories.settings} native={isTauri()}><BackupScheduler/><BrowserRouter><InvoiceSessionGate><Routes><Route element={<AppShell />}><Route index element={<Dashboard />} /><Route path="/kalkulator" element={<CalculatorPage />} /><Route path="/buat-nota" element={<InvoiceBuilder />} /><Route path="/transaksi" element={<TransactionWorkspace />} /><Route path="/pesanan" element={<OrdersPage />} /><Route path="/pembayaran" element={<PaymentsPage />} /><Route path="/layanan" element={<ServicesPage />} /><Route path="/template" element={<ReceiptTemplatePage />} /><Route path="/laporan" element={<ReportsPage />} /><Route path="/pengaturan" element={<SettingsPage />} /><Route path="/pengaturan/profil" element={<ProfileSettingsPage />} /><Route path="/backup" element={<BackupPage />} /><Route path="/lisensi" element={<LicensePage />} /><Route path="*" element={<ModulePlaceholder title="Halaman tidak ditemukan" missing />} /></Route></Routes></InvoiceSessionGate></BrowserRouter></DemoProvider>
+  return <DemoProvider repository={repositories.transactions} catalogRepository={repositories.catalog} settingsRepository={repositories.settings} native={isTauri()}><BackupScheduler/><BrowserRouter><InvoiceSessionGate><Routes><Route element={<AppShell />}><Route index element={<Dashboard />} /><Route path="/kalkulator" element={<CalculatorPage />} /><Route path="/buat-nota" element={<CatalogPriceGate><InvoiceBuilder /></CatalogPriceGate>} /><Route path="/transaksi" element={<TransactionWorkspace />} /><Route path="/pesanan" element={<OrdersPage />} /><Route path="/pembayaran" element={<LegacyPaymentsRoute />} /><Route path="/layanan" element={<ServicesPage />} /><Route path="/template" element={<ReceiptTemplatePage />} /><Route path="/laporan" element={<ReportsPage />} /><Route path="/pengaturan" element={<SettingsPage />} /><Route path="/pengaturan/profil" element={<ProfileSettingsPage />} /><Route path="/backup" element={<BackupPage />} /><Route path="/lisensi" element={<LicensePage />} /><Route path="*" element={<ModulePlaceholder title="Halaman tidak ditemukan" missing />} /></Route></Routes></InvoiceSessionGate></BrowserRouter></DemoProvider>
 }
 

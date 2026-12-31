@@ -1723,3 +1723,202 @@ PASS451Vitest/60file,typecheck,lint,frontend build (warning chunk PDF existing);
 ## 30 Desember 2026 - Checkpoint GitHub source terbaru
 Atas instruksi eksplisit pengguna, seluruh revisi source/dokumentasi terkumpul sejak QA0.1.5 disiapkan untuk commit dan push main pada origin AhmadFauzi9/NotaCopy. Termasuk scheduler/QA0.1.8/hotfix Android serta tinjauan web QA0.1.9 dan revisi UI terbaru. Sebelum commit fetch berhasil dan HEAD sama dengan origin/main; diff --check bersih, pemindaian pola kredensial pada file yang akan dilacak tidak menemukan kecocokan. Artefak lokal, checkpoint lokal, database, secret dan paket EXE/APK tetap dikecualikan melalui gitignore. Tidak mengubah label Belum lunas/Piutang karena diskusi nama belum merupakan instruksi implementasi.
 Verifikasi frontend terbaru:451Vitest/60file,typecheck,lint,build (warning chunk PDF existing). Tidak menjalankan ulang Rust/perangkat native pada tahap push; hasil QA perangkat tetap mengikuti laporan aktual sebelumnya. Tidak build EXE/APK baru. Status push diverifikasi terhadap remote setelah commit.
+
+## 30 Desember 2026 - Rekonsiliasi laporan dan sisa uji tanpa pengulangan
+Atas permintaan pengguna, laporan terbaru mengacu source af66bbe dan memisahkan PASS otomatis451/60file, PASS browser terarah, PASS host/native historis dan bukti Android1010 dari hasil manual pengguna yang belum tercatat. Audit palet V3 historis tidak diklaim mewakili warna final; paket UI terbaru belum dibangun. Persetujuan screenshot/tab tidak diubah menjadi PASS transaksi/backup. CSV manual awal164baris tetap arsip, bukan daftar tugas ulang.
+Dibuat LAPORAN_PENGEMBANGAN_DAN_SISA_UJI_2026_12_30.md, DAFTAR_UJI_TERSISA_TANPA_PENGULANGAN.md dan HASIL_UJI_TERSISA_2026_12_30.csv. Antrean baru24skenario integrasi perangkat (N01-N12,B01-B05,S01-S07) dan4tugas pengembang(D01-D04); S08 host sudah PASS, manual tidak ditugaskan dan celah runtime nyata dipetakan D04. Seluruh U01-U21/V01-V05/C01-C12/X01-X06 dipetakan agar tidak mengulang logika yang lulus atau melewatkan integrasi OS/file/Google. Pengujian perangkat yang dapat diselesaikan pengembang tidak perlu diulang pengguna pada paket/lingkungan sama.
+Validasi dokumentasi:CSV29baris (termasuk S08),ID unik dan sesuai panduan,tidak ada PASS pengguna tanpa bukti,diff --check bersih. Tidak menjalankan ulang suite atau build dalam tugas laporan; hasil aktual menggunakan verifikasi sebelum push. Source aplikasi tidak diubah, tidak build EXE/APK, tidak push dokumen baru.
+
+## 30 Desember 2026 - Kartu Rekap Piutang mengikuti referensi ringkas
+Pada kartu <=1023px nama dan menu titik tiga tetap di atas, metadata jumlah nota/belum lunas di bawah nama. Total dan Sisa kini satu kelompok inline dengan pemisah titik dan angka tebal; tombol Lihat tagihan berikon dokumen berada di kanan kelompok bawah. Baris bawah boleh membungkus pada lebar sempit atau nominal panjang agar angka/tombol tidak terpotong. Tabel desktop tetap memiliki kolom existing; ikon dokumen ditambahkan pada tombol yang sama. Nilai menggunakan paymentGroupTotal/g.amount existing; pengelompokan, filter nota/pelanggan, pembayaran dan database tidak diubah.
+PASS451Vitest/60file,typecheck,lint,frontend build (warning chunk PDF existing),diff --check. Pengujian browser320/390/399/768/1024/1440 terang/gelap mencakup total/sisa sama dengan kolom existing, posisi menu/tombol, tagihan hanya NC-001028 untuk Alya, menu berfungsi dan kasus nama/nominal panjang tanpa overflow. Bukti:artifacts/receivable-reference/. Perangkat nyata NOT VERIFIED; tidak build EXE/APK atau push.
+## 30 Desember 2026 - Penggabungan Belum Lunas dan Piutang QA 0.1.9
+
+Navigasi Transaksi kini lima tab: Semua, Piutang, Lunas, Draft dan Sampah. Piutang default Pelanggan, dapat dialihkan ke Nota menggunakan InvoiceList existing. Kedua penyajian memakai satu seleksi pencarian/filter dan ringkasan existing; grup menampilkan Total/Dibayar/Sisa sesuai cakupan daftar. Identitas pelanggan existing, PaymentDialog, pemilihan nota sebelum pembayaran multi-nota, riwayat/koreksi dan policy pembayaran dipertahankan. Tautan unpaid lama diarahkan ke Piutang/Nota; /pembayaran tetap kompatibel. Tanggal identik kartu tidak diulang. Token permukaan solid bersama diterapkan opt-in pada Piutang beserta portal dialog/menu/pilihannya, tanpa mewarnai ulang halaman lain.
+
+Audit menemukan status Dibatalkan existing belum membedakan pembatalan pengerjaan saja dengan pembatalan finansial; batas ini dilaporkan dan aturan nonfinansial existing dipertahankan, tanpa perubahan model atau rumus. Native scheduler, database, OAuth, backup dan restore tidak diubah: 68 hash source native cocok.
+
+PASS otomatis: 466 Vitest/62 file (15 tes baru), typecheck, lint dan frontend build (warning chunk PDF existing). Rust library offline host Windows: 74 PASS/1 ignored Credential Manager. Browser: 8 kombinasi alur utama, 4 kombinasi alur tambahan dan 4 tautan lama, 8 kombinasi audit permukaan/988 sampel kontrol, 4 kombinasi state kontrol, 16 kombinasi viewport/screenshot pada320/399/768/1440 terang/gelap; regresi modal52PASS dan aksi kartu backup PASS adapter. Kontras teks audit minimum5.0156:1. Perangkat nyata revisi ini NOT VERIFIED. Tidak build EXE/APK dan tidak push.
+
+Laporan audit/file/batas aktual: docs/PENGGABUNGAN_PIUTANG_QA_0_1_9.md. Panduan tinjauan: docs/UJI_WEB_PIUTANG_GABUNGAN_QA_0_1_9.md. Galeri sebelum/sesudah dan bukti JSON lokal: artifacts/piutang-unified/review.html. Skenario scheduler S01-S08 tetap dipertahankan; hasil browser tidak dianggap PASS perangkat.
+
+## 30 Desember 2026 - Revisi visual Piutang mengikuti Pesanan dan tema existing
+
+Atas koreksi pemilik produk, opt-in palet action-surfaces dilepas dari PaymentsPage. Seluruh tombol/pilihan/menu/dialog kembali ke tema existing. Tab Transaksi disamakan computed style aktif/nonaktif dengan Pesanan, termasuk ukuran teks HP. Ringkasan empat metrik/keterangan dipadatkan, pencarian dan Tampilkan sejajar pada HP, grouping/scope lebih rapat, serta Total/Dibayar/Sisa dan semua tindakan kartu tetap tersedia. Tidak mengubah proses pembayaran, data, rumus atau native scheduler. Checkpoint sebelum revisi tersedia di artifacts/piutang-refinement/.
+PASS466Vitest/62file,typecheck,lint,frontend build (warning PDF existing). Browser8kombinasi320/399/768/1440terang/gelap membandingkan computed style tab dengan Pesanan, memastikan ringkasan/keterangan dan detail tetap serta tidak overflow;8alur pembayaran gabungan dan8kasus tambahan/kompatibilitas PASS. Audit palet lama dinyatakan historis, tidak diklaim mewakili tema final. Panduan: docs/PERBAIKAN_LAYOUT_PIUTANG_QA_0_1_9.md. Tidak build EXE/APK atau push; perangkat nyata NOT VERIFIED.
+
+## 30 Desember 2026 - Panel kontrol dan kartu Piutang lebih menyatu
+
+Permintaan lanjutan tampilan: pencarian, Tampilkan, Filter lainnya, pengelompokan dan keterangan cakupan kini berada dalam satu panel dengan batas/radius yang seragam. Kartu HP menempatkan Sisa tagihan sejajar tombol Lihat dan Bayar, mengurangi tinggi tanpa menghapus Total/Dibayar/jumlah nota/menu. Label visual HP Lihat diringkas; accessible label tetap Lihat tagihan agar fungsi dan uji tetap jelas. Desktop mempertahankan teks lengkap dan tabel; warna/tab/rumus/alur pembayaran/native tidak diubah. Checkpoint source sebelum revisi: artifacts/piutang-layout-v2/.
+Typecheck/lint PASS;466Vitest/62file PASS. Build frontend PASS (warning PDF existing); browser8kombinasi320/399/768/1440terang/gelap PASS untuk panel menyatu, gaya tab sama dengan Pesanan, seluruh detail tetap, tanpa overflow. Regresi8alur pembayaran gabungan PASS. Tidak build EXE/APK atau push; perangkat nyata NOT VERIFIED.
+
+## 30 Desember 2026 - Tata ulang bagian filter dan pengelompokan Piutang
+
+Revisi hanya panel kontrol sesuai screenshot: pencarian/Tampilkan tetap baris pertama; pengelompokan Pelanggan/Nota di kiri dan Filter lainnya di kanan pada baris kedua. Jumlah hasil dipindahkan ke awal keterangan cakupan, menghilangkan baris terpisah dan pemisah visual yang membuat panel terpecah. Saat filter dibuka, semua status/tanggal/urutan tetap tersedia. Tidak mengubah kartu, warna, tab, data, rumus atau proses pembayaran. Checkpoint sebelum revisi: artifacts/piutang-controls-v3/.
+Typecheck/lint PASS;466Vitest/62file PASS. Bukti screenshot dan hasil browser tersimpan pada folder yang sama. Tidak build EXE/APK, tidak push, perangkat nyata NOT VERIFIED.
+Browser8kombinasi320/399/768/1440terang/gelap PASS; tab tetap sama dengan Pesanan dan panel/filter tidak overflow. Frontend build PASS dengan warning chunk PDF existing.
+
+## 30 Desember 2026 - Panel Piutang mengikuti referensi dua baris ringkas
+
+Mengikuti gambar terbaru: label visual pencarian/Tampilkan/Kelompokkan disembunyikan secara aksesibel. Baris atas pencarian dan pilihan status; baris bawah Filter lainnya berikon, segmented Pelanggan/Nota dan jumlah hasil. Keterangan cakupan dipindahkan ke dalam Filter lainnya agar panel tertutup hemat ruang, bukan dihapus. Semua nama aksesibel, filter dan proses existing dipertahankan. Kartu/tab/ringkasan/warna tidak diubah. Checkpoint dan screenshot: artifacts/piutang-controls-reference/.
+Typecheck/lint dan466Vitest/62file PASS. Build frontend PASS (warning PDF existing), browser8kombinasi320/399/768/1440terang/gelap PASS termasuk panel dua baris dan tab tetap sama dengan Pesanan. Tidak build EXE/APK, tidak push, perangkat nyata NOT VERIFIED.
+
+## 30 Desember 2026 - Perbaikan struktur filter terbuka Piutang
+
+Screenshot pengguna membuktikan layout terbuka masih rusak walaupun tes sebelumnya PASS. Pemeriksaan sebelumnya belum menguji containment dan hit target seluruh kontrol pada keadaan terbuka. Penyebab: details display:contents dipadukan grid placement untuk toolbar dan isi filter. Diganti tombol disclosure dengan aria-expanded/aria-controls, toolbar flex tersendiri, serta panel advanced hidden yang berisi grid filter. Pencarian/status tetap pada wadah terpisah. Hapus aturan display:contents tersebut; tidak menambal overlap dengan z-index atau pointer-events:none. Nilai filter, grouping, data dan pembayaran tetap.
+Regresi ditambah: posisi/ukuran toolbar tidak berubah setelah filter dibuka; semua kontrol berada dalam panel dan center hit target tidak ditutup elemen lain. Screenshot terbuka320/399/768/1440terang/gelap tersimpan di artifacts/piutang-filter-fix/filters-open-*.png. PASS8kombinasi layout/tema dan8kasus tambahan/kompatibilitas,466Vitest/62file,typecheck,lint,frontend build (warning PDF existing). Checkpoint sebelum perbaikan ada pada folder bukti. Tidak build EXE/APK/push; perangkat nyata NOT VERIFIED.
+
+## 30 Desember 2026 - Kartu Piutang mengikuti referensi navy ringkas
+
+Kartu pelanggan padaHP/tablet memakai identitas nama tebal dan nomor nota fallback sebagai teks sekunder, metadata jumlah nota dalam chip, ikon Total/Dibayar beserta pemisah, serta Sisa tagihan amber sejajar tombol Lihat/Bayar. Latar gelap navy dan border disesuaikan referensi; mode terang memakai tema existing. Tidak mengganti identitas pelanggan, grup, total, filter atau proses pembayaran. Tabel desktop dan panel filter dipertahankan. Checkpoint/bukti: artifacts/piutang-card-reference/.
+PASS466Vitest/62file,typecheck,lint,frontend build (warning PDF existing),8kombinasi320/399/768/1440terang/gelap untuk layout/containment/filter/tab sama dengan Pesanan. Perangkat nyata NOT VERIFIED; tidak build EXE/APK/push.
+
+## 30 Desember 2026 - Kurangi padding vertikal tombol kartu Piutang
+
+Tombol Lihat/Bayar pada kartu <=1023px diperkecil sedikit: padding vertikal5px menjadi3px, tinggi visual48px menjadi40px. Lebar, teks, ikon, posisi, warna dan alur tetap; area sentuh vertikal tetap48px melalui perluasan4px atas/bawah. Hanya tombol langsung kartu rekap pelanggan, tidak mengubah desktop atau tombol halaman lain. Typecheck/lint,466Vitest dan frontend build PASS (warning PDF existing). Screenshot kartu gelap399px diperiksa: tombol lebih pendek dan susunan tetap. Tidak build EXE/APK/push.
+
+## 30 Desember 2026 - Toolbar Piutang satu baris dengan jumlah hasil
+
+Mempertahankan refinemen lokal terbaru pada panel/tombol. Flex-wrap pada toolbar membuat pill jumlah pelanggan turun; diganti grid tiga kolom max-content/minmax(0,1fr)/max-content. Segmented memakai dua kolom lentur dengan minimum lebar tombol direset khusus kontrol ini padaHP, serta padding/font disesuaikan agar tidak bertumpuk. Warna, pill jumlah, panel filter, kartu dan alur tidak diubah. Regresi menambahkan pemeriksaan pusat vertikal seluruh item toolbar sama dan antarkolom tidak overlap.
+PASS466Vitest,typecheck,lint,frontend build (warning PDF existing). Pemeriksaan browser8kombinasi320/399/768/1440terang/gelap PASS untuk seluruh toolbar satu baris, tidak overlap, filter terbuka/tertutup, dan tab tetap sama dengan Pesanan. Ditemukan grid-column:1 legacy pada grouping yang memaksa baris baru; diperbaiki dengan penempatan eksplisit1/2/3 pada row1. Tinggi segmented/tombol diselaraskan agar tombol aktif tidak keluar track. Tidak build EXE/APK/push.
+
+## 30 Desember 2026 - Samakan tinggi kontrol toolbar Piutang
+
+Tombol Filter lainnya, latar segmented Pelanggan/Nota dan latar jumlah hasil disamakan tinggi40px. Tombol di dalam segmented tetap32px agar muat di dalam track. Lebar/posisi satu baris, warna, teks, panel filter dan alur tidak berubah. Regresi browser menambahkan assertion ketiga container tepat40px pada semua ukuran/tema.
+PASS466Vitest,typecheck,lint,frontend build (warning PDF existing). Screenshot gelap399px diperiksa; seluruh toolbar sejajar. Tidak build EXE/APK/push.
+
+## 30 Desember 2026 - Koreksi tinggi permukaan aktual kontrol Piutang
+
+Klaim sebelumnya hanya membandingkan wadah segmented40px, padahal permukaan tombol aktif masih32px; pengguna menunjukkan perbedaan visual. Padding track dihapus, permukaan tombol Pelanggan/Nota dibuat40px sejajar Filter lainnya dan pill jumlah hasil. Form pencarian dan trigger pilihan status disamakan permukaan aktual40px termasuk min/max-height dan box sizing, dengan input mengikuti tinggi wadah. Lebar, posisi satu baris, label, warna dan fungsi tetap. Tes sekarang mengukur tombol tab sebenarnya serta batas atas/tinggi form pencarian dan status, bukan hanya container.
+PASS8kombinasi320/399/768/1440terang/gelap: permukaan tombol tab40px dan top edge sejajar filter; search/status40px serta top edge sama; toolbar satu baris, tanpa overlap saat filter terbuka. PASS466Vitest,typecheck,lint,frontend build (warning PDF existing). Tidak build EXE/APK/push.
+
+## 30 Desember 2026 - Kartu pengelompokan Nota mengikuti referensi pembayaran
+
+Khusus Piutang/Nota, tombol Detail dihilangkan karena klik kartu/Enter/Space sudah membuka Detail existing. PadaHP/tablet identitas, nomor, tanggal dan dua status tetap di kiri; panel kanan menempatkan Bayar/Lunasi dan menu di atas Sisa yang lebih menonjol, lalu Dibayar dan Total. Tombol pembayaran biru sesuai referensi dan menu mempunyai permukaan. Tabel desktop tetap tabel tanpa tombol Detail redundant; detail melalui baris/nama/keyboard. Daftar Transaksi lain tidak berubah. Nilai, payment policy, riwayat/koreksi, dokumen dan native tetap.
+PASS466Vitest,typecheck,lint,frontend build (warning PDF existing); browser8alur pembayaran gabungan dan8kasus tambahan/kompatibilitas, termasuk buka detail lewat nama/kartu/keyboard tanpa tombol Detail, baca-saja dan pembayaran. Regresi layout memeriksa aksi muat di panel kanan dan Sisa menjadi nilai utama; screenshot320/399/768/1440terang/gelap di artifacts/piutang-nota-reference/. Checkpoint InvoiceList sebelum revisi tersedia. Tidak build EXE/APK/push; perangkat nyata NOT VERIFIED.
+
+## 30 Desember 2026 - Keseragaman visual toolbar saat Nota aktif
+
+Menanggapi gambar pemilik produk, tidak hanya tinggi wadah: Filter lainnya, tombol Pelanggan/Nota dan jumlah hasil kini memakai tinggi40px, radius9px, border1px, font/weight/line-height sama (10pxHP,12pxdesktop) dan tanpa shadow. Tombol nonaktif memakai permukaan tema sehingga batas visual tidak berbeda karena transparansi. Posisi satu baris dan warna aktif existing dipertahankan. Tes mengukur tinggi/top edge/font/weight/radius/border seluruh permukaan kontrol pada kedua pilihan Pelanggan dan Nota serta screenshot crop toolbar per ukuran/tema, bukan menyimpulkan dari container.
+PASS466Vitest,typecheck,lint,frontend build (warning PDF existing). Crop aktual Nota gelap399px dan Pelanggan gelap320px diperiksa. Tidak build EXE/APK/push.
+
+## 30 Desember 2026 - Piutang fokus tagihan aktif tanpa filter tambahan
+
+Atas instruksi pengguna, hapus Filter lainnya dan seluruh isinya (status pengerjaan, Dari/Sampai tanggal serta urutan), berikut pilihan Belum lunas/Semua nota pada tab Piutang. Pencarian menjadi lebar penuh, pilihan Pelanggan/Nota tetap di kiri dan jumlah hasil di kanan. Seleksi halaman memakai defaults unpaid tanpa state filter tersembunyi; draft/lunas/batal/Sampah tidak ditampilkan sebagai piutang aktif. Rumus ringkasan dan proses pembayaran tetap. Riwayat/koreksi tetap melalui menu existing dan akses identitas nota; dialog riwayat memakai kelompok utuh, tidak dibatasi daftar aktif. Seluruh layout kartu terbaru dan edit lokal dipertahankan. Checkpoint/bukti: artifacts/piutang-active-only/.
+PASS466Vitest,typecheck,lint,frontend build (warning PDF existing);8kombinasi browser tagihan aktif dan8alur pembayaran gabungan PASS. Bukti memeriksa filter hilang dari DOM, status aktif, pencarian/grouping, ringkasan dan riwayat/koreksi tetap. Panduan terbaru: docs/PIUTANG_TAGIHAN_AKTIF_QA_0_1_9.md. Tidak build EXE/APK/push, perangkat nyata NOT VERIFIED.
+
+## 30 Desember 2026 - Audit penyederhanaan Pesanan dan baseline final
+
+Audit source aktual sesuai instruksi terbaru; baseline Pesanan/Piutang16kombinasi halaman pada320/399/768/1440terang/gelap, screenshot kartu dan computed styles serta hash src/native disimpan di artifacts/orders-simplification/. Tidak mengubah source produk/Piutang. Konflik: Dibatalkan existing adalah pembatalan nota, menolak pembayaran dan menghapus dari cakupan finansial; tidak dapat dipakai sebagai pembatalan pengerjaan independen tanpa perubahan model/persistensi/policy native. Dilaporkan dan dimintakan keputusan sesuai bagian9/19/26 instruksi pengguna. Menunggu pilihan: lanjut bagian lain dengan pembatalan terpisah ditunda, atau rancangan pemisahan dahulu. Rincian audit: docs/AUDIT_PENYEDERHANAAN_PESANAN_QA_0_1_9.md. Belum menjalankan suite implementasi; hanya baseline browser dan hash. Tidak build EXE/APK/push/reset data.
+
+## 30 Desember 2026 - Penyederhanaan Pesanan opsi1 selesai untuk tinjauan web
+
+Melanjutkan persetujuan opsi1: lima tab Semua/Proses/Selesai/Diambil/Batal, awal Proses; judul Pesanan; Menunggu legacy dipetakan operasional ke Dalam proses tanpa penulisan massal/riwayat palsu. Dropdown status diganti Tandai selesai/Tandai diambil, koreksi manual pada menu lainnya; Batalkan nota tetap dialog/policy existing dan hanya ditawarkan jika eligible. Detail/Bayar langsung padaHP/desktop; label Bayar hijau berikon wallet melalui PaymentShortcut/PaymentDialog bersama. Pin tetap satu ikon di posisi lama. Pencarian tunggal; sort pin/deadline/antrean stabil. Buat Nota langsung tetapSelesai dan tertunda baruDalam proses. Tidak ada schema/statusbatalbaru atau aturan finansial baru; pembatalan pengerjaan independen resmi ditunda.
+
+Perbandingan terhadap16baseline: shell header/sidebar/bottom-nav dan font/warna/background/border/radius/padding/gap kartu/identitas/paneltotal tetap. Perbedaan kontrol hanya sesuai persetujuan. Source PaymentsPage/PaymentGroupDialog/InvoiceList/receivable-cards/StatusBadge/AppShell sama dengan hash awal;31fileRustnative cocok, diff seluruhsrc-tauri kosong. Delapan screenshot Piutang tidak menunjukkan perubahan isi/layout;4identik piksel,4hanya raster bayangan maksimum1/255 kanal(<1%pixel), dicatat tanpa klaim semuaPNGidentikbyte. Shared PaymentShortcut/ActionMenu mendapat parameter opsional, default halaman lain tetap.
+
+PASS486Vitest/63file(+20domain),typecheck,lint; Rust74PASS/1ignoredCredentialManager padaulangserial. Percobaan Rust awal73PASS/1timeoutS03 saat berjalanbersamaan; tidak mengubahscheduler. Browser13kasus(8alur4ukuran2tema+5alias),4checkoutnota baru,8kombinasi visual5tab/hit-target/viewport,52modalexisting,4statetombol/dialog(gagal simpan,loading/disabled,outside/Escape saat saving,kontrasminimum5.0156). Fixturemodal lama diperbaiki menjadimulti-nota agar tidak mengandalkan tombolLihat yangsebelumnya telahdisembunyikan pengguna untuksatuNota; bukan perubahanprodukPiutang. Frontendbuildteknis sebelumnyaPASS(warningPDFexisting). Setelah arahan janganbuild, tidak menjalankanbuildtambahan. Tidak membuatEXE/APK,install/reset,pushataumenaikkanversi. Perangkatnyata revisi iniNOT VERIFIED.
+
+Penyerahan: docs/PENYEDERHANAAN_PESANAN_QA_0_1_9.md dan docs/UJI_WEB_PENYEDERHANAAN_PESANAN_QA_0_1_9.md; auditawal ditandai keputusanopsi1, U13/U15 QA diperbarui, S01-S08 tetap. Bukti/galeri/checksumhasil: artifacts/orders-simplification/review.html, summary.json, integrity.json, visual-results.json, flow-results.json, new-note-results.json, control-state-results.json. Tinjauan di localhost:5174/pesanan; menunggu persetujuan web sebelum paket distribusi.
+
+## 31 Desember 2026 - Penataan tindakan kartu Pesanan
+
+Mengikuti arahan terbaru: kartu HP/tablet membuka Detail melalui ketukan atau Enter/Spasi, tanpa tombol Detail langsung. Bayar bersebelahan dengan titik tiga di kanan atas panel ringkasan. Tombol pin terpisah dihapus; sematan/lepas sematan dan Tandai selesai/diambil masuk menu titik tiga. Tabel desktop tetap memiliki Detail. Perubahan produk hanya OrdersPage.tsx dan orders-layout.css; checkpoint sebelum revisi ada di artifacts/orders-card-actions. Tidak mengubah desain informasi, Piutang, pembayaran atau scheduler.
+
+PASS typecheck, lint, 486 Vitest/63file, dan 8 kombinasi browser 320/399/768/1440 terang/gelap untuk posisi kontrol, detail, menu, sematan, kemajuan, pembayaran independen dan overflow. Hash PaymentsPage, PaymentGroupDialog, receivable-cards, InvoiceList, StatusBadge dan AppShell tetap sama dengan snapshot awal. Screenshot dan hasil pada artifacts/orders-card-actions/review.html. Tidak menjalankan build apa pun. Perangkat nyata revisi ini NOT VERIFIED. Panduan web dan laporan diperbarui; pemisahan pembatalan pengerjaan tetap ditunda.
+Regresi alur lama disesuaikan ke menu terbaru dan dijalankan ulang: 13 kasus browser/navigasi PASS, mencakup pembayaran sebagian/penuh/klik ganda, koreksi status, pembatalan nota dengan policy existing, dan pencarian/antrean.
+
+## 31 Desember 2026 - Koreksi regresi layout kartu Pesanan
+
+Pengguna menolak perubahan desain/layout setelah penataan tombol. Ditemukan padding atas panel ringkasan dinaikkan 38px menjadi 66px dan actions dimasukkan sebagai item grid sehingga mengubah ukuran baris informasi. Koreksi terbatas orders-layout.css: hapus override padding66px dan tempatkan actions secara absolute dengan grid-area:auto di sudut panel existing. Lebar panel152px, padding38px 12px 12px, grid/letak informasi/font/warna/radius kembali mengikuti baseline; hanya tombol dipindahkan sesuai instruksi. Tidak rollback fungsi menu atau perubahan pengguna. Checkpoint sebelum koreksi dan screenshot pembanding ada di artifacts/orders-card-layout-correction. Typecheck/lint PASS. Tidak menjalankan build atau mengubah Piutang.
+Hasil koreksi: 8 perbandingan style baseline PASS dan 8 skenario aksi kartu PASS (4 lebar x 2 tema). Screenshot browser, bukan verifikasi perangkat nyata. Perubahan CSS hanya posisi actions dan penghapusan padding tambahan.
+
+## 31 Desember 2026 - Rapatkan teks kartu Pesanan
+
+Atas permintaan pengguna, hanya spacing teks kartu HP/tablet dirapatkan di orders-layout.css: row-gap8px ke4px, identitas3px ke2px, jarak ringkasan2px ke1px dan margin bawah nilai total4px ke2px. Minimum tinggi kontrol nama pelanggan dinolkan agar tidak memberi ruang kosong antarbaris; kartu tetap dapat diketuk untuk Detail. Font/warna/kolom/padding panel/posisi dan ukuran Bayar serta titik tiga tetap. Desktop dan Piutang tidak diubah. Checkpoint dan bukti pada artifacts/orders-text-spacing. Typecheck/lint PASS. Tidak build.
+Pemeriksaan awal menemukan ringkasan terlalu dekat tombol pada kartu pendek tablet; minimum tinggi panel160px ditambahkan khusus kartu untuk menjaga teks tidak tertutup, tanpa menambah padding panel atau mengubah posisi tombol. Pemeriksaan responsif diulang.
+
+## 31 Desember 2026 - Selaraskan Bayar/Lunas pada kartu Transaksi dan Pesanan
+
+Instruksi pengguna lima poin: Bayar diposisikan sebelah titik tiga dalam panel ringkasan kartu Transaksi mengikuti Pesanan; ketukan kartu membuka Detail; nota final aktif dengan sisa0 menampilkan tombol Lunas disabled hijau pada slot Bayar dan menghilangkan badge mobile Bayar:Lunas; label menu menjadi Riwayat pembayaran; Bayar pada kartu kedua menu menjadi biru. PaymentShortcut memakai opsi showSettled (defaultfalse untuk akses lain), tetap satu PaymentDialog/proses penyimpanan. Draft/batal/sampah tidak diberi indikator Lunas. Tidak mengubah aturan finansial atau scheduler. Tabel desktop tetap dengan tindakan existing; kartu tidak mengganti font, kolom, informasi, border/radius atau padding. Cetak nota lunas yang tidak lagi terlihat langsung pada kartu tetap tersedia di menu.
+
+File produk: PaymentShortcut.tsx, OrdersPage.tsx, InvoiceList.tsx, InvoiceActionMenu.tsx, orders-layout.css, invoice-actions-v3.css. Checkpoint dan screenshot pada artifacts/card-payment-alignment. Typecheck/lint PASS, Vitest486/63file PASS. Browser diuji melalui server existing localhost5173; percobaan5174 tidak tersedia sehingga tidak membuat server ganda. Pemeriksaan awal mendeteksi override layer CSS warna hijau dan diperbaiki pada layernc-actions khusus kartu. Tidak menjalankan build, install, push, reset atau menaikkan versi. Pengujian perangkat nyata NOT VERIFIED.
+Pemeriksaan browser aktual16kombinasi (Transaksi/Pesanan x320/399/768/1440 xterang/gelap) PASS: posisi kontrol, Bayarbiru/Lunashijau, disabledLunas tidak membuka dialog, penghapusan badgeLunas, ketukan kartu membuka Detail, dialogbayarbersama, Cetak tetap di menu kartu dan tidak ada overflowhorizontal. Hasil artifacts/card-payment-alignment/results.json; screenshot16file. Data demo browser saja, tidak menyimpan pembayaran uji pada data pengguna.
+
+## 31 Desember 2026 - Status Draft pada slot tindakan kartu
+
+Permintaan terbaru: Draft mengikuti penempatan Bayar/Lunas. PaymentShortcut menerima showDraft opsional hanya pada InvoiceList; draft aktif menampilkan Draft amber disabled di sebelah titik tiga. Badge Draft di samping nama disembunyikan hanya pada kartu HP/tablet; badge Bayar:Draft di kartu dihapus. Tabel desktop tetap memiliki informasi Draft existing, tanpa indikator tombol tambahan. Tidak mengubah struktur kartu, warna halaman, aturan draft/pembayaran atau penyimpanan; draft di Sampah tidak diberi slot ini. Ketukan kartu tetap membuka Detail, tombol Draft tidak membuka pembayaran dan tidak melakukan mutasi data.
+
+File: PaymentShortcut.tsx, InvoiceList.tsx, invoice-actions-v3.css, orders-layout.css. Bukti dan checkpoint: artifacts/card-draft-status. Typecheck/lint PASS;8kombinasi browser320/399/768/1440 terang/gelap PASS untuk posisi Draft sejajar menu, disabled/tanpa dialog, label tidak berulang, Detail, data fixture tidak berubah dan tanpa overflow. Menggunakan fixture repository mock; bukan PASS perangkat nyata. Tidak menjalankan build.
+
+## 31 Desember 2026 - Indikator Dihapus pada slot tindakan kartu
+
+Atas permintaan pengguna, kartu Sampah menampilkan Dihapus sebagai tombol disabled di slot Bayar/Lunas/Draft sebelah titik tiga. Opsi showDeleted pada PaymentShortcut hanya dipakai InvoiceList. Menggunakan warna danger existing, tanpa jalur pembayaran untuk data Sampah. Informasi tanggal penghapusan tetap dipertahankan; menu Pulihkan transaksi dan akses Detail tetap. Tidak mengubah aturan hapus/pulihkan, data, layout kartu atau tabel desktop. File produk: PaymentShortcut.tsx, InvoiceList.tsx, invoice-actions-v3.css, orders-layout.css. Checkpoint/screenshot/hasil: artifacts/card-deleted-status.
+
+Typecheck/lint PASS. Delapan kombinasi browser320/399/768/1440 terang/gelap PASS: posisi sejajar menu, disabled tidak membuka dialog, tanpa tombol Bayar/Lunas/Draft untuk Sampah, menu Pulihkan dan Detail tetap tersedia, tidak mengubah data fixture dan tidak ada overflow. Bukan pengujian perangkat nyata. Tidak build.
+
+## 31 Desember 2026 - Indikator Batal pada slot tindakan kartu
+
+Permintaan terbaru: nota Dibatalkan menampilkan Batal nonaktif pada slot Bayar di sebelah titik tiga, untuk kartu Transaksi dan Pesanan. Opsi showCancelled pada PaymentShortcut dipakai hanya kedua halaman tersebut. Menggunakan warna danger existing; tidak membuka pembayaran. Prioritas Sampah tetap Dihapus, bukan Batal. Draft tidak diklasifikasikan Batal. Badge/informasi lain, layout dan tabel desktop dipertahankan. Tidak mengubah aturan pembatalan nota, pembayaran atau scheduler. Checkpoint dan screenshot pada artifacts/card-cancelled-status. Typecheck/lint PASS; tidak build.
+Hasil aktual:486Vitest/63file PASS dan16kombinasi browser (Transaksi/Pesanan x4lebar x2tema) PASS untuk Bataldisabled/posisisejajarmenu/tanpaBayar/tanpadialog/tanpaoverflow, desktop tetap. Bukan PASS perangkat nyata.
+
+## 31 Desember 2026 - Piutang hanya berdasarkan pelanggan
+
+Disetujui pengguna: hapus pilihan Pelanggan/Nota tanpa redesign. Audit dan8baseline320/399/768/1440 terang/gelap di artifacts/piutang-customer-only/before. Source aktual sebelum perubahan hanya memiliki pencarian dan pilihan pengelompokan; dropdownBelumlunas/Semuanota serta filtertambahan memang tidak ada. Tidak menghapus/menambahkan kontrol lain; receivableView dan pengelompokan/rumus untouched. PaymentsPage kini selalu kartu/tabel pelanggan; tautanlegacyunpaid/group=nota kompatibel. Satu tagihanaktif:Bayar langsunghijau tanpa Lihattagihan bersamaan; lebihdari1:Lihattagihan/dialogexisting. Menu detail/riwayat/koreksi tetap, satu PaymentDialog/addPayment. Tidak ada alokasi gabungan.
+
+Seedmock saja: BudiSantoso(demo),cus-budi-demo,NC-001029/30/31, nilai200.000 dibayar50.000 sisa150.000,3nota. Snapshot item/riwayat valid, statusDalamproses/Selesai. Enamnota lama tetap dan urutanfixture dipertahankan. Mockcustomer ditambahsatuID;list tidak menambahseedulang. NativeSqliteRepository dan sourcebackup/scheduler tidakdiubah. Datademo tidakdisisipkan keusaha;createRepositories(true)tetapSQLite diuji. Browser pengujian memakai konteksbaru, sehingga pembayaranuji tidakmengubah seed awal yangditinjau pengguna.
+
+PASS491Vitest/64file,typecheck,lint,frontendbuild(warningchunkPDFexisting),Rust74PASS/1ignored(serial). PASS8browser kombinasilebar/tema:computedstylekartu identik kecuali warnaBayar yangdisetujui, aliasURLlama,pencariannama/nomor,aggregasi dan alurBudi3-2-1-0,historyterpelihara/nooverflow. PASS2browsertema untukpembayaransebagian/klikganda/koreksidenganalasan. Percobaanawalekspektasites navigasi/fixturelama gagal, kemudian disesuaikan terhadapdata tambahan sambil menjaga teslogikapembayaran. TidakmenyatakanbrowsersebagaiPASSperangkat.
+
+Integritas:orders-layout.css danPaymentGroupDialog samahashbaseline;diffsrc-tauri kosong. OrdersPage.tsx berubah eksternal pada05:24 setelahbaseline05:21 (badge/import), bukan ditulisolehpekerjaanPiutang; perubahanpenggunadipertahankan dan tidakrollback. Karena itu bukti tidak mengklaimseluruhsourcePesananidentik. Fileprodukdiubah:PaymentsPage,TransactionWorkspace,transactionNavigation,mock/data,mock/MockTransactionRepository,receivable-cards.css(hanyawarnaBayar lokal). Tidakmengubahschema,versi,sertifikat,push,installatauEXE/APK. Pembatalanpengerjaanterpisah tetapditunda.
+
+Penyerahan:docs/PIUTANG_PELANGGAN_QA_0_1_9.md,docs/UJI_WEB_PIUTANG_PELANGGAN_QA_0_1_9.md,galeri localhost5173/artifacts/piutang-customer-only/review.html. PanduanQAutama diperbarui;S01-S08 tetap. Pengujianperangkatnative/inputOS/upgrade/persistensisecheduleraktual revisiini NOT VERIFIED.
+Tambahanverifikasivisual:8kombinasinamalonglabel padaDOMbrowseruji PASSnooverflow danhit-targettombol;tanpamengubahdata pelanggan. Bukti long-name-results.json danscreenshotlong-name. Tidakdiklaimsebagaipengujiandatapersisten.
+
+## 31 Desember 2026 - Warna kotak nominal daftar tagihan
+
+Permintaan screenshot: samakan latar hitam Total/Dibayar/Sisa dengan abu kartu daftar tagihan. Perubahan satu deklarasi khusus modegelap pada theme/inset-surfaces.css: dl langsung dalam data-payment-transaction-id memakai --nc-surface. Padding/spacing/font/ukuran dan aksi tidak diubah. Browser399/1440 terang/gelap diperiksa; computedbackground dark kotak dan kartu sama rgb27,34,46. Mode terang tetap existing. Bukti artifacts/payment-panel-surface. Tidak build.
+
+## 31 Desember 2026 - Warna tombol Tutup daftar tagihan
+
+Tombol Tutup disamakan dengan permukaan tombol Detail dalam dialog tagihan. Satu deklarasi modegelap pada theme/inset-surfaces.css memakai --nc-surface menggantikan --nc-neutral-bg. Border/ukuran/posisi/fungsi tetap; mode terang tidak diubah. Verifikasi computedstyle dan aksi Tutup pada399/1440 terang/gelap; bukti artifacts/payment-panel-close. Tidak build.
+
+## 31 Desember 2026 - Koreksi arah penyamaan warna Detail
+
+Koreksi pengguna: warna Detail mengikuti Tutup, bukan sebaliknya. Override Tutup dikembalikan ke --nc-neutral-bg semula; tombol Detail pada daftar tagihan modegelap kini memakai --nc-neutral-bg dan border yang sama. Ukuran/posisi/aksi tidak berubah. Ini menggantikan keputusan warna entri sebelumnya. Tidak build.
+
+## 31 Desember 2026 - Warna tombol Tagihan
+
+Tombol Tagihan/Lihat tagihan pada rekap Piutang memakai token violet existing untuk membedakan dari Draftamber, Bayarbiru/hijau, dan Hapus/Batalmerah. Perubahan CSS hanya aria-labelLihat tagihan dalam receivable-action-row, tidak mewarnai ulang nominal atau tombol lainnya. Ukuran/posisi/label/fungsi tetap. Typecheck/lint PASS; computedstyle dan pembuka dialog diperiksa399/1440 terang/gelap pada artifacts/tagihan-button-color. Pemeriksaan warna menonaktifkan transisi saat capture agar tidak membaca warna interpolasi. Tidak build.
+
+## 31 Desember 2026 - Hilangkan garis tepi tombol Tagihan
+
+Koreksi pengguna: tombol Tagihan tidak memakai outline dekoratif. Bordercolor dijadikan transparan dan boxshadow dihapus khusus tombol ini; ketebalanborder dipertahankan agar ukuran/posisi tidak bergeser. Warnaungu dan fokuskeyboard existing tetap. Tidak mengubah tombol lain. Bukti browser di artifacts/tagihan-button-color. Tidak build.
+
+## 31 Desember 2026 - Teks dan ikon Tagihan putih
+
+Permintaan pengguna: teks dan ikon Tagihan tetap putih. CSS scoped tombol Lihat tagihan memakai color#fff pada tombol/span/svg; backgroundungu, bordertransparan, ukuran/posisi tetap. Browser399/1440 terang/gelap dan lint PASS. Tidak build.
+
+## 31 Desember 2026 - Layanan default harga kosong untuk instalasi awal
+
+Permintaan pengguna: default FotocopyA4/FC-A4,F4/FC-F4 dan layanan sejenis demo, harga belumdiisi; pesan sebelum membuatnota pertama. Diimplementasikan9default (fotocopyA4/F4,printBW-A4/F4,warnaA4/F4,jilidspiral,laminasiA4,scandokumen). Tidakmenambahkan placeholderLayanancustom sebagai layananusaha. Nativeadaptercatalog.list mengembalikan factory hanya saat load_catalognull; tidakmenulisDBsaatdibaca, tidakmenimpa katalogtersimpan termasukkosong. ModelService punya metadataJSONopsional initialPriceFields; harga0backing dibedakan daribelumdiisi, fieldUI kosong, Rp0yangdiketik tetapsah. Tidakada schema/migrasi atauperubahanRust.
+
+ServicesPage memakai form/save/discardexisting, menghapus penandaharga hanyauntukinputvalid padaukurandefault (termasuktiergrosirvalid); dua sisi wajibuntukfotocopy/print, satuan hanyadasar. CatalogPriceGate membatasi routeBuatNota saatlayananaktif masihbelumdiisi dan menyediakan pesan/tombolIsi harga layanan menuju/layanan. Kataloglama tanpamarker tidakdipaksasetupulang. Layanan belumdipakai dapatdinonaktifkan. TidakmengubahCSSglobal,transaksi,scheduler,versi atauharga demopengguna.
+
+PASS500Vitest/66file(+9tesfactory/adapter),typecheck,lint,frontendbuild(warningchunkPDFexisting). PASS4kombinasibrowser399/1440teranggelap untukkolomkosong,save,gate,nooverflow;PASS2alur9layananaktif termasukcancel/discard danRp0disengaja. Fixtureterisolasi tidakmenyentuhDBpengguna. Nativefreshinstall/persistensiperangkat NOT VERIFIED. TidakmembuatEXE/APK,install/reset,push. Bukti/checkpoint artifacts/initial-catalog; panduan docs/LAYANAN_DEFAULT_INSTALASI_AWAL.md. Simulasiweb localhost5173/artifacts/initial-catalog/fixture.html;reloadfixturemengulangblankhanyauntuktes, bukanresetusaha.
+
+## 31 Desember 2026 - Perbaikan filter periode sebelum melanjutkan build
+
+Pengguna menghentikan build sementara. Windows awal sudah selesai; proses Android/cargo/rustc dihentikan sesuai permintaan, tanpa install atau push. Kemudian pengguna mengizinkan lanjut setelah filterperiode diperbaiki. Scopefix hanya report-period-options padaHP: grid4kolom berbobot untuk Rentangtanggal, paddinginline4px, gap2px; font11px hanya<360px. Warna/background/desktop dan logikaperiode tidakdiubah. PASS8browser320/399/768/1440teranggelap: satu baris, teks di dalam tombol, Rentangtanggal membuka tanggal, nooverflow. Snapshot r2 dipakai ulang untuk kedua paket; Windows sebelumfix bukanpaketfinal.
+
+## 31 Desember 2026 - Tinggi tombol filter periode ringkas sebelum buildr3
+
+Arahan terbaru: kurangi paddingatasbawah tombolfilterperiode. Tinggi tampilan36px,paddingblock4px khusus report-period-options; pseudoarea sentuh48px dipertahankan tanpa membesarkanbadan. Lebar,warna,label dan satu baris tetap. PASS8browserlebar320/399/768/1440teranggelap,lint danfrontendbuild. Source+frontend dibekukan ulangqa019-final-r3;installerawal danAndroidyangdihentikan bukanpaketfinal. BuildWindows/Androiddilanjutkan sesuaiizinpengguna setelahfix.
+
+## 31 Desember 2026 - Paket QA0.1.9 final dan dokumentasi penyerahan
+
+Izinbuild/push terbaru dilanjutkan setelahperbaikanfilterperiode,tinggi36px/padding4px. Source382file danfrontend dibekukan r3. WindowsNSISx64 QA0.1.9 selesai;versioninfo/identity/runner/asetPASS;NotSigned sepertiQAexisting. AndroidARM64 code1011 selesai dari varianuniversalRelease yangterverifikasihanyaABIarm64-v8a. SignatureQA D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A tetap;ZIP+ELF16KB/JNI/TLS/Worker/assetsPASS;constructorWorkManagerReleaseDEXPASS. Dua paketmemakaiindex-Cyxm1DsZ.js/index-BZ6b4ssB.css. Tidakinstall/uninstall/reset/ubahakun ataujadwal.
+
+PASS500Vitest/66file,typecheck,lint,frontendbuild,Rust74/1ignored,Kotlin3JVM;browserkatalogawal4+2,Piutang8,pembayaransebagian/koreksi2,Tagihan4,filterperiode8. Radiusbaselinehistoris8pxversus9pxsource terbaruSKIPPED tanpa mengembalikanCSSpengguna. PercobaanbuildAndroid awalclangNDK PermissionDenied danGradlecacheditolak;ulangdenganizintoolchainexistingberhasil,source tetap. Androidyangdihentikansaatarahanjeda tidakdinyatakansebagaihasilfinal. VerifikasiAPKJSON dipisahdariwarningJava denganhashAPKtetapcocok.
+
+Paket src-tauri/target/qa-delivery/qa-0.1.9-2026-12-31 berisiEXE/APK,manifest,SHA256SUMS,laporan,panduanumumstep-by-step,CSV,diagnostics,danscreenshot. Panduan PANDUAN_UJI_PERANGKAT_QA_0_1_9.md memisahkanPASSauto dariNOTVERIFIEDperangkat danSKIPPED;S01-S08 tetap. Hasilpengguna belumada catatanpada paketbaru;tidakmenyalinPASSperangkat1010. Sourceproduksiidentifier/versi,signingQA,DBschema danmesinscheduler tetap;konfigurasiQA sajamenjadi0.1.9/1011. PengembanganperangkatdanGooglebackgroundnyata masihNOTVERIFIED.

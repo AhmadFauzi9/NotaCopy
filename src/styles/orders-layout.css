@@ -58,3 +58,63 @@
  .orders-table .order-customer-link {display:inline;text-align:left;border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;}
  .orders-table .order-customer-link:focus-visible {outline:2px solid #60a5fa;outline-offset:3px;border-radius:3px;}
 }
+
+/* Hanya kontrol yang disetujui pada halaman Pesanan; desain kartu tetap. */
+.orders-search {padding:12px 16px;border-bottom:1px solid var(--nc-border);}
+.orders-search .field {margin:0;}
+.orders-search .manager-search {width:100%;}
+.orders-table .order-mobile-progress {display:none;}
+.orders-table .order-desktop-progress {margin-top:6px;}
+.orders-table .order-status-controls {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;align-items:center;gap:6px;min-width:0;}
+.orders-table .order-status-controls > .order-detail-button {grid-column:1;grid-row:1;}
+.orders-table .order-status-controls:not(:has(> .payment-shortcut)) > .order-detail-button {grid-column:1/3;}
+.orders-table .order-status-controls > .payment-shortcut {grid-column:2;grid-row:1;}
+.orders-table .order-status-controls > :is(.order-detail-button,.payment-shortcut) {width:100%;min-width:0;padding-inline:7px;font-size:12px;}
+.orders-table .order-status-controls > .order-pin-button {grid-column:4;grid-row:1;margin:0;}
+.orders-table .order-more {display:inline-flex;grid-column:3;grid-row:1;}
+@media(max-width:1023px){
+ html[data-theme] .app-shell .orders-table tr > td.transaction-actions {position:absolute!important;grid-area:auto!important;top:22px!important;right:22px!important;z-index:2;width:136px!important;padding:0!important;margin:0!important;border:0!important;}
+ .orders-table .order-status-controls {display:flex!important;flex-wrap:nowrap!important;justify-content:flex-end;gap:5px;}
+ .orders-table .order-status-controls > .order-detail-button {display:none!important;}
+ .orders-table .order-status-controls > .order-payment-button {display:inline-flex!important;flex:1 1 0!important;width:auto;min-width:0;padding-inline:7px;}
+ .orders-table .order-more {flex:0 0 auto!important;}
+ .orders-table .order-mobile-progress {display:block;grid-column:1/-1;grid-row:2;}
+ .orders-table .order-mobile-progress:empty {display:none;}
+ .orders-table .order-mobile-progress > button {width:100%;}
+ .orders-table .order-status-controls > .payment-shortcut {display:inline-flex!important;}
+}
+/* Jarak antarbaris teks kartu Pesanan saja; geometri tombol tetap. */
+.payment-settled,.payment-draft,.payment-deleted,.payment-cancelled {display:none!important;}
+@media(max-width:1023px){
+ html[data-theme] .app-shell :is(.orders-table,.transaction-table) .payment-settled {display:inline-flex!important;background:#15803d!important;color:#fff!important;border-color:#15803d!important;opacity:1!important;cursor:default;pointer-events:none;}
+ html[data-theme] .app-shell .orders-table .order-payment-button.payment-shortcut {background:var(--nc-action)!important;color:var(--nc-on-action)!important;border-color:var(--nc-action)!important;}
+ .orders-table .order-status-controls > :is(.payment-settled,.payment-cancelled) {flex:1 1 0!important;min-width:0;padding-inline:7px;font-size:12px;}
+ html[data-theme] .app-shell .orders-table .payment-cancelled {display:inline-flex!important;}
+ .orders-table tbody tr {row-gap:4px!important;}
+ .orders-table .transaction-identity {gap:2px!important;}
+ html[data-theme] .app-shell .orders-table .order-customer-link {min-height:0!important;padding-block:0!important;}
+ .orders-table .transaction-mobile-total-card {gap:1px;}
+ .orders-table .transaction-mobile-summary-box {min-height:160px;}
+ .orders-table .transaction-mobile-total-card > strong {margin-bottom:2px;}
+}
+@layer nc-actions {
+ @media(max-width:1023px){
+  html[data-theme] .app-shell :is(.orders-table,.transaction-table) :is(button.payment-shortcut,button.payment-settled,button.payment-draft,button.payment-deleted,button.payment-cancelled) {height:40px!important;min-height:40px!important;border-radius:9px!important;}
+  html[data-theme] .app-shell :is(.orders-table,.transaction-table) .transaction-menu-trigger {width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;flex-basis:40px!important;border-radius:9px!important;}
+  html[data-theme] .app-shell .transaction-table button.payment-draft:disabled {background:#b45309!important;color:#fff!important;border-color:#b45309!important;opacity:1!important;cursor:default;}
+  html[data-theme] .app-shell :is(.transaction-table,.orders-table) :is(button.payment-deleted,button.payment-cancelled):disabled {background:#b91c1c!important;color:#fff!important;border-color:#b91c1c!important;opacity:1!important;cursor:default;}
+  html[data-theme] .app-shell :is(.orders-table,.transaction-table) button.payment-settled:disabled {background:#15803d!important;color:#fff!important;border-color:#15803d!important;opacity:1!important;}
+  html[data-theme] .app-shell :is(.orders-table,.invoice-card-payments .transaction-table,.receivable-invoices .transaction-table) button.payment-shortcut {background:var(--nc-action)!important;color:var(--nc-on-action)!important;border-color:var(--nc-action)!important;}
+  html[data-theme] .app-shell .invoice-card-payments .transaction-menu-trigger {background:var(--nc-neutral-bg)!important;color:var(--nc-neutral-ink)!important;border:1px solid var(--nc-neutral-border)!important;border-radius:8px;}
+ }
+ html[data-theme] .app-shell .orders-table .order-payment-button {background:var(--action-payment,#15803d)!important;color:var(--action-payment-ink,#fff)!important;border-color:var(--action-payment,#15803d)!important;}
+ html[data-theme] .app-shell .orders-table .order-progress-button {background:var(--nc-action)!important;color:var(--nc-on-action)!important;border-color:var(--nc-action)!important;}
+ html[data-theme] .app-shell .orders-table :is(.order-detail-button,.order-more .transaction-menu-trigger,.order-pin-button) {background:var(--nc-neutral-bg)!important;color:var(--nc-neutral-ink)!important;border:1px solid var(--nc-neutral-border)!important;}
+ html[data-theme] .orders-action-menu button {background:var(--nc-neutral-bg)!important;color:var(--nc-neutral-ink)!important;border-radius:7px;}
+ html[data-theme] .orders-action-menu button.danger {background:var(--nc-danger-bg)!important;color:var(--nc-danger-ink)!important;}
+ html[data-theme] .orders-action-menu button[data-action="save"] {background:var(--nc-action)!important;color:var(--nc-on-action)!important;}
+ html[data-theme] .order-status-dialog :is(button[data-action="neutral"],.choice-select-trigger) {background:var(--nc-neutral-bg)!important;color:var(--nc-neutral-ink)!important;border:1px solid var(--nc-neutral-border)!important;}
+ html[data-theme] .app-shell .orders-table :is(.order-payment-button,.order-progress-button):hover:not(:disabled) {filter:brightness(.92);}
+ html[data-theme] .app-shell .orders-table :is(.order-payment-button,.order-progress-button):active:not(:disabled) {filter:brightness(.85);}
+ html[data-theme] .app-shell .orders-table :is(.order-progress-button,.order-detail-button,.order-pin-button):disabled {background:var(--nc-neutral-bg)!important;color:var(--nc-text-muted)!important;opacity:.6;}
+}

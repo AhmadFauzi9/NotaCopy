@@ -16,8 +16,12 @@ html[data-theme] .app-shell main .order-status-filters.transaction-reference-tab
  white-space:nowrap;scroll-snap-align:start;cursor:pointer;
 }
 .app-shell .transaction-reference-tabs > button[data-transaction-filter] > svg {width:23px;height:23px;}
-.transaction-reference-tabs > button[data-transaction-filter="Belum lunas"] > svg {color:#d9a633;}
+.transaction-reference-tabs > button[data-transaction-filter="Semua"] > svg {color:#60a5fa;}
+.transaction-reference-tabs > button[data-transaction-filter="Piutang"] > svg {color:#a78bfa;}
+.transaction-reference-tabs > button[data-transaction-filter="Belum lunas"] > svg {color:#fb923c;}
 .transaction-reference-tabs > button[data-transaction-filter="Lunas"] > svg {color:#4cb98b;}
+.transaction-reference-tabs > button[data-transaction-filter="Draft"] > svg {color:#d9a633;}
+.transaction-reference-tabs > button[data-transaction-filter="Sampah"] > svg,
 .transaction-reference-tabs > button[data-transaction-filter="Tempat Sampah"] > svg {color:#dc7777;}
 html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter]:hover {
  background:var(--nc-surface-hover,#f1f5f9)!important;color:var(--nc-text,#1e293b)!important;
@@ -26,16 +30,28 @@ html[data-theme] .app-shell main .order-status-filters.transaction-reference-tab
  background:#2563eb!important;color:#fff!important;border-color:#3974f0!important;
  box-shadow:0 2px 8px #2563eb30!important;
 }
+html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter="Piutang"][aria-selected="true"] {
+ background:#6d28d9!important;border-color:#6d28d9!important;box-shadow:0 2px 8px #6d28d930!important;
+}
+html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter="Lunas"][aria-selected="true"] {
+ background:#15803d!important;border-color:#15803d!important;box-shadow:0 2px 8px #15803d30!important;
+}
+html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter="Draft"][aria-selected="true"] {
+ background:#b45309!important;border-color:#b45309!important;box-shadow:0 2px 8px #b4530930!important;
+}
+html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button:is([data-transaction-filter="Sampah"],[data-transaction-filter="Tempat Sampah"])[aria-selected="true"] {
+ background:#b91c1c!important;border-color:#b91c1c!important;box-shadow:0 2px 8px #b91c1c30!important;
+}
 .app-shell .transaction-reference-tabs > button[aria-selected="true"] > svg {color:#fff;}
 .app-shell .transaction-reference-tabs > button:focus-visible {outline:3px solid #60a5fa;outline-offset:2px;}
 @media(min-width:1024px){
- .app-shell .order-status-filters.transaction-reference-tabs {max-width:540px;grid-auto-columns:minmax(0,1fr);gap:6px;padding:5px;margin-bottom:14px;}
- html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter] {min-height:52px;padding:5px 4px;gap:2px;font-size:11px;line-height:15px;}
- .app-shell .transaction-reference-tabs > button[data-transaction-filter] > svg {width:19px;height:19px;}
+ .app-shell .order-status-filters.transaction-reference-tabs {max-width:440px;grid-auto-columns:minmax(0,1fr);gap:5px;padding:4px;border-radius:12px;margin-bottom:12px;}
+ html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter] {min-height:42px;padding:4px 6px;gap:2px;border-radius:9px;font-size:11px;line-height:14px;}
+ .app-shell .transaction-reference-tabs > button[data-transaction-filter] > svg {width:16px;height:16px;}
 }
 @media(max-width:767px){
- .app-shell .order-status-filters.transaction-reference-tabs {grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;overflow:visible;scroll-snap-type:none;}
- html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter] {min-height:54px;padding:5px 0;font-size:clamp(8px,2.5vw,11px);line-height:14px;letter-spacing:-.15px;}
+ .app-shell .order-status-filters.transaction-reference-tabs {grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;overflow:visible;scroll-snap-type:none;}
+ html[data-theme] .app-shell main .order-status-filters.transaction-reference-tabs > button[data-transaction-filter] {min-height:54px;padding:5px 0;font-size:clamp(8px,2.55vw,11px);line-height:14px;letter-spacing:-.15px;}
  .app-shell .transaction-reference-tabs > button[data-transaction-filter] > svg {width:19px;height:19px;}
 }
 @layer nc-actions {

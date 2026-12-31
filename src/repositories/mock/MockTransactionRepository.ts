@@ -15,6 +15,7 @@ export class MockTransactionRepository implements TransactionRepository {
   constructor(numbering?:()=>AppPreferences,clock:()=>Date=()=>new Date()){this.numbering=numbering;this.clock=clock}
 
   private readonly customerList: Customer[] = [
+    {id:'cus-budi-demo',name:'Budi Santoso (demo)',kind:'Pelanggan',active:true},
     { id: 'cus-school-demo', name: 'SD Contoh', kind: 'Sekolah', active: true },
     { id: 'cus-office-demo', name: 'Kantor Contoh', kind: 'Kantor', active: true },
     { id: 'cus-inst-demo', name: 'Instansi Contoh', kind: 'Instansi', active: true },

@@ -1,5 +1,12 @@
 > **Keputusan warna terbaru (30 Desember 2026):** atas permintaan pemilik produk, pewarnaan ulang V3 dibatalkan. Warna kembali mengikuti tema Antigravity sebelum V3. Pilihan tindakan, ikon, layout, target sentuh dan dialog pembayaran bersama tetap dipertahankan. Ketentuan palet `--act-*`, larangan transparan global dan hasil audit palet V3 di bawah merupakan riwayat, bukan syarat warna aktif. Lihat [pengembalian warna](PENGEMBALIAN_WARNA_QA_0_1_9.md).
 
+> **Paket QA terbaru:** gunakan [laporan build dan uji](LAPORAN_BUILD_DAN_UJI_QA_0_1_9.md), [panduan perangkat langkah demi langkah](PANDUAN_UJI_PERANGKAT_QA_0_1_9.md), dan [catatan rilis](RILIS_QA_0_1_9.md). Bagian tahap web atau larangan build di bawah adalah catatan historis sebelum izin build terbaru; jangan memakai hasil perangkat versi lama sebagai PASS paket baru.
+
+
+> **Ringkasan terkini setelah seluruh revisi dan push af66bbe:** baca [Laporan pengembangan dan sisa uji](LAPORAN_PENGEMBANGAN_DAN_SISA_UJI_2026_12_30.md). Angka/penerimaan di bawah adalah catatan tahap V3; yang terbaru451Vitest/60file dan source sudah dipush. Paket EXE/APK UI terbaru tetap belum dibuat. Daftar manual aktif sudah diringkas menjadi24skenario integrasi perangkat +4tugas pengembang; tes PASS tidak perlu diulang pengguna.
+
+> **Penyempurnaan Piutang terbaru:** baca [laporan pelanggan-only](PIUTANG_PELANGGAN_QA_0_1_9.md). Piutang hanya pelanggan, komponen/dialog existing, demo Budi tiga nota bersisaRp150.000. Hasil terkini491Vitest/64file, Rust74PASS/1ignored; typecheck/lint/frontend build PASS. EXE/APK tidak dibuat. Laporan pengelompokan Pelanggan/Nota di bawah bersifat historis; hasil perangkat lama tidak disalin menjadi PASS revisi ini.
+
 # Laporan perkembangan NotaCopy QA 0.1.9 — V3
 
 **Status: implementasi source dan pengujian otomatis selesai; siap ditinjau melalui web. Belum diterima pemilik produk. Tidak membangun EXE/APK dan tidak push GitHub.**

@@ -1,0 +1,12 @@
+import{chromium}from'playwright'
+import{writeFile}from'node:fs/promises'
+import assert from'node:assert/strict'
+const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true}),results=[]
+try{for(const width of[399,1440]){
+ const p=await b.newPage({viewport:{width,height:1000}});await p.goto('http://localhost:5173/artifacts/initial-catalog/fixture.html');await p.getByRole('heading',{name:'Isi harga layanan terlebih dahulu',exact:true}).waitFor();assert.ok((await p.getByRole('status').last().innerText()).includes('9 layanan'));await p.screenshot({path:`artifacts/initial-catalog/all-pending-${width}.png`});await p.getByRole('link',{name:'Isi harga layanan',exact:true}).click()
+ const single=p.getByRole('spinbutton',{name:'Tarif satu sisi atau dasar',exact:true}),duplex=p.getByRole('spinbutton',{name:'Tarif dua sisi dasar',exact:true});await single.fill('999');await p.getByRole('button',{name:'Batal',exact:true}).click();await p.getByRole('button',{name:'Buang perubahan',exact:true}).click();assert.equal(await single.inputValue(),'');assert.equal((await p.evaluate(()=>window.__initialCatalogQA.list().services[0].initialPriceFields)).length,2)
+ const services=await p.evaluate(()=>window.__initialCatalogQA.list().services)
+ for(const s of services){await p.locator('.service-list-row').filter({has:p.getByText(s.name,{exact:true})}).click();assert.equal(await single.inputValue(),'');await single.fill(s.code==='SC-DOC'?'0':'250');if(s.kind!=='unit'){assert.equal(await duplex.inputValue(),'');await duplex.fill('400')}}
+ await p.getByRole('button',{name:'Simpan perubahan',exact:true}).click();await p.waitForFunction(()=>window.__initialCatalogQA.list().services.every(s=>s.initialPriceFields.length===0));await p.getByRole('link',{name:/Buat Nota/}).first().click();await p.locator('.invoice-composer').waitFor();assert.equal(await p.getByRole('heading',{name:'Isi harga layanan terlebih dahulu',exact:true}).count(),0);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+ results.push({width,result:'PASS9active, discard keeps prices empty, fill9services including explicit zero, save then invoice allowed'});await p.close()
+}await writeFile('artifacts/initial-catalog/full-results.json',JSON.stringify(results,null,2));console.log('PASS 2 full first-install setup flows')}finally{await b.close()}

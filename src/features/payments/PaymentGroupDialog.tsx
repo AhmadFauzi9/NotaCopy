@@ -23,22 +23,22 @@ export function PaymentGroupDialog({group,mode,onClose,onDetail,onAdd,onCancel,r
      </div>
      <button data-action="neutral" type="button" className="icon-button !w-8 !h-8 rounded-full text-slate-400 hover:text-slate-600 shrink-0" aria-label="Tutup panel pembayaran" onClick={onClose}><X size={18}/></button>
     </header>
-    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 grid gap-3">
+    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 grid gap-2">
      {rows.map(t=>(
-      <article className="rounded-xl border border-slate-200 bg-white p-3.5 grid gap-3" key={t.id} data-payment-transaction-id={t.id}>
-       <header className="flex items-start justify-between gap-2">
-        <div>
-         <strong className="block text-sm font-bold text-[#1e3a5f]">{t.id}</strong>
+      <article className="rounded-xl border border-slate-200 bg-white p-2.5 grid gap-2" key={t.id} data-payment-transaction-id={t.id}>
+       <header className="flex items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2 flex-wrap min-w-0">
+         <strong className="text-sm font-bold text-[#1e3a5f]">{t.id}</strong>
          <small className="text-xs text-slate-500">{new Date(t.date).toLocaleDateString('id-ID')}</small>
         </div>
         <div className="inline-actions">{t.status==='Dibatalkan'&&<StatusBadge label="Dibatalkan" kind="order"/>}<StatusBadge label={paymentStatus(t)} kind="payment"/></div>
        </header>
-       <dl className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs">
-        <div><dt className="text-slate-500">Total</dt><dd className="mt-0.5 font-bold text-slate-900 tabular-nums">{rupiah(total(t))}</dd></div>
-        <div><dt className="text-slate-500">Dibayar</dt><dd className="mt-0.5 font-bold text-slate-900 tabular-nums">{rupiah(paid(t))}</dd></div>
-        <div><dt className="text-slate-500">Sisa</dt><dd className="mt-0.5 font-bold text-slate-900 tabular-nums">{t.status==='Dibatalkan'?'—':rupiah(debt(t))}</dd></div>
+       <dl className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs">
+        <div><dt className="text-slate-500">Total</dt><dd className="font-bold text-slate-900 tabular-nums">{rupiah(total(t))}</dd></div>
+        <div><dt className="text-slate-500">Dibayar</dt><dd className="font-bold text-slate-900 tabular-nums">{rupiah(paid(t))}</dd></div>
+        <div><dt className="text-slate-500">Sisa</dt><dd className={`tabular-nums ${t.status!=='Dibatalkan'&&debt(t)>0?'font-extrabold text-orange-600 is-debt':'font-bold text-slate-900'}`}>{t.status==='Dibatalkan'?'—':rupiah(debt(t))}</dd></div>
        </dl>
-       {mode==='bills'?<div className="flex flex-wrap gap-2">{!readOnly&&isFinancialTransaction(t)&&debt(t)>0&&<Button onClick={()=>onAdd(t)}><Wallet size={16}/>Bayar</Button>}<Button variant="outline" onClick={()=>onDetail(t)}><FileText size={16}/>Detail</Button></div>:mode==='pay'?<Button className="w-full" onClick={()=>onAdd(t)}><Wallet size={16}/>Catat pembayaran</Button>:mode==='detail'?<Button variant="outline" className="w-full" onClick={()=>onDetail(t)}><FileText size={16}/>Lihat detail</Button>:(
+       {mode==='bills'?<div className="payment-dialog-bill-actions flex flex-wrap gap-2">{!readOnly&&isFinancialTransaction(t)&&debt(t)>0&&<Button onClick={()=>onAdd(t)}><Wallet size={15}/>Bayar</Button>}<Button variant="outline" onClick={()=>onDetail(t)}><FileText size={15}/>Detail</Button></div>:mode==='pay'?<Button className="w-full" onClick={()=>onAdd(t)}><Wallet size={16}/>Catat pembayaran</Button>:mode==='detail'?<Button variant="outline" className="w-full" onClick={()=>onDetail(t)}><FileText size={16}/>Lihat detail</Button>:(
         <div className="grid gap-2">
          {t.payments.filter(p=>mode!=='cancel'||!p.cancelled).map(p=>(
           <div key={p.id} className={`rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2.5 flex items-center justify-between gap-3 ${p.cancelled?'opacity-70':''}`}>

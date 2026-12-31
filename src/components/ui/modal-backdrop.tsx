@@ -1,3 +1,4 @@
+import {useActionSurfaces} from './action-surfaces-context'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { useRef,useLayoutEffect, type ComponentProps, type PointerEvent, type MouseEvent } from 'react'
 
@@ -21,6 +22,7 @@ function useBackdropTap(onDismiss: () => void) {
 }
 
 export function ModalBackdrop({ onDismiss, ...props }: Omit<ComponentProps<'div'>, 'onClick' | 'onPointerDown' | 'onPointerCancel'> & { onDismiss: () => void }) {
+  const surfaces=useActionSurfaces()
   const events = useBackdropTap(onDismiss)
   const root=useRef<HTMLDivElement>(null),dismiss=useRef(onDismiss)
   useLayoutEffect(()=>{dismiss.current=onDismiss},[onDismiss])
@@ -43,11 +45,12 @@ export function ModalBackdrop({ onDismiss, ...props }: Omit<ComponentProps<'div'
     document.addEventListener('keydown',keyboard)
     return()=>{document.removeEventListener('keydown',keyboard);if(previous?.isConnected)requestAnimationFrame(()=>previous.focus({preventScroll:true}))}
   },[])
-  return <div {...props} ref={root} {...events}/>
+  return <div {...props} className={[props.className,surfaces?'action-surfaces':''].filter(Boolean).join(' ')} ref={root} {...events}/>
 }
 
 /** AlertDialog sengaja menonaktifkan dismiss outside; latarnya memakai jalur Batal. */
 export function DialogBackdrop({ onDismiss, ...props }: ComponentProps<typeof AlertDialog.Overlay> & { onDismiss: () => void }) {
+  const surfaces=useActionSurfaces()
   const events = useBackdropTap(onDismiss)
-  return <AlertDialog.Overlay {...props} {...events}/>
+  return <AlertDialog.Overlay {...props} className={[props.className,surfaces?'action-surfaces':''].filter(Boolean).join(' ')} {...events}/>
 }

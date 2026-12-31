@@ -15,8 +15,11 @@ html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > b
  white-space:nowrap;scroll-snap-align:start;cursor:pointer;
 }
 .app-shell .orders-reference-tabs > button[data-order-filter] > svg {width:23px;height:23px;}
+.orders-reference-tabs > button[data-order-filter="Semua"] > svg {color:#60a5fa;}
+.orders-reference-tabs > button[data-order-filter="Dalam proses"] > svg,
 .orders-reference-tabs > button[data-order-filter="Menunggu"] > svg {color:#d9a633;}
 .orders-reference-tabs > button[data-order-filter="Selesai"] > svg {color:#4cb98b;}
+.orders-reference-tabs > button[data-order-filter="Sudah diambil"] > svg {color:#38bdf8;}
 .orders-reference-tabs > button[data-order-filter="Dibatalkan"] > svg {color:#dc7777;}
 html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > button[data-order-filter]:hover {
  background:var(--nc-surface-hover,#f1f5f9)!important;color:var(--nc-text,#1e293b)!important;
@@ -25,15 +28,27 @@ html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > b
  background:#2563eb!important;color:#fff!important;border-color:#3974f0!important;
  box-shadow:0 2px 8px #2563eb30!important;
 }
+html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > button:is([data-order-filter="Dalam proses"],[data-order-filter="Menunggu"])[aria-pressed="true"] {
+ background:#b45309!important;border-color:#b45309!important;box-shadow:0 2px 8px #b4530930!important;
+}
+html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > button[data-order-filter="Selesai"][aria-pressed="true"] {
+ background:#15803d!important;border-color:#15803d!important;box-shadow:0 2px 8px #15803d30!important;
+}
+html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > button[data-order-filter="Sudah diambil"][aria-pressed="true"] {
+ background:#0369a1!important;border-color:#0369a1!important;box-shadow:0 2px 8px #0369a130!important;
+}
+html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > button[data-order-filter="Dibatalkan"][aria-pressed="true"] {
+ background:#b91c1c!important;border-color:#b91c1c!important;box-shadow:0 2px 8px #b91c1c30!important;
+}
 .app-shell .orders-reference-tabs > button[aria-pressed="true"] > svg {color:#fff;}
 .app-shell .orders-reference-tabs > button:focus-visible {outline:3px solid #60a5fa;outline-offset:2px;}
 @media(min-width:1024px){
- .app-shell .order-status-filters.orders-reference-tabs {max-width:600px;grid-auto-columns:minmax(0,1fr);gap:6px;padding:5px;margin-bottom:14px;}
- html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > button[data-order-filter] {min-height:52px;padding:5px 4px;gap:2px;font-size:11px;line-height:15px;}
- .app-shell .orders-reference-tabs > button[data-order-filter] > svg {width:19px;height:19px;}
+ .app-shell .order-status-filters.orders-reference-tabs {max-width:440px;grid-auto-columns:minmax(0,1fr);gap:5px;padding:4px;border-radius:12px;margin-bottom:12px;}
+ html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > button[data-order-filter] {min-height:42px;padding:4px 6px;gap:2px;border-radius:9px;font-size:11px;line-height:14px;}
+ .app-shell .orders-reference-tabs > button[data-order-filter] > svg {width:16px;height:16px;}
 }
 @media(max-width:767px){
- .app-shell .order-status-filters.orders-reference-tabs {grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;overflow:visible;scroll-snap-type:none;}
+ .app-shell .order-status-filters.orders-reference-tabs {grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;overflow:visible;scroll-snap-type:none;}
  html[data-theme] .app-shell main .order-status-filters.orders-reference-tabs > button[data-order-filter] {min-height:54px;padding:5px 0;font-size:clamp(8px,2.55vw,11px);line-height:14px;letter-spacing:-.15px;}
  .app-shell .orders-reference-tabs > button[data-order-filter] > svg {width:19px;height:19px;}
 }

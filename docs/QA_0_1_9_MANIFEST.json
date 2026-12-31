@@ -1,0 +1,59 @@
+{
+  "createdAt": "2026-12-31T00:27:05.438Z",
+  "qaVersion": "0.1.9",
+  "androidVersionCode": 1011,
+  "sourceBaseCommit": "af66bbeeb28420021a75dae250c6c31b40d49029",
+  "sourceInputs": "source-input-sha256.json",
+  "sourceFilesVerified": 382,
+  "sourceTreeFrozen": true,
+  "sourceCommitNote": "Commit delivery mencatat source ini; sourceBaseCommit adalah parent sebelum delivery.",
+  "frontendAsset": "index-Cyxm1DsZ.js",
+  "frontendCssAsset": "index-BZ6b4ssB.css",
+  "artifacts": {
+    "windows": {
+      "file": "NotaCopy-Drive-QA-0.1.9-Windows-x64-setup.exe",
+      "identifier": "id.notacopy.driveqa",
+      "version": "0.1.9",
+      "architecture": "x64",
+      "authenticode": "NotSigned",
+      "bytes": 4831219,
+      "sha256": "C4817AE941103FE3C46A8CCE98FD61175014259298FC50FDE1F893164E333734"
+    },
+    "android": {
+      "file": "NotaCopy-Drive-QA-0.1.9-Android-arm64-code1011.apk",
+      "identifier": "id.notacopy.app.goal04qa",
+      "version": "0.1.9",
+      "versionCode": 1011,
+      "architecture": "ARM64",
+      "certificateSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A",
+      "bytes": 17142902,
+      "sha256": "AA9C8CB83CAC50D55BA9C20B48FDB04AEB559D9306866A50BE00BEBE53344547"
+    }
+  },
+  "automated": {
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "vitest": "500 PASS/66files",
+    "rust": "74 PASS/1ignored",
+    "frontendBuild": "PASS",
+    "kotlinWorkManager": "3 PASS JVM; runtime Google NOT VERIFIED",
+    "releaseDexConstructor": "PASS",
+    "apkSignature": "PASS existing QA cert",
+    "apkAlignment": "PASS ZIP+ELF16KB",
+    "packagedScheduler": "PASS symbols/JNI/worker; runtime NOT VERIFIED",
+    "historicalStyle": "SKIPPED stale radius8px versus latest9px",
+    "reportPeriod": "8 PASS browser size/theme; 36px buttons and labels contained"
+  },
+  "nativeDevice": {
+    "windows": "NOT VERIFIED for package019",
+    "android": "NOT VERIFIED for code1011",
+    "installedDuringThisDelivery": false
+  },
+  "limits": [
+    "Windows unsigned as previous QA baseline",
+    "No device startup/upgrade/persistence claims based on packaging",
+    "Google runtime background not verified",
+    "Independent work cancellation deferred"
+  ],
+  "sourceSnapshot": "src-tauri/target/qa019-final-r3"
+}

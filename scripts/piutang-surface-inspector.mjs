@@ -1,0 +1,7 @@
+export const inspect=()=>{
+ const ctx=document.createElement('canvas').getContext('2d');const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].map((v,i)=>i===3?v/255:v)}
+ const over=(a,b)=>[...a.slice(0,3).map((v,i)=>v*a[3]+b[i]*(1-a[3])),1]
+ const background=el=>{const chain=[];for(let e=el;e;e=e.parentElement)chain.unshift(e);let bg=[255,255,255,1];for(const e of chain)bg=over(rgba(getComputedStyle(e).backgroundColor),bg);return bg}
+ const lum=c=>c.slice(0,3).map(v=>{const s=v/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0)
+ return [...document.querySelectorAll('.action-surfaces button,.action-surfaces summary,.action-surfaces [role="option"]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(el=>{const style=getComputedStyle(el),own=rgba(style.backgroundColor),bg=background(el),parent=background(el.parentElement),fg=over(rgba(style.color),bg),a=lum(bg),c=lum(fg);return{label:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,90),disabled:el.disabled??false,alpha:own[3],contrast:(Math.max(a,c)+.05)/(Math.min(a,c)+.05),distance:Math.hypot(...bg.slice(0,3).map((v,i)=>v-parent[i])),bg:style.backgroundColor,foreground:style.color,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}})
+}

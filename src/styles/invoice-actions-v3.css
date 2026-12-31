@@ -22,6 +22,15 @@
 @media(max-width:767px){.invoice-information-body{grid-template-columns:minmax(0,1fr);}.invoice-information-paper{max-height:45dvh;flex-shrink:0;}.invoice-information-summary{padding:12px;}.transaction-direct-actions{justify-content:flex-end;}}
 @media(max-width:1023px){.transaction-table td.transaction-actions{position:static!important;top:auto!important;right:auto!important;grid-column:1/-1!important;grid-row:4!important;justify-self:stretch;width:auto!important;padding:8px 0 0!important;}.orders-table .order-status-controls{flex-wrap:wrap!important;}.orders-table .order-status-controls>.order-detail-button{min-width:84px;}.orders-table .order-status-controls>.app-select{flex:1 1 130px!important;}}
 /* HP: tindakan kartu terkumpul pada menu, tanpa baris tombol di bawah. */
+@media(max-width:1023px){
+ html[data-theme] .app-shell .invoice-card-payments .transaction-table tr.transaction-row > td.transaction-actions {position:absolute!important;grid-area:auto!important;top:22px!important;right:22px!important;width:136px!important;padding:0!important;margin:0!important;border:0!important;z-index:2;}
+ html[data-theme] .app-shell .invoice-card-payments .transaction-direct-actions {display:flex!important;flex-wrap:nowrap!important;gap:5px!important;justify-content:flex-end;width:100%!important;}
+ html[data-theme] .app-shell .invoice-card-payments .transaction-direct-actions > :is(.nc-button,.text-amber-500) {display:none!important;}
+ html[data-theme] .app-shell .invoice-card-payments .transaction-direct-actions > :is(.payment-shortcut,.payment-settled,.payment-draft,.payment-deleted,.payment-cancelled) {display:inline-flex!important;flex:1 1 0!important;width:auto!important;min-width:0!important;padding-inline:7px;font-size:12px;}
+ .transaction-table .invoice-desktop-draft {display:none;}
+ html[data-theme] .app-shell .invoice-card-payments .transaction-direct-actions > .payment-shortcut {background:var(--nc-action)!important;color:var(--nc-on-action)!important;border-color:var(--nc-action)!important;}
+ .invoice-card-payments .transaction-table .transaction-mobile-summary-box {min-height:160px;}
+}
 @media(max-width:767px){
  .app-shell .transaction-table tr.transaction-row {position:relative;}
  .app-shell .transaction-table tr.transaction-row > td.transaction-actions {

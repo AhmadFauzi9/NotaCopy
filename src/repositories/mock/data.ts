@@ -40,5 +40,15 @@ export function createDemo(now = new Date()): Transaction[] {
     { id: 'NC-001025', customer: 'Danu (demo)', date: date(1), items: [{ name: 'Laminasi A4', quantity: 10, price: 5000 }], discount: 0, status: 'Menunggu', payments: [{ id: 'P3', amount: 20000, date: date(0), method: 'Tunai' }] },
     { id: 'NC-001024', customer: 'Eka (demo)', date: date(4), items: [{ name: 'Scan dokumen', quantity: 25, price: 1000 }], discount: 0, status: 'Sudah diambil', payments: [{ id: 'P4', amount: 25000, date: date(4), method: 'Tunai' }] },
     { id: 'NC-001023', customer: 'Fajar (demo)', date: date(8), items: [{ name: 'Print warna A4', quantity: 10, price: 2500 }], discount: 0, status: 'Dibatalkan', payments: [{ id: 'P5', amount: 25000, date: date(8), method: 'Tunai', cancelled: true }] },
+    ...createBudiDemo(date),
   ]
+}
+
+/** Fixture demo saja; tidak pernah dipanggil adapter transaksi native. */
+function createBudiDemo(date:(days:number,hour?:number)=>string):Transaction[]{
+ return [
+  {id:'NC-001029',name:'Fotokopi A4',quantity:100,price:500,amount:0,status:'Dalam proses' as const},
+  {id:'NC-001030',name:'Print warna A4',quantity:40,price:2500,amount:25000,status:'Dalam proses' as const},
+  {id:'NC-001031',name:'Jilid spiral',quantity:5,price:10000,amount:25000,status:'Selesai' as const},
+ ].map((t,index)=>({id:t.id,customerId:'cus-budi-demo',customer:'Budi Santoso (demo)',date:date(0,7+index),items:[{name:t.name,quantity:t.quantity,price:t.price}],discount:0,status:t.status,payments:t.amount?[{id:'budi-payment-'+t.id,amount:t.amount,date:date(0,7+index),method:'Tunai' as const}]:[],history:[{id:'budi-created-'+t.id,type:'dibuat' as const,date:date(0,7+index),description:'Nota demo dibuat'},...(t.amount?[{id:'budi-paid-'+t.id,type:'pembayaran' as const,date:date(0,7+index),description:'Pembayaran demo Rp25.000'}]:[])]}))
 }

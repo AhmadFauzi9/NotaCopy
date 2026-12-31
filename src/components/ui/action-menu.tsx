@@ -1,3 +1,4 @@
+import {useActionSurfaces} from './action-surfaces-context'
 import {useBackLayer} from './useBackLayer'
 import {actionIntent,type ActionIntent} from './action-intent'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -5,7 +6,8 @@ import { createPortal } from 'react-dom'
 import { EllipsisVertical } from 'lucide-react'
 
 export interface ActionMenuItem { label: string; icon: ReactNode; action: () => void; intent?:ActionIntent; danger?: boolean; separator?: boolean }
-export function ActionMenu({ label, items }: { label: string; items: ActionMenuItem[] }) {
+export function ActionMenu({ label, items, menuClassName='' }: { label: string; items: ActionMenuItem[]; menuClassName?:string }) {
+  const surfaces=useActionSurfaces()
   const [open, setOpen] = useState(false)
   useBackLayer(open,()=>setOpen(false))
   const trigger = useRef<HTMLButtonElement>(null)
@@ -66,7 +68,7 @@ export function ActionMenu({ label, items }: { label: string; items: ActionMenuI
     }
   }, [open])
   return <><button data-action="neutral" type="button" ref={trigger} className="transaction-menu-trigger" aria-label={label} title="Tindakan nota" aria-haspopup="menu" aria-expanded={open} onClick={e => { e.stopPropagation(); setOpen(!open) }}><EllipsisVertical size={20}/></button>
-    {open && createPortal(<div ref={panel} className="app-action-menu" role="menu" aria-label="Tindakan nota" onClick={e => e.stopPropagation()} onKeyDown={e => {
+    {open && createPortal(<div ref={panel} className={`app-action-menu ${surfaces?'action-surfaces':''} ${menuClassName}`} role="menu" aria-label="Tindakan nota" onClick={e => e.stopPropagation()} onKeyDown={e => {
       const buttons = [...(panel.current?.querySelectorAll<HTMLButtonElement>('[role=menuitem]') ?? [])]
       const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
       if (['ArrowDown','ArrowUp','Home','End'].includes(e.key)) {

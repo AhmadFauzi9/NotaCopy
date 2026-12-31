@@ -7,7 +7,7 @@ import { AppSelect } from '../../components/ui/app-select'
 import type { ReactNode } from 'react'
 import { useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { FileText, History, Search, Users, Wallet, XCircle } from 'lucide-react'
+import { FileText, History, Search, Wallet, XCircle } from 'lucide-react'
 import { MetricCard } from '../../components/ui/metric-card'
 import { ActionMenu, type ActionMenuItem } from '../../components/ui/action-menu'
 import { Pagination } from '../../components/ui/pagination'
@@ -18,17 +18,19 @@ import { debt, paid, paymentStatus, total } from '../../domain/calculations'
 import { isFinancialTransaction } from '../../domain/transactionLifecycle'
 import type { Payment, Transaction } from '../../domain/models'
 import { rupiah } from '../../lib/format'
-import { groupPaymentTransactions, paymentGroupTotal, type PaymentGroup } from './paymentGroups'
+import { groupPaymentTransactions, type PaymentGroup } from './paymentGroups'
 import { PaymentGroupDialog, type PaymentPanelMode } from './PaymentGroupDialog'
+import {defaultReceivableFilters,selectReceivableTransactions,receivableScopeTotals} from './receivableView'
 
-export function PaymentsPage({ afterHeading, transactionId, onClose, initialMode='history' }: { afterHeading?: ReactNode; transactionId?:string; onClose?:()=>void; initialMode?:'history'|'pay' } = {}) {
+export function PaymentsPage({ afterHeading, transactionId, onClose, initialMode='history' }: {afterHeading?: ReactNode; transactionId?:string; onClose?:()=>void; initialMode?:'history'|'pay' } = {}) {
  const { transactions, customers, cancelPayment:commitCancellation, error, reportError } = useDemo()
  const location=useLocation()
  const requestedId=transactionId??(location.state as {transactionId?:string}|null)?.transactionId
  const groups=useMemo(()=>groupPaymentTransactions(transactions,customers,requestedId),[transactions,customers,requestedId])
  const [search,setSearch]=useState(requestedId??'')
- const [view,setView]=useState<'unpaid'|'all'>(requestedId?'all':'unpaid')
  const [page,setPage]=useState(1)
+ const visibleTransactions=useMemo(()=>selectReceivableTransactions(groups.flatMap(g=>g.transactions),customers,{...defaultReceivableFilters,search}),[groups,customers,search])
+ const displayedGroups=useMemo(()=>groupPaymentTransactions(visibleTransactions,customers),[visibleTransactions,customers])
  const [panel,setPanel]=useState<{key:string;mode:PaymentPanelMode}|null>(()=>{
   const group=requestedId?groups.find(g=>g.transactions.some(t=>t.id===requestedId)):undefined
   return group&&initialMode!=='pay'?{key:group.key,mode:'history'}:null
@@ -49,9 +51,9 @@ export function PaymentsPage({ afterHeading, transactionId, onClose, initialMode
  const detail=transactions.find(t=>t.id===detailId)
  const cancelTransaction=transactions.find(t=>t.id===cancelIds?.transactionId)
  const cancelPaymentRecord=cancelTransaction?.payments.find(p=>p.id===cancelIds?.paymentId)
- const selectedGroup=groups.find(g=>g.key===panel?.key)
+ const selectedGroup=(panel?.mode==='history'||panel?.mode==='cancel'||readOnly?groups:displayedGroups).find(g=>g.key===panel?.key)
  const query=search.trim().toLocaleLowerCase('id-ID')
- const filtered=groups.filter(g=>(view==='all'||g.amount>0)&&(!query||g.name.toLocaleLowerCase('id-ID').includes(query)||g.transactions.some(t=>(t.id+' '+(t.customer??'')).toLocaleLowerCase('id-ID').includes(query))))
+ const filtered=displayedGroups
  const paged=paginateItems(filtered,page)
  const outstanding=groups.reduce((sum,g)=>sum+g.amount,0)
  const unpaidCount=groups.reduce((sum,g)=>sum+g.invoiceCount,0)
@@ -70,7 +72,7 @@ export function PaymentsPage({ afterHeading, transactionId, onClose, initialMode
  }
  const menuItems=(g:PaymentGroup):ActionMenuItem[]=>[
   {label:'Lihat detail',icon:<FileText size={16}/>,action:()=>openPanel(g,'detail')},
-  ...(g.invoiceCount>0?[{label:'Catat pembayaran',icon:<Wallet size={16}/>,action:()=>openPanel(g,'pay')}]:[]),
+  ...(g.invoiceCount>1?[{label:'Catat pembayaran',icon:<Wallet size={16}/>,action:()=>openPanel(g,'pay')}]:[]),
   {label:'Riwayat pembayaran',icon:<History size={16}/>,action:()=>openPanel(g,'history')},
   ...(g.transactions.some(t=>t.payments.some(p=>!p.cancelled))?[{label:'Batalkan pembayaran',icon:<XCircle size={16}/>,action:()=>openPanel(g,'cancel'),danger:true,separator:true}]:[]),
  ]
@@ -87,22 +89,23 @@ export function PaymentsPage({ afterHeading, transactionId, onClose, initialMode
  const Container=onClose?'div':'main'
  return <Container className={onClose?undefined:'page-content payments-page'}>
   {!onClose&&<>
-  <div className="page-heading"><div><div className="eyebrow">KEUANGAN TRANSAKSI</div><h1>Pembayaran &amp; Piutang</h1><p>Catat pembayaran &amp; pantau sisa tagihan.</p></div></div>
+  <div className="page-heading"><div><div className="eyebrow">KEUANGAN TRANSAKSI</div><h1>Piutang</h1><p>Kelola tagihan dan pembayaran pelanggan.</p></div></div>
   {afterHeading}
   {error&&!target&&!cancelIds&&<p className="form-error" role="alert">{error}</p>}
   <div className="payments-summary"><MetricCard label="Total piutang" value={rupiah(outstanding)} icon="debt" tone="orange" caption="Sisa tagihan seluruh nota"/><MetricCard label="Nota belum lunas" value={unpaidCount} icon="receipt" tone="blue" caption="Menunggu pelunasan pelanggan"/><MetricCard label="Pembayaran diterima" value={rupiah(receivedTotal)} icon="payment" tone="green" caption="Total pembayaran masuk"/><MetricCard label="Nota lunas" value={paidCount} icon="check" tone="violet" caption="Tagihan sudah terbayar"/></div>
-  <section className="panel payments-panel" aria-labelledby="receivables-heading">
-   <div className="panel-heading"><div><h2 id="receivables-heading"><Users size={18} aria-hidden="true"/>Rekap piutang</h2><p>Pilih Lihat tagihan untuk membuka nota dan pembayaran pelanggan.</p></div><span className="count-badge">{filtered.length} rekap</span></div>
-   <div className="payments-search payments-recap-search"><label className="field"><span>Cari pelanggan atau nomor nota</span><div className="service-search-control"><Search size={17} aria-hidden="true"/><input placeholder="Nama pelanggan atau nomor nota" value={search} onChange={e=>setSearch(e.target.value)}/></div></label><label className="field"><span>Tampilkan</span><AppSelect aria-label="Tampilkan" value={view} onChange={e=>setView(e.target.value as typeof view)}><option value="unpaid">Belum lunas</option><option value="all">Semua nota dan riwayat</option></AppSelect></label></div>
-   {filtered.length?<div className="table-scroll"><table className="record-table receivables-table"><thead><tr><th>Pelanggan / nota</th><th>Nota belum lunas</th><th>Total harga</th><th>Sisa tagihan</th><th>Aksi</th></tr></thead><tbody>{paged.items.map(g=><tr className="receivable-card" key={g.key} data-receivable-key={g.key}>
-    <td className="transaction-identity"><h3>{g.name}</h3><small>{g.transactions.length} nota dalam riwayat<span className="receivable-unpaid-inline"> · {g.invoiceCount} belum lunas</span></small></td>
-    <td data-label="Nota belum lunas" className="receivable-unpaid-column">{g.invoiceCount} nota</td><td data-label="Total harga" className="transaction-money receivable-total-column" data-receivable-total title="Total nilai nota aktif pelanggan, termasuk yang sudah lunas">{rupiah(paymentGroupTotal(g))}</td><td data-label="Sisa tagihan" className="transaction-money" data-receivable-amount>{rupiah(g.amount)}</td>
-    <td className="receivable-actions"><Button variant="outline" className="whitespace-nowrap" onClick={()=>setPanel({key:g.key,mode:'bills'})}>Lihat tagihan</Button><ActionMenu label={'Tindakan piutang '+g.name} items={menuItems(g)}/></td>
-   </tr>)}</tbody></table></div>:<div className="empty-state"><Wallet size={28} aria-hidden="true"/><h3>{query?'Rekap tidak ditemukan':view==='unpaid'?'Tidak ada piutang':'Belum ada nota'}</h3><p>{query?'Coba nama pelanggan atau nomor nota lain.':view==='unpaid'?'Pilih Semua nota dan riwayat untuk melihat pembayaran sebelumnya.':'Nota akan muncul setelah disimpan.'}</p></div>}
-   <Pagination page={paged.page} totalItems={filtered.length} onPageChange={setPage} itemLabel="rekap"/>
+  <section className="panel payments-panel piutang-workspace" aria-label="Daftar piutang">
+   <div className="piutang-controls"><div className="payments-search payments-recap-search"><div className="piutang-search-row"><label className="field"><span>Cari pelanggan / nota</span><div className="service-search-control"><Search size={17} aria-hidden="true"/><input aria-label="Cari pelanggan atau nomor nota" placeholder="Cari nama / nomor nota..." value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/></div></label><small className="piutang-result-count">{filtered.length} Pelanggan</small></div>
+   </div>
+   </div>
+   {filtered.length?<div className="table-scroll"><table className="record-table receivables-table"><thead><tr><th>Pelanggan / nota</th><th>Nota belum lunas</th><th>Total nilai nota</th><th>Sudah dibayar</th><th>Sisa tagihan</th><th>Aksi</th></tr></thead><tbody>{paged.items.map((g,index)=>{const rowNumber=paged.startIndex+index+1,amounts=receivableScopeTotals(g.transactions),suffix=g.key.startsWith('nota:')&&g.transactions.length===1?` (${g.transactions[0]!.id})`:'',displayName=suffix&&g.name.endsWith(suffix)?g.name.slice(0,-suffix.length):g.name;return <tr className="receivable-card" key={g.key} data-receivable-key={g.key}>
+    <td className="transaction-identity"><div className="receivable-identity-top"><span className="invoice-identity-heading"><span className="invoice-row-number" aria-label={`Urutan ${rowNumber}`}>#{rowNumber}</span><h3><span>{displayName}</span>{suffix&&<span className="receivable-note-number">{suffix}</span>}</h3></span><small className="receivable-desktop-sub">{g.transactions.length} nota sesuai filter<span className="receivable-unpaid-inline"> &middot; {g.invoiceCount} belum lunas</span></small><small className="receivable-mobile-sub">{g.transactions.length===1&&suffix?g.transactions[0]!.id:`${g.transactions.length} nota · ${g.invoiceCount} belum lunas`}</small></div><div className="receivable-mobile-amounts" aria-hidden="true"><span className="receivable-mobile-total">Total: <strong>{rupiah(amounts.total)}</strong></span><span className="receivable-mobile-paid">Dibayar: <strong>{rupiah(amounts.paid)}</strong></span></div></td>
+    <td data-label="Nota belum lunas" className="receivable-unpaid-column">{g.invoiceCount} nota</td><td data-label="Total nilai nota" className="transaction-money receivable-total-column" data-receivable-total>{rupiah(amounts.total)}</td><td data-label="Sudah dibayar" className="transaction-money receivable-paid-column">{rupiah(amounts.paid)}</td><td data-label="Sisa tagihan" className="transaction-money" data-receivable-amount>{rupiah(g.amount)}</td>
+    <td className="receivable-actions"><div className="receivable-action-row">{g.invoiceCount===1&&<Button intent="payment" emphasis="primary" className="receivable-pay-button" onClick={()=>openPanel(g,'pay')}><Wallet size={15}/>Bayar</Button>}{g.invoiceCount!==1&&<Button variant="outline" intent="information" aria-label="Lihat tagihan" className={g.invoiceCount===1?'receivable-view-desktop-only whitespace-nowrap':'whitespace-nowrap'} onClick={()=>setPanel({key:g.key,mode:'bills'})}><FileText size={15}/><span className="receivable-view-full">Tagihan</span><span className="receivable-view-short" aria-hidden="true">Tagihan</span></Button>}<ActionMenu label={'Tindakan piutang '+g.name} items={menuItems(g)}/></div><div className="receivable-mobile-remaining" aria-hidden="true"><span>Sisa tagihan:</span><strong>{rupiah(g.amount)}</strong></div></td>
+   </tr>})}</tbody></table></div>:<div className="empty-state"><Wallet size={28} aria-hidden="true"/><h3>{query?'Rekap tidak ditemukan':'Tidak ada piutang'}</h3><p>{query?'Coba nama pelanggan atau nomor nota lain.':'Tagihan aktif pelanggan akan muncul di sini.'}</p></div>}
+   {<Pagination page={paged.page} totalItems={filtered.length} onPageChange={setPage} itemLabel="pelanggan"/>}
   </section>
   </>}
-  {selectedGroup&&panel&&!target&&!cancelIds&&!detail&&<PaymentGroupDialog group={selectedGroup} mode={panel.mode} billScope={view} onClose={()=>{setPanel(null);onClose?.()}} onDetail={t=>setDetailId(t.id)} onAdd={openAdd} onCancel={openCancel} readOnly={readOnly}/>}
+  {selectedGroup&&panel&&!target&&!cancelIds&&!detail&&<PaymentGroupDialog group={selectedGroup} mode={panel.mode} billScope="unpaid" onClose={()=>{setPanel(null);onClose?.()}} onDetail={t=>setDetailId(t.id)} onAdd={openAdd} onCancel={openCancel} readOnly={readOnly}/>}
   {detail&&<InvoiceDetailDialog transactionId={detail.id} onClose={()=>setDetailId(null)}/>}
   {target&&<PaymentDialog key={target.id} transactionId={target.id} onClose={closePayment} onSaved={()=>{setTargetId(null);setPanel(p=>p?{...p,mode:'history'}:null);if(initialMode==='pay')onClose?.()}}/>}
   {cancelTransaction&&cancelPaymentRecord&&<ModalBackdrop className="preview-overlay" onDismiss={()=>{if(!saving.current)setCancelIds(null)}}><section className="w-full max-w-[420px] max-h-[90dvh] rounded-2xl bg-white shadow-2xl overflow-hidden flex flex-col" role="dialog" aria-modal="true" aria-label="Batalkan pembayaran">

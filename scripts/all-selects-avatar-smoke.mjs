@@ -60,7 +60,7 @@ try{
   await choose('Status pesanan','Semua')
   await page.goto('http://127.0.0.1:5233/pembayaran')
   await audit('Rekap piutang')
-  await choose('Tampilkan','Semua nota dan riwayat')
+  await choose('Tampilkan','Semua nota')
   await click(page.locator('.transaction-menu-trigger').first())
   await click(page.getByRole('menuitem',{name:'Catat pembayaran',exact:true}))
   if(await page.getByRole('button',{name:'Catat pembayaran',exact:true}).count())await click(page.getByRole('button',{name:'Catat pembayaran',exact:true}).first())

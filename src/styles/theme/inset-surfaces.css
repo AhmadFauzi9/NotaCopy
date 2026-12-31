@@ -17,15 +17,35 @@ html[data-theme="dark"] :is(
  .order-status-filters,.service-filter-tabs,.workspace-tabs,.segmented-control,.segmented,
  .smart-conversation,
  .bg-slate-50,.bg-slate-50\/70,.bg-slate-50\/60,.bg-slate-100
-):not(.receipt-print-root):not(.receipt-print-root *):not(.badge){
+):not(:where(.receipt-print-root,.receipt-print-root *,.badge)){
  background-color:var(--nc-inset)!important;
 }
 /* Kontrol/tarif di dalam blok hitam tetap dapat dibedakan dari wadahnya. */
-html[data-theme="dark"] .invoice-item-editor :is(.invoice-item-service-selected,.service-paper-value,.price-override-box):not(.receipt-print-root):not(.receipt-print-root *):not(.badge){
+html[data-theme="dark"] .invoice-item-editor :is(.invoice-item-service-selected,.service-paper-value,.price-override-box):not(:where(.receipt-print-root,.receipt-print-root *,.badge)){
  background-color:var(--nc-inset-nested)!important;
 }
 html[data-theme="dark"] .checkout-body .payment-choice label:not(:has(input:checked)):not(.receipt-print-root):not(.receipt-print-root *){
  background-color:var(--nc-inset)!important;
+}
+html[data-theme="dark"] [role="dialog"]:has([data-payment-transaction-id]):not(.receipt-print-root *),
+html[data-theme="dark"] [role="dialog"]:has([data-payment-transaction-id]) > :is(header,footer):not(.receipt-print-root *){
+ background-color:var(--nc-surface-raised)!important;
+}
+html[data-theme="dark"] [role="dialog"] [data-payment-transaction-id]:not(.receipt-print-root *){
+ background-color:var(--nc-surface)!important;
+ border-color:var(--nc-border-strong)!important;
+}
+html[data-theme="dark"] [role="dialog"] [data-payment-transaction-id] > dl:not(.receipt-print-root *){
+ background-color:var(--nc-surface)!important;
+ padding-inline:0!important;
+}
+html[data-theme="dark"] [role="dialog"]:has([data-payment-transaction-id]) > footer .nc-button:not(.receipt-print-root *){
+ background-color:var(--nc-neutral-bg)!important;
+ border-color:var(--nc-border-strong)!important;
+}
+html[data-theme="dark"] [role="dialog"] [data-payment-transaction-id] > div.flex > .nc-button[data-variant="outline"]:not(.receipt-print-root *){
+ background-color:var(--nc-neutral-bg)!important;
+ border-color:var(--nc-border-strong)!important;
 }
 /* .service-volume-heading dan .pricing-preview adalah pembungkus isi kartu
    layanan. Biarkan latarnya mengikuti section-cards.css, bukan blok bersarang. */

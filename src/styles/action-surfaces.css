@@ -1,0 +1,44 @@
+@layer nc-actions {
+/* Token tindakan bersama, opt-in melalui .action-surfaces; bukan palet per halaman. */
+:root {
+ --action-neutral:#cbd5e1;--action-neutral-ink:#24364f;
+ --action-payment:#15803d;--action-payment-ink:#fff;
+ --action-save:#2563eb;--action-save-ink:#fff;
+ --action-document:#dbeafe;--action-document-ink:#1e40af;
+ --action-edit:#fef3c7;--action-edit-ink:#92400e;
+ --action-history:#ede9fe;--action-history-ink:#5b21b6;
+ --action-share:#ccfbf1;--action-share-ink:#115e59;
+ --action-destructive:#fee2e2;--action-destructive-ink:#991b1b;
+ --action-disabled:#d5dce7;--action-disabled-ink:#475569;
+}
+html[data-theme="dark"] {
+ --action-neutral:#475569;--action-neutral-ink:#f8fafc;
+ --action-document:#1e3a8a;--action-document-ink:#dbeafe;
+ --action-edit:#78350f;--action-edit-ink:#fef3c7;
+ --action-history:#4c1d95;--action-history-ink:#ede9fe;
+ --action-share:#134e4a;--action-share-ink:#ccfbf1;
+ --action-destructive:#7f1d1d;--action-destructive-ink:#fee2e2;
+ --action-disabled:#3b475c;--action-disabled-ink:#dbe3ef;
+}
+.action-surfaces {--action-bg:var(--action-neutral);--action-ink:var(--action-neutral-ink);}
+html[data-theme] .action-surfaces.action-surfaces :is(button,summary,[role="option"]):not(.receipt-print-root *),
+html[data-theme] .app-shell main.action-surfaces .transaction-reference-tabs > button[data-action] {
+ background-color:var(--action-bg)!important;color:var(--action-ink)!important;
+ border:1px solid color-mix(in srgb,var(--action-ink) 28%,var(--action-bg))!important;
+}
+html[data-theme] .action-surfaces [data-action="payment"] {--action-bg:var(--action-payment);--action-ink:var(--action-payment-ink);}
+html[data-theme] .action-surfaces [data-action="save"] {--action-bg:var(--action-save);--action-ink:var(--action-save-ink);}
+html[data-theme] .action-surfaces [data-action="document"] {--action-bg:var(--action-document);--action-ink:var(--action-document-ink);}
+html[data-theme] .action-surfaces [data-action="edit"] {--action-bg:var(--action-edit);--action-ink:var(--action-edit-ink);}
+html[data-theme] .action-surfaces [data-action="history"] {--action-bg:var(--action-history);--action-ink:var(--action-history-ink);}
+html[data-theme] .action-surfaces [data-action="share"] {--action-bg:var(--action-share);--action-ink:var(--action-share-ink);}
+html[data-theme] .action-surfaces [data-action="destructive"] {--action-bg:var(--action-destructive);--action-ink:var(--action-destructive-ink);}
+html[data-theme] .action-surfaces :is([aria-pressed="true"],[aria-selected="true"]) {--action-bg:var(--action-save);--action-ink:var(--action-save-ink);}
+html[data-theme] .action-surfaces.action-surfaces :is(button,summary,[role="option"]):hover:not(:disabled) {background-color:color-mix(in srgb,var(--action-bg) 92%,#000)!important;}
+html[data-theme] .action-surfaces.action-surfaces button:active:not(:disabled) {background-color:color-mix(in srgb,var(--action-bg) 85%,#000)!important;}
+html[data-theme] .action-surfaces :is(button,summary,[role="option"]):focus-visible {outline:3px solid var(--nc-focus,#2563eb)!important;outline-offset:3px;}
+html[data-theme] .action-surfaces.action-surfaces button:disabled:not(.receipt-print-root *) {background-color:var(--action-disabled)!important;color:var(--action-disabled-ink)!important;opacity:1!important;cursor:not-allowed;}
+html[data-theme] .action-surfaces button svg {color:inherit!important;}
+html[data-theme] .action-surfaces .invoice-link {border-radius:6px!important;padding:4px 8px!important;}
+
+}

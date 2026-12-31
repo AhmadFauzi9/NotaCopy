@@ -32,6 +32,8 @@ html[data-theme="dark"] .badge :is(strong,small,span):not(.receipt-print-root):n
 html[data-theme="dark"] :is(.transaction-table,.orders-table) .transaction-mobile-summary-box:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-input)!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
 html[data-theme="dark"] :is(.transaction-table,.orders-table) .transaction-mobile-summary-box strong:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-link)!important;}
 html[data-theme="dark"] :is(.transaction-table,.orders-table) .transaction-mobile-total-card>small.is-debt:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-debt-ink)!important;}
+html[data-theme="dark"] .payments-page .receivables-table :is(.receivable-mobile-total,.receivable-mobile-total strong):not(.receipt-print-root *){color:var(--nc-text-strong)!important;}
+html[data-theme="dark"] .payments-page .receivables-table .receivable-mobile-paid strong:not(.receipt-print-root *){color:var(--nc-success-ink)!important;}
 html[data-theme="dark"] :is(.orders-table .customer-name,.transaction-table .customer-name):not(.receipt-print-root):not(.receipt-print-root *),
 html[data-theme="dark"] :is(.orders-table,.transaction-table) td[data-label]:not(.receipt-print-root):not(.receipt-print-root *)::before{color:var(--nc-text-subtle)!important;}
 html[data-theme="dark"] .orders-table td.transaction-actions:not(.receipt-print-root):not(.receipt-print-root *){border-top-color:var(--nc-border)!important;}
@@ -100,5 +102,15 @@ html[data-theme="dark"] .checkout-receipt-card .invoice-grand-total{color:var(--
 html[data-theme="dark"] .checkout-actions::before,html[data-theme="dark"] .checkout-actions::after{background:var(--nc-surface)!important;}
 /* Filter periode laporan memakai warna header tabel pada tema gelap. */
 .report-period-options {background-color:var(--color-slate-100);}
+/* Empat pilihan periode tetap satu baris pada HP, termasuk label terpanjang. */
+@layer nc-actions {
+ html[data-theme] .app-shell .reports-page .report-period-options > button {position:relative;min-height:36px!important;height:36px;padding-block:4px!important;}
+ html[data-theme] .app-shell .reports-page .report-period-options > button::after {content:"";position:absolute;inset:-6px 0;}
+ @media(max-width:639px){
+  html[data-theme] .app-shell .reports-page .report-period-options {display:grid!important;grid-template-columns:1fr .9fr 1.1fr 1.8fr;gap:2px!important;min-width:0;}
+  html[data-theme] .app-shell .reports-page .report-period-options > button {min-width:0!important;width:100%;padding-inline:4px!important;}
+ }
+ @media(max-width:359px){html[data-theme] .app-shell .reports-page .report-period-options > button {font-size:11px!important;}}
+}
 html[data-theme="dark"] .report-period-options {background-color:var(--nc-surface-muted);}
 html[data-theme="dark"] .backup-history-section .backup-empty:is(.drive-history-empty,.local-history-empty):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-input)!important;}

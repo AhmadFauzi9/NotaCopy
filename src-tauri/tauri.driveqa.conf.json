@@ -1,6 +1,6 @@
 {
   "productName": "NotaCopy Drive QA",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "identifier": "id.notacopy.driveqa",
   "app": {
     "windows": [

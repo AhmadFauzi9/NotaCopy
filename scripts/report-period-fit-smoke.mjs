@@ -1,0 +1,9 @@
+import{chromium}from'playwright'
+import{mkdir,writeFile}from'node:fs/promises'
+import assert from'node:assert/strict'
+await mkdir('artifacts/report-period-fit',{recursive:true})
+const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true}),results=[]
+try{for(const width of[320,399,768,1440])for(const theme of['light','dark']){
+ const p=await b.newPage({viewport:{width,height:1000}});await p.addInitScript(t=>localStorage.setItem('notacopy-demo-theme-v1',t==='dark'?'Gelap':'Terang'),theme);await p.goto('http://localhost:5173/laporan');const group=p.getByRole('group',{name:'Pilihan cepat periode'});await group.waitFor();const rects=await group.getByRole('button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const text=range.getBoundingClientRect();return{y:r.y,x:r.x,right:r.right,textLeft:text.left,textRight:text.right}}));assert.ok(rects.every(r=>Math.abs(r.y-rects[0].y)<1));for(const r of rects)assert.ok(r.textLeft>=r.x-1&&r.textRight<=r.right+1,`${width} ${theme}: text outside button`)
+ for(const label of['Hari ini','7 hari','Bulan ini','Rentang tanggal'])await group.getByRole('button',{name:label,exact:true}).click();await p.locator('input[type="date"]').first().waitFor();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await group.screenshot({path:`artifacts/report-period-fit/${theme}-${width}.png`});results.push({width,theme,result:'PASS one row, all labels inside buttons, range selection opens date fields, no overflow'});await p.close()
+}await writeFile('artifacts/report-period-fit/results.json',JSON.stringify(results,null,2));console.log('PASS 8 report period checks')}finally{await b.close()}

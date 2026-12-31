@@ -5,12 +5,12 @@ const now = new Date(2026, 11, 24, 12)
 describe('Ringkasan nota dan pembayaran', () => {
   it('memisahkan nilai nota, penerimaan pembayaran, dan piutang', () => {
     const result = summarize(createDemo(now), 'today', now)
-    expect(result.count).toBe(3)
-    expect(result.value).toBe(145000)
-    expect(result.receipts).toBe(80000)
-    expect(result.debt).toBe(85000)
-    expect(result.active).toBe(1)
-    expect(result.uncollected).toBe(1)
+    expect(result.count).toBe(6)
+    expect(result.value).toBe(345000)
+    expect(result.receipts).toBe(130000)
+    expect(result.debt).toBe(235000)
+    expect(result.active).toBe(3)
+    expect(result.uncollected).toBe(2)
   })
   it('menghitung diskon, DP dan status pembayaran', () => {
     const t = createDemo(now)[0]!
@@ -22,7 +22,7 @@ describe('Ringkasan nota dan pembayaran', () => {
     expect(paymentStatus(createDemo(now)[2]!)).toBe('Lunas')
   })
   it('mengabaikan transaksi dan pembayaran dibatalkan', () => {
-    expect(summarize(createDemo(now), 'all', now).count).toBe(5)
+    expect(summarize(createDemo(now), 'all', now).count).toBe(8)
     const t = createDemo(now)[0]!
     t.payments[0]!.cancelled = true
     expect(paid(t)).toBe(0)

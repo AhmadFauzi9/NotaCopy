@@ -1,0 +1,11 @@
+import {describe,it,expect} from 'vitest'
+import {createInitialCatalog,initialPriceMissing,completeInitialPrice,completeInitialTierPrices,unpricedActiveServices} from './initialCatalog'
+import {serviceDraftIssue} from '../features/services/serviceDraft'
+describe('katalog awal kosong harga',()=>{
+ it('sembilan layanan kodeunik, A4/F4, tidak memuat tarif demo',()=>{const c=createInitialCatalog();expect(c.services).toHaveLength(9);expect(new Set(c.services.map(s=>s.code)).size).toBe(9);expect(c.services.map(s=>s.code)).toContain('FC-F4');expect(c.services.every(s=>s.price===0&&s.initialPriceFields?.includes('price'))).toBe(true);expect(unpricedActiveServices(c.services)).toHaveLength(9);expect(JSON.parse(JSON.stringify(c))).toEqual(c)})
+ it('harga0 disengaja berbeda dari belum diisi dan satu sisi tidak menyelesaikan dua sisi',()=>{const s=createInitialCatalog().services[0]!;let n={...s,...completeInitialPrice(s,'price','A4')};expect(initialPriceMissing(n,'price')).toBe(false);expect(unpricedActiveServices([n])).toHaveLength(1);n={...n,...completeInitialPrice(n,'duplexPrice','A4')};expect(unpricedActiveServices([n])).toHaveLength(0)})
+ it('layanan lama tanpa marker tidak dipaksa setup, nonaktif diabaikan',()=>{const s=createInitialCatalog().services[0]!;expect(unpricedActiveServices([{...s,initialPriceFields:undefined}])).toEqual([]);expect(unpricedActiveServices([{...s,active:false}])).toEqual([])})
+ it('tarif ukuran lain tidak mengesahkan ukuran default',()=>{const s=createInitialCatalog().services[0]!;expect(completeInitialPrice(s,'price','F4')).toEqual({});expect(s.initialPriceFields).toHaveLength(2)})
+ it('grosir valid dapat menyelesaikan setup; harga invalid tetap ditolak',()=>{const s=createInitialCatalog().services[0]!,tiers=[{minimumQuantity:1,price:250,duplexPrice:400}];expect(completeInitialTierPrices(s,tiers,'A4').initialPriceFields).toEqual([]);expect(completeInitialTierPrices(s,[{minimumQuantity:1,price:Number.NaN}], 'A4').initialPriceFields).toHaveLength(2);expect(serviceDraftIssue([{...s,price:-1}],[s])).not.toBeNull()})
+ it('factory mengembalikan salinan baru, tidak mengulang seed tersimpan',()=>{const first=createInitialCatalog();first.services[0]!.name='Diubah';expect(createInitialCatalog().services[0]!.name).toBe('Fotocopy A4')})
+})

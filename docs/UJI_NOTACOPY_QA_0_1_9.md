@@ -1,4 +1,13 @@
+> **Pesanan terbaru:** lima tab, awal Proses, Menunggu lama dipetakan operasional ke Dalam proses, dropdown status diganti tindakan berikutnya, pencarian tunggal dan Bayar langsung. Gunakan [panduan Pesanan](UJI_WEB_PENYEDERHANAAN_PESANAN_QA_0_1_9.md). Pembatalan pengerjaan terpisah ditunda; Batalkan nota existing tetap. S01-S08 tidak berubah.
+
+> **Paket QA terbaru:** gunakan [laporan build dan uji](LAPORAN_BUILD_DAN_UJI_QA_0_1_9.md), [panduan perangkat langkah demi langkah](PANDUAN_UJI_PERANGKAT_QA_0_1_9.md), dan [catatan rilis](RILIS_QA_0_1_9.md). Bagian tahap web atau larangan build di bawah adalah catatan historis sebelum izin build terbaru; jangan memakai hasil perangkat versi lama sebagai PASS paket baru.
+
+
 > **Keputusan warna terbaru (30 Desember 2026):** atas permintaan pemilik produk, pewarnaan ulang V3 dibatalkan. Warna kembali mengikuti tema Antigravity sebelum V3. Pilihan tindakan, ikon, layout, target sentuh dan dialog pembayaran bersama tetap dipertahankan. Ketentuan palet `--act-*`, larangan transparan global dan hasil audit palet V3 di bawah merupakan riwayat, bukan syarat warna aktif. Lihat [pengembalian warna](PENGEMBALIAN_WARNA_QA_0_1_9.md).
+
+> **Antrean uji terbaru:** gunakan [Daftar uji tersisa tanpa pengulangan](DAFTAR_UJI_TERSISA_TANPA_PENGULANGAN.md) dan HASIL_UJI_TERSISA_2026_12_30.csv. Panduan rinci ini tetap referensi langkah; bukan kewajiban mengulang seluruh skenario yang sudah PASS. HASIL_NOTACOPY_QA_0_1_9.csv merupakan template historis awal, bukan bukti bahwa semua alur belum pernah diuji. S01–S08 tetap dilacak; S08 host tidak ditugaskan ulang manual.
+
+> **Revisi Piutang terbaru:** Piutang kini hanya berdasarkan pelanggan; pilihan Pelanggan/Nota dihapus. Gunakan [panduan web pelanggan](UJI_WEB_PIUTANG_PELANGGAN_QA_0_1_9.md). Tautan Belum lunas/group=nota lama tetap masuk Piutang pelanggan. Satu tagihan aktif memakai Bayar langsung, beberapa memakai Lihat tagihan. U10/U11 dokumen tetap dari Transaksi; U13 memakai dialog pembayaran bersama; U14/U15 tetap melindungi DP/lunas/koreksi. S01–S08 tidak dihapus atau dianggap PASS perangkat. Hasil/panduan pengelompokan Nota sebelumnya menjadi historis.
 
 # Panduan pengujian NotaCopy QA 0.1.9 — tahap web V3
 
@@ -330,12 +339,12 @@ Pada tahap perangkat berikutnya mulai **U01 → S01 → S02 (Windows)/S03 (Andro
 1. **Daftar Transaksi:** pada HP buka menu titik tiga A lalu pilih **Lunasi**; pada desktop tekan tombol **Lunasi**. Periksa nomor A, total100.000/dibayar30.000/sisa70.000. Tekan Batal, lalu buka lagi. Tidak boleh ada pembayaran baru karena Batal.
 2. Pilih **Sebagian**, isi10.000, simpan sekali. A menjadi dibayar40.000/sisa60.000 tanpa mengubah nomor atau status pengerjaan. Buka lagi, pilih Lunasi, periksa60.000 lalu simpan. A menjadi Lunas dan tombol Bayar/Lunasi hilang.
 3. **Detail Nota:** dari daftar tekan Detail B. Periksa rincian, status dan sisa. Tekan Lunasi dekat sisa, pilih Sebagian10.000 dan simpan. Tetap di detail B, sisa60.000. Lunasi60.000; status Lunas. Buka/tutup Riwayat pembayaran melalui disclosure; tidak ada tombol koreksi atau tindakan dokumen di detail.
-4. **Pesanan:** cari C. Khusus HP, kartu hanya menampilkan kontrol status dan pin; ketuk nama/kartu untuk membuka Detail lalu tekan Lunasi. Pada desktop tombol Lunasi tetap langsung tersedia. Periksa nomor C/sisa70.000, simpan sebagai pelunasan uji. Tetap di Pesanan (tutup Detail bila terbuka); status pengerjaan sebelumnya tidak berubah, sisa0.
-5. **Pembayaran & Piutang:** cari D, tekan Lihat tagihan, lalu Bayar pada D. Periksa data D. Pilih Sebagian10.000, simpan; buka tagihan lagi dan lunasi60.000. Rekap sesuai pembayaran aktif dan nomor tetap.
+4. **Pesanan:** cari C. Pada HP dan desktop tekan tombol Bayar hijau langsung. Periksa nomor C/sisa70.000; pilih pelunasan di dialog bersama. Tetap di Pesanan; status pengerjaan sebelumnya tidak berubah, sisa0 dan tombol Bayar hilang. Label tombol kartu selalu Bayar, bukan Lunasi.
+5. **Piutang:** cari D, tekan Lihat tagihan, lalu Bayar pada D. Periksa data D. Pilih Sebagian10.000, simpan; buka tagihan lagi dan lunasi60.000. Rekap sesuai pembayaran aktif dan nomor tetap.
 6. Pada nota uji yang masih punya sisa, coba Sebagian kosong,0,negatif dan nominal di atas sisa. Simpan tidak boleh dapat dijalankan. Tekan Batal sesudah memeriksa.
 7. Pada keempat akses, nota lunas/batal/draft/sampah tidak menawarkan pembayaran tambahan. Riwayat nota lunas tetap tersedia melalui filter Semua nota dan riwayat.
 
-**Hasil yang diharapkan:** satu proses addPayment existing, data nota tujuan benar, cicilan/pelunasan sah; Batal tanpa perubahan. Koreksi historis hanya melalui Pembayaran & Piutang. Klik ganda dan perubahan data saat dialog terbuka diuji otomatis dengan adapter terkontrol, bukan diminta dipaksakan pada data usaha.
+**Hasil yang diharapkan:** satu proses addPayment existing, data nota tujuan benar, cicilan/pelunasan sah; Batal tanpa perubahan. Koreksi historis hanya melalui Piutang. Klik ganda dan perubahan data saat dialog terbuka diuji otomatis dengan adapter terkontrol, bukan diminta dipaksakan pada data usaha.
 
 | PASS/FAIL | Catatan |
 |---|---|
@@ -374,11 +383,11 @@ Pada tahap perangkat berikutnya mulai **U01 → S01 → S02 (Windows)/S03 (Andro
 
 **Kondisi awal:** gunakan nota QA, bukan pembayaran pelanggan sebenarnya.
 
-1. Di **Pembayaran & piutang**, pilih tampilan **Semua nota dan riwayat** untuk menemukan nota lunas B.
+1. Di **Piutang**, pilih tampilan **Semua nota dan riwayat** untuk menemukan nota lunas B.
 2. Buka riwayatnya, pilih **Batalkan** pada pembayaran uji10.000. Periksa informasi sebelum/sesudah.
 3. Coba tanpa alasan; coba **Alasan lainnya** tanpa penjelasan. Keduanya harus ditolak. Isi alasan pengujian lalu konfirmasi.
 4. Periksa record asli tetap ada sebagai Dibatalkan; Sisa kembali10.000; status pengerjaan tetap. Ini hanya koreksi pencatatan, bukan pengiriman uang kembali.
-5. Coba batalkan nota yang masih punya pembayaran aktif melalui arsip dan melalui status Dibatalkan di Pesanan. Keduanya harus ditolak.
+5. Coba batalkan nota yang masih punya pembayaran aktif melalui arsip. Di Pesanan, menu Batalkan nota hanya muncul jika eligible; nota dengan pembayaran aktif tidak menawarkannya. Validasi domain/native juga harus menolak jika permintaan pembatalan tetap dikirim. Tidak ada pembatalan pengerjaan independen pada tahap ini.
 6. Buat nota QA lain tanpa pembayaran; batalkan dengan alasan. Nota batal tidak boleh diedit/dibayar, dan PDF menandai DIBATALKAN.
 7. Duplikat nota batal itu. Periksa menjadi draft DRF baru, item dan jumlah sesuai, tanpa membawa pembayaran atau status pembatalan; tidak ada error UNIQUE.
 
@@ -641,7 +650,7 @@ Pada tahap perangkat berikutnya mulai **U01 → S01 → S02 (Windows)/S03 (Andro
 
 **Platform:** Windows/Android.
 
-1. Buka Buat Nota, Pembayaran & Piutang, Pesanan, Layanan & harga, Desain nota dan Cadangan data bergantian.
+1. Buka Buat Nota, Piutang, Pesanan, Layanan & harga, Desain nota dan Cadangan data bergantian.
 2. Gulir tiap halaman sampai akhir; periksa tombol/kolom terakhir tidak tertutup.
 3. Buka detail nota dan riwayat pembayaran: tombol modal ringkas tetap terbaca, isi modal dapat digulir.
 4. Periksa nama pelanggan/file panjang pada kartu; ulangi tema terang/gelap.

@@ -1,3 +1,4 @@
+import {createInitialCatalog} from '../../domain/initialCatalog'
 import type {AddPaymentRequest,CancelPaymentRequest} from '../../domain/transactionPolicy'
 import { completePaperSizes } from '../../domain/paperSizes'
 import { invoke } from '@tauri-apps/api/core'
@@ -34,7 +35,7 @@ export class SqliteTransactionRepository implements TransactionRepository {
 }
 
 export class SqliteCatalogRepository implements CatalogRepository {
-  async list() { const catalog=await invoke<CatalogData | null>('load_catalog') ?? { services: [], paperSizes: [] }; return { ...catalog, paperSizes: completePaperSizes(catalog.paperSizes) } }
+  async list() { const catalog=await invoke<CatalogData | null>('load_catalog') ?? createInitialCatalog(); return { ...catalog, paperSizes: completePaperSizes(catalog.paperSizes) } }
   async save(data: CatalogData) { await invoke('save_catalog', { catalog: data }); return structuredClone(data) }
   reset() { return Promise.reject(new Error('Reset katalog hanya tersedia pada repository demo.')) }
 }

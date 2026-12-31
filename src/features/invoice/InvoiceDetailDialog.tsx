@@ -30,7 +30,7 @@ export function InvoiceDetailDialog({transactionId,onClose}:{transactionId:strin
      <div className="invoice-payment-history"><h3><History size={16}/>Pembayaran tercatat</h3>
       {transaction.payments.map(p=><article key={p.id}><strong>{rupiah(p.amount)} · {p.cancelled?'Dibatalkan':p.method}</strong><small>{dateTime(p.date)}{p.cancelled&&` · ${p.method}`}</small>{p.cancelled&&<p>{p.cancellationReason??'Alasan belum tercatat pada data lama.'}{p.cancellationNote&&` · ${p.cancellationNote}`}{p.cancelledAt&&` · ${dateTime(p.cancelledAt)}`}</p>}</article>)}
       {!transaction.payments.length&&<p>Belum ada pembayaran.</p>}
-      <small>Koreksi pembayaran melalui Pembayaran & Piutang.</small>
+      <small>Koreksi pembayaran melalui Piutang.</small>
      </div>
     </Disclosure>
     {!!transaction.history?.length&&<Disclosure title="Riwayat perubahan"><div className="invoice-payment-history">{transaction.history.map(event=><p key={event.id}>{dateTime(event.date)} · {event.description}</p>)}</div></Disclosure>}

@@ -1,3 +1,4 @@
+import {useActionSurfaces} from './action-surfaces-context'
 import {DialogBackdrop} from './modal-backdrop'
 import {useBackLayer} from './useBackLayer'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type AriaAttributes, type KeyboardEvent } from 'react'
@@ -39,6 +40,7 @@ function handleListboxKeyDown(event: KeyboardEvent<HTMLDivElement>) {
 
 /** Pilihan aplikasi: modal di ponsel, dropdown inline di tablet/desktop. */
 export function ChoiceSelect({label,value,options,onValueChange,disabled=false,triggerId,triggerClassName,triggerStyle,describedBy,invalid,required}:{label:string;value:string;options:ChoiceOption[];onValueChange:(value:string)=>void;disabled?:boolean;triggerId?:string;triggerClassName?:string;triggerStyle?:CSSProperties;describedBy?:string;invalid?:AriaAttributes['aria-invalid'];required?:boolean}) {
+ const surfaces=useActionSurfaces()
  const [open,setOpen]=useState(false),id=useId(),isMobile=useIsMobile()
  const triggerRef=useRef<HTMLButtonElement>(null),menuRef=useRef<HTMLDivElement>(null)
  const [coords,setCoords]=useState<{top?:number;bottom?:number;left?:number;right?:number;minWidth:number;maxHeight:number}|null>(null)
@@ -140,7 +142,7 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
  if (isMobile) {
   return <AlertDialog.Root open={open} onOpenChange={setOpen}>
    <AlertDialog.Trigger asChild>{triggerButton}</AlertDialog.Trigger>
-   <AlertDialog.Portal><DialogBackdrop className="dialog-overlay choice-select-overlay" onDismiss={()=>setOpen(false)}/><AlertDialog.Content className="dialog-content choice-select-dialog" onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false)}}} onOpenAutoFocus={event=>{event.preventDefault();const list=document.getElementById(id);(list?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]:not(:disabled)')??list?.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)')??list?.closest('[role="alertdialog"]')?.querySelector<HTMLButtonElement>('[aria-label="Tutup pilihan"]'))?.focus()}}>
+   <AlertDialog.Portal><DialogBackdrop className="dialog-overlay choice-select-overlay" onDismiss={()=>setOpen(false)}/><AlertDialog.Content className={`dialog-content choice-select-dialog ${surfaces?'action-surfaces':''}`} onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false)}}} onOpenAutoFocus={event=>{event.preventDefault();const list=document.getElementById(id);(list?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]:not(:disabled)')??list?.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)')??list?.closest('[role="alertdialog"]')?.querySelector<HTMLButtonElement>('[aria-label="Tutup pilihan"]'))?.focus()}}>
     <div className="choice-select-heading"><AlertDialog.Title>{label}</AlertDialog.Title><AlertDialog.Cancel asChild><button data-action="neutral" type="button" className="icon-button" aria-label="Tutup pilihan"><X size={18}/></button></AlertDialog.Cancel></div>
     <AlertDialog.Description className="sr-only">Pilih salah satu pilihan berikut.</AlertDialog.Description>
     <div id={id} role="listbox" aria-label={label} className="choice-select-options" onKeyDown={handleListboxKeyDown}>{optionItems}</div>
@@ -157,7 +159,7 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
      id={id}
      role="listbox"
      aria-label={label}
-     className="choice-select-options choice-select-popover"
+     className={`choice-select-options choice-select-popover ${surfaces?'action-surfaces':''}`}
      style={{
       position: 'fixed',
       top: coords.top,

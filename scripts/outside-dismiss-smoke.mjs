@@ -16,7 +16,8 @@ try{
    window.__mount=kind=>{
     const repo=new f.MockTransactionRepository(),t=repo.list().find(t=>!t.draft&&!t.deletedAt&&t.status!=='Dibatalkan');t.payments=[]
     const close=()=>{window.__closed++;root.render(null)},mutate=async()=>{window.__ops++;return true}
-    const value={transactions:[t],...new f.MockCatalogRepository().list(),customers:[],settings:f.demoSettings,native:false,loading:false,error:'',refresh:async()=>true,reportError:()=>{},save:mutate,saveAndGet:async()=>null,moveToTrash:mutate,restoreFromTrash:mutate,purgeFromTrash:mutate,addPayment:()=>{window.__ops++;return new Promise(resolve=>{window.__finishSave=()=>resolve(true)})},cancelPayment:mutate}
+    if(kind==='payments')t.customerId='modal-qa'
+    const value={transactions:kind==='payments'?[t,{...t,id:t.id+'-B'}]:[t],...new f.MockCatalogRepository().list(),customers:kind==='payments'?[{id:'modal-qa',name:'Pelanggan modal',kind:'Pelanggan',active:true}]:[],settings:f.demoSettings,native:false,loading:false,error:'',refresh:async()=>true,reportError:()=>{},save:mutate,saveAndGet:async()=>null,moveToTrash:mutate,restoreFromTrash:mutate,purgeFromTrash:mutate,addPayment:()=>{window.__ops++;return new Promise(resolve=>{window.__finishSave=()=>resolve(true)})},cancelPayment:mutate}
     function Nested(){const [open,setOpen]=f.useState(true);return open?h(f.ModalBackdrop,{className:'preview-overlay',onDismiss:()=>setOpen(false)},h('section',{className:'preview-paper',role:'dialog','aria-label':'Form induk'},h('input',{'aria-label':'Isian',defaultValue:'Tetap tersimpan dalam form'}),h(f.AppSelect,{'aria-label':'Metode',defaultValue:'Tunai'},h('option',null,'Tunai'),h('option',null,'Transfer')))):null}
     let content
     if(kind==='nested')content=h(Nested)
@@ -58,7 +59,7 @@ try{
    results.push({width,theme,kind,result:'PASS browser'})
   }
   // Pembayaran yang masih disimpan tidak boleh hilang karena ketukan latar.
-  await page.evaluate(()=>window.__mount('payments'));await page.getByRole('button',{name:'Lihat tagihan',exact:true}).click();await page.getByRole('button',{name:'Bayar',exact:true}).click()
+  await page.evaluate(()=>window.__mount('payments'));await page.getByRole('button',{name:'Lihat tagihan',exact:true}).click();await page.getByRole('dialog',{name:'Daftar tagihan pelanggan',exact:true}).getByRole('button',{name:'Bayar',exact:true}).first().click()
   await page.getByRole('button',{name:'Simpan pembayaran',exact:true}).click();await page.getByRole('button',{name:'Menyimpan...',exact:true}).waitFor();await outside()
   assert.equal(await page.getByRole('dialog',{name:'Catat pembayaran',exact:true}).isVisible(),true);assert.equal(await page.evaluate(()=>window.__ops),1)
   await page.evaluate(()=>window.__finishSave());results.push({width,theme,kind:'saving-protected',result:'PASS browser'})
