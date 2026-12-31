@@ -9,6 +9,7 @@ mod android_files;
 mod windows_printer;
 mod backup;
 mod backup_filename;
+mod local_backup_schedule;
 mod draft_reference;
 mod business_fingerprint;
 mod business_category;
@@ -382,9 +383,9 @@ async fn run_scheduled_backup(
         return Ok(None);
     }
     let _guard = db.1.lock().await;
-    let mut config = read_backup_config(&db.0).await?;
     #[cfg(target_os = "android")]
     {
+        let mut config = read_backup_config(&db.0).await?;
         let directory = android_backup_directory(&_app)?;
         if config.get("directory").and_then(Value::as_str)
             != Some(directory.to_string_lossy().as_ref())
@@ -393,44 +394,17 @@ async fn run_scheduled_backup(
             write_backup_config(&db.0, &config).await?;
         }
     }
-    let schedule = string(&config, "schedule", "off");
-    let Some(directory) = config
-        .get("directory")
-        .and_then(Value::as_str)
-        .map(PathBuf::from)
-    else {
-        return Ok(None);
-    };
-    let interval = match schedule.as_str() {
-        "daily" => 24 * 60 * 60,
-        "weekly" => 7 * 24 * 60 * 60,
-        _ => return Ok(None),
-    };
-    let last = config
-        .get("lastAutomaticAt")
-        .and_then(Value::as_u64)
-        .unwrap_or(0);
     let now = unix_now();
-    if now.saturating_sub(last) < interval {
-        return Ok(None);
-    }
-    let result = match create_named_backup(&db.0, &directory, "auto").await {
-        Ok(result) => result,
+    let app_directory = _app.path().app_config_dir().map_err(|_| "Folder aplikasi tidak tersedia.")?;
+    match local_backup_schedule::run(&db.0, &app_directory, now).await {
+        Ok(result) => Ok(result),
         Err(error) => {
             let failure = serde_json::json!({"kind":"error", "message":error, "createdAtUnix":now});
             sqlx::query("INSERT INTO app_settings (key, value_json, updated_at) VALUES ('backup:last', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json, updated_at=excluded.updated_at")
                 .bind(failure.to_string()).execute(&db.0).await.map_err(|write_error| format!("{error}; status gagal disimpan: {write_error}"))?;
-            return Err(error);
+            Err(error)
         }
-    };
-    config["lastAutomaticAt"] = Value::Number(now.into());
-    write_backup_config(&db.0, &config).await?;
-    sqlx::query("INSERT INTO app_settings (key, value_json, updated_at) VALUES ('backup:last', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json, updated_at=excluded.updated_at")
-        .bind(result.to_string()).execute(&db.0).await.map_err(|error| error.to_string())?;
-
-    let keep = config.get("retention").and_then(Value::as_u64).unwrap_or(7) as usize;
-    prune_automatic_backups(&directory, keep)?;
-    Ok(Some(result))
+    }
 }
 
 #[tauri::command]

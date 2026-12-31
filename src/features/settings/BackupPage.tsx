@@ -146,7 +146,7 @@ export function BackupPage() {
         {!android && <Button variant="outline" disabled={!native || busy} onClick={() => void handleDialogTask(chooseDirectory)}><FolderOpen size={16}/>Pilih folder</Button>}
       </section>
       <section className="backup-setting-section">
-        <div className="flex items-center justify-between gap-2"><h4>Cadangan otomatis</h4><InfoHint title="Cadangan otomatis" message="Cadangan otomatis menyimpan jumlah file terakhir sesuai pilihan. Cadangan manual dan cadangan pengaman tidak dihapus otomatis."/></div>
+        <div className="flex items-center justify-between gap-2"><h4>Cadangan otomatis</h4><InfoHint title="Cadangan otomatis" message="Setiap jadwal membuat satu cadangan baru. Riwayat sebelumnya disimpan sesuai jumlah file terakhir yang dipilih. Cadangan manual dan cadangan pengaman tidak dihapus otomatis."/></div>
         <label className="field"><span>Jadwal</span><AppSelect disabled={!native || busy} value={config.schedule} onChange={event => void saveConfig({ ...config, schedule: event.target.value as BackupConfig['schedule'] })}><option value="off">Nonaktif</option><option value="daily">Setiap 24 jam</option><option value="weekly">Setiap 7 hari</option></AppSelect></label>
         <label className="field"><span>Simpan cadangan otomatis</span><AppSelect disabled={!native || busy} value={config.retention} onChange={event => void saveConfig({ ...config, retention: Number(event.target.value) })}>{[3, 5, 7, 10, 14, 30].map(count => <option key={count} value={count}>{count} file terakhir</option>)}</AppSelect></label>
       </section>
