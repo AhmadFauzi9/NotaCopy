@@ -300,6 +300,38 @@ pub fn verify_manifest(destination: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Managed Android history entries do not originate from a document-picker grant.
+/// Trust only a direct, regular snapshot and manifest in the app-owned directory.
+#[cfg(any(target_os = "android", test))]
+pub fn verify_managed_snapshot(source: &Path, directory: &Path) -> Result<bool, String> {
+    let directory_meta = std::fs::symlink_metadata(directory)
+        .map_err(|_| "Folder cadangan internal tidak dapat diperiksa.".to_owned())?;
+    if directory_meta.file_type().is_symlink() || !directory_meta.is_dir() {
+        return Ok(false);
+    }
+    let Ok(source_meta) = std::fs::symlink_metadata(source) else { return Ok(false) };
+    if source_meta.file_type().is_symlink() || !source_meta.is_file() {
+        return Ok(false);
+    }
+    let directory = directory.canonicalize().map_err(|_| "Folder cadangan internal tidak valid.".to_owned())?;
+    let source = source.canonicalize().map_err(|_| "Lokasi cadangan internal tidak valid.".to_owned())?;
+    if source.parent() != Some(directory.as_path())
+        || source.extension().and_then(|s| s.to_str()).is_none_or(|s| !s.eq_ignore_ascii_case("sqlite"))
+    {
+        return Ok(false);
+    }
+    let manifest = manifest_path(&source);
+    let metadata = std::fs::symlink_metadata(&manifest)
+        .map_err(|_| "Manifest cadangan internal tidak ditemukan.".to_owned())?;
+    if metadata.file_type().is_symlink() || !metadata.is_file()
+        || manifest.canonicalize().ok().and_then(|p| p.parent().map(Path::to_path_buf)).as_deref() != Some(directory.as_path())
+    {
+        return Err("Lokasi manifest cadangan internal tidak valid.".into());
+    }
+    verify_manifest(&source)?;
+    Ok(true)
+}
+
 pub fn manifest_backup_type(destination: &Path) -> Option<String> {
     verify_manifest(destination).ok()?;
     let manifest: serde_json::Value =
@@ -567,6 +599,48 @@ mod tests {
         let _ = std::fs::remove_dir_all(&directory);
         std::fs::create_dir_all(&directory).unwrap();
         (directory.clone(), directory.join("snapshot.sqlite"))
+    }
+
+    #[test]
+    fn managed_snapshot_accepts_direct_file_with_valid_manifest() {
+        let (directory, source) = fixture("managed-valid");
+        std::fs::write(&source, b"owned snapshot").unwrap();
+        write_manifest_for(&source, "manual").unwrap();
+        assert!(verify_managed_snapshot(&source, &directory).unwrap());
+        assert_eq!(std::fs::read(&source).unwrap(), b"owned snapshot");
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn managed_snapshot_rejects_outside_and_nested_paths() {
+        let (root, outside) = fixture("managed-boundary");
+        let directory = root.join("backups");
+        let nested = directory.join("nested");
+        std::fs::create_dir_all(&nested).unwrap();
+        for source in [&outside, &nested.join("snapshot.sqlite")] {
+            std::fs::write(source, b"outside direct managed directory").unwrap();
+            write_manifest_for(source, "manual").unwrap();
+            assert!(!verify_managed_snapshot(source, &directory).unwrap());
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn managed_snapshot_requires_manifest() {
+        let (directory, source) = fixture("managed-no-manifest");
+        std::fs::write(&source, b"snapshot without metadata").unwrap();
+        assert!(verify_managed_snapshot(&source, &directory).unwrap_err().contains("Manifest"));
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn managed_snapshot_rejects_modified_checksum() {
+        let (directory, source) = fixture("managed-corrupt");
+        std::fs::write(&source, b"original snapshot").unwrap();
+        write_manifest_for(&source, "automatic").unwrap();
+        std::fs::write(&source, b"tampered snapshot").unwrap();
+        assert!(verify_managed_snapshot(&source, &directory).unwrap_err().contains("Checksum"));
+        std::fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

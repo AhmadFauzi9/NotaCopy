@@ -473,6 +473,14 @@ async fn restore_local_backup(
     {
         return Err("Pilih file cadangan .sqlite.".into());
     }
+    #[cfg(target_os = "android")]
+    {
+        let directory = android_backup_directory(&app)?;
+        if !backup::verify_managed_snapshot(&source, &directory)? {
+            require_dialog_granted_path(&app, &source)?;
+        }
+    }
+    #[cfg(not(target_os = "android"))]
     require_dialog_granted_path(&app, &source)?;
     backup::verify_database(&source).await?;
     let _guard = db.1.lock().await;

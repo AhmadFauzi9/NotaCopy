@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-31T04:15:34.331Z",
+  "qaVersion": "0.1.9",
+  "artifacts": [
+    {
+      "platform": "Windows x64",
+      "path": "src-tauri/target/qa-delivery/qa-0.1.9-windows-background-fix-r4-2026-12-31/NotaCopy-Drive-QA-0.1.9-Windows-x64-background-fix-r4-setup.exe",
+      "expected": "C84E6ED2DCC6303EB266037C6BA5B3B37596F964B34DA09A426A371635E5CC46",
+      "sha256": "C84E6ED2DCC6303EB266037C6BA5B3B37596F964B34DA09A426A371635E5CC46"
+    },
+    {
+      "platform": "Android ARM64",
+      "versionCode": 1013,
+      "path": "src-tauri/target/qa-delivery/qa-0.1.9-android-code1013-managed-restore-r5-2026-12-31/NotaCopy-QA-0.1.9-Android-ARM64-code1013-managed-restore-r5.apk",
+      "expected": "DA6032597C7D3318CB65027CF91E7654D63361161BF6C822332DE58EA14797CE",
+      "sha256": "DA6032597C7D3318CB65027CF91E7654D63361161BF6C822332DE58EA14797CE"
+    }
+  ],
+  "documents": [
+    {
+      "file": "LAPORAN_PENGUJIAN_MANDIRI_CODEX_QA_0_1_9.md",
+      "sha256": "44B0FD31C5A6529B26E3EB5D6C6AE95745B4DFA5A189707806677FA7203A22B6"
+    },
+    {
+      "file": "PANDUAN_LANJUTAN_QA_MANDIRI_0_1_9.md",
+      "sha256": "0D3E070338D0993AC23FC77CB889D0983EA56723E9B21FF85CADD5760F391CE2"
+    },
+    {
+      "file": "HASIL_UJI_QA_0_1_9.csv",
+      "sha256": "B41F89CF50A2BB22BC071E79DB60277D5F8660DD27E4242371FC06489C02CB92"
+    },
+    {
+      "file": "BUG_BACKUP_DRIVE_ANDROID_QA_0_1_9.md",
+      "sha256": "73AE2D0D2371A8AF7D45879E58F3B9539868223BB9AC49395857DD103A65D617"
+    },
+    {
+      "file": "BUG_RESTORE_INTERNAL_ANDROID_QA_0_1_9.md",
+      "sha256": "B6F26DBA23C7BE35570CA7B22B6AF5E24FB22612D95A40A7F63E935FD401A6B8"
+    },
+    {
+      "file": "GOOGLE_OAUTH_AKUN_NON_PENGUJI_QA_0_1_9.md",
+      "sha256": "44D8A90DBB25037E4F95968814C8E559FF5A8384F2B477C5186753021EE2C072"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "src-tauri/target/qa019-independent/independent-latest-scenarios.json",
+      "sha256": "A0A758AE8DB873C097A71A434369F5519ED3B90D589231DC7F24407469F29BFC"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/final-source-checks.json",
+      "sha256": "BDA239F10B4647D98CF17AA307B91366F51B79A7CF9BE3062AC5086ED11F6A36"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/android-managed-restore-code1013.json",
+      "sha256": "2C90417868E39623A04CC6483C7F565D0995442CAC145029557903828956C8C6"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/android-final-code1013.json",
+      "sha256": "2308067AD5B4D768D2243A615F086E72F2FEF321B46BAA6EA49BCB9E5A38ED1E"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/android-code1013-sqlite-inspection.json",
+      "sha256": "F136E2B24147EA88A212DCFA0143ED09C61A8E641AE9F9B421CD6D77CD3CDC48"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/android-code1013-crash-summary.json",
+      "sha256": "957CE4F1D17C5544F8A404D90DE62B5E9488C423DA699A72E681A5316D64CB93"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/android-public-google-login-verified.json",
+      "sha256": "7CA78DBE688A2C9F33C91EC9CDC397C02DE50D85EB58A6030BC03ADAF4822143"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/android-natural-runtime-result.json",
+      "sha256": "8374145B84B508B093E73FD1A558A1FA8E06AC71F9963C137599B0CFFE5F935D"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/cloud-audience-published.txt",
+      "sha256": "809E20179C5D55DBFB9DF65FFEEFD09DBCFC69D798C2435424A01A3398519BFC"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/cloud-scopes-published.txt",
+      "sha256": "6D883CEC4E6C98F26308BEEE098E9D47CC284B34C711E95C7B6BFB224C9B1576"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/google-site-ownership.txt",
+      "sha256": "A9C0FD901DB1E95C38E1B755E5DB3521FBB0FAFA11BAFCAF583BCFDDCAD2690D"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/github-site-publication.json",
+      "sha256": "6C0553634C993339B65232F6A576E458639D3E6F342243708D086831EB8798DC"
+    }
+  ],
+  "latestScenarioCounts": {
+    "PASS_AUTO": 19,
+    "FAIL": 3,
+    "PASS_NATIVE_WINDOWS": 13,
+    "PASS_PERANGKAT_ANDROID": 18,
+    "NOT VERIFIED": 2,
+    "BLOCKED": 17,
+    "SKIPPED": 2
+  },
+  "frontend": "Frozen final r3; no product CSS change by native fixes",
+  "googlePublicLogin": "PASS_PERANGKAT_ANDROID code1013; owner confirmation + native binding/history checks",
+  "branding": "Site ownership verified; Google requests 24h before retry; branding approval pending",
+  "scheduler": {
+    "windows": "BLOCKED OAuth QA; no Google natural execution proved",
+    "android": "BLOCKED OS background network policy; no successful closed-app execution proved"
+  },
+  "originalPackagesRetained": true,
+  "appRepositoryPushed": false,
+  "publicWebsiteRepository": "AhmadFauzi9/notacopy-info"
+}

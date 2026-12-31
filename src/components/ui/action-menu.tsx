@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom'
 import { EllipsisVertical } from 'lucide-react'
 
-export interface ActionMenuItem { label: string; icon: ReactNode; action: () => void; intent?:ActionIntent; danger?: boolean; separator?: boolean }
+export interface ActionMenuItem { label: string; icon: ReactNode; action: () => void; intent?:ActionIntent; danger?: boolean; separator?: boolean; className?: string }
 export function ActionMenu({ label, items, menuClassName='' }: { label: string; items: ActionMenuItem[]; menuClassName?:string }) {
   const surfaces=useActionSurfaces()
   const [open, setOpen] = useState(false)
@@ -77,6 +77,6 @@ export function ActionMenu({ label, items, menuClassName='' }: { label: string; 
         buttons[next]?.focus({ preventScroll: true })
       }
       if (e.key === 'Tab') setOpen(false)
-    }}>{items.map(item => <div key={item.label}>{item.separator && <hr role="separator"/>}<button data-action={item.intent??(item.danger?'destructive':actionIntent(item.label))} type="button" role="menuitem" className={item.danger ? 'danger' : undefined} onClick={() => { setOpen(false); item.action() }}>{item.icon}<span>{item.label}</span></button></div>)}</div>, document.body)}
+    }}>{items.map(item => <div key={item.label} className={item.className}>{item.separator && <hr role="separator"/>}<button data-action={item.intent??(item.danger?'destructive':actionIntent(item.label))} type="button" role="menuitem" className={item.danger ? 'danger' : undefined} onClick={() => { setOpen(false); item.action() }}>{item.icon}<span>{item.label}</span></button></div>)}</div>, document.body)}
   </>
 }

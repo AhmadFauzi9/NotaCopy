@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-31T05:41:55.303Z",
+  "qaVersion": "0.1.9",
+  "revision": "r7-latest-source",
+  "androidVersionCode": 1014,
+  "sourceBaseCommit": "be107238fc639dd2508bf499d1e98c7eabfc07df",
+  "sourceSnapshot": "src-tauri/target/qa019-final-r7",
+  "sourceFileCount": 401,
+  "sourceInputManifestSha256": "E1E3235E220A8272E27442C1A2E8369DB16D8795480AC761E156329CFD56DA67",
+  "frontend": {
+    "js": "index-DbOSi2uU.js",
+    "css": "index-m40ciKQz.css",
+    "manifestSha256": "0E596F1340F0166409B5785AD7A883C0CD50C12871A3EB0E8EAAC4B21F10A224",
+    "sameFrozenFrontendBothPlatforms": true
+  },
+  "identities": {
+    "windows": "id.notacopy.driveqa",
+    "android": "id.notacopy.app.goal04qa"
+  },
+  "androidSigningSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A",
+  "windowsAuthenticode": "NotSigned (existing QA signing state)",
+  "artifacts": [
+    {
+      "file": "NotaCopy-QA-0.1.9-Windows-x64-r7-setup.exe",
+      "sha256": "D78800A6A8C987AD635912E60B740B3667EC47AF672C5957CD2273953D0359A9",
+      "bytes": 5841907,
+      "platform": "Windows x64",
+      "kind": "installer"
+    },
+    {
+      "file": "notacopy-qa019-r7.exe",
+      "sha256": "ACF46949DF4EE78F4481D9682C133DFD90A12D4AD9A8CA4A2FFE3FFFD0415CB1",
+      "bytes": 15825920,
+      "platform": "Windows x64",
+      "kind": "raw executable"
+    },
+    {
+      "file": "NotaCopy-QA-0.1.9-Android-ARM64-code1014-r7.apk",
+      "sha256": "81B82BADE449C98418391F7255D987DFA309563B9942AEB8CF8127EDFB046B24",
+      "bytes": 18157578,
+      "platform": "Android ARM64",
+      "kind": "APK"
+    }
+  ],
+  "checks": {
+    "typecheck": "PASS_AUTO",
+    "lint": "PASS_AUTO",
+    "vitest": "501 passed /67 files",
+    "rust": "81 passed /1 ignored",
+    "kotlin": "3 JVM tests from prior matching unchanged Kotlin source; not rerun in r7 packaging",
+    "frontendBuild": "PASS_AUTO",
+    "browser": "40 cases,320/399/768/1440,light/dark,no horizontal overflow/broken image/page error",
+    "windowsPackage": "PASS_AUTO assets/identity/3 isolated disabled headless cycles",
+    "androidPackage": "See android-verification.log: version/signing/ARM64/16KB/JNI/Worker/assets"
+  },
+  "runtimeEvidenceLimits": {
+    "windowsClosedScheduler": "PASS_SCHEDULER_RUNTIME on prior Windows r4/r6 artifacts; r7 not installed in this packaging cycle",
+    "androidClosedScheduler": "PASS_SCHEDULER_RUNTIME on prior code1013 artifact with owner background permissions; code1014 not installed in this packaging cycle",
+    "newArtifactsInstalled": false,
+    "claimAllSchedulerFaultCasesPassed": false
+  },
+  "dataSafety": {
+    "uninstallUsed": false,
+    "databaseReset": false,
+    "credentialsPublished": false,
+    "existingSigningAndIdentityPreserved": true,
+    "oldPackagesPreserved": true
+  },
+  "reports": [
+    "LAPORAN_BUILD_ULANG_QA_0_1_9_R7.md",
+    "CATATAN_RILIS_QA_0_1_9_R7.md",
+    "PANDUAN_PAKET_QA_0_1_9_R7.md",
+    "HASIL_UJI_QA_0_1_9.csv"
+  ],
+  "diagnostics": "src-tauri/target/qa019-final-r7"
+}

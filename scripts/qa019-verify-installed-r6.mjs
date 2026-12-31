@@ -1,0 +1,8 @@
+import fs from 'node:fs'
+import crypto from 'node:crypto'
+import assert from 'node:assert/strict'
+const out='src-tauri/target/qa019-independent/scheduler-second',folder='src-tauri/target/qa-delivery/qa-0.1.9-windows-scheduler-status-fix-r6-2026-12-31',raw=fs.readFileSync(`${folder}/notacopy-qa019-r6.exe`),installed=fs.readFileSync('C:/Users/Jipau/AppData/Local/NotaCopy-Scheduler-QA019/notacopy.exe'),hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase(),prefix=Buffer.from('__TAURI_BUNDLE_TYPE_VAR_'),marker=Buffer.concat([prefix,Buffer.from('UNK')]),offset=raw.indexOf(marker)
+assert.ok(offset>=0);assert.equal(raw.indexOf(marker,offset+1),-1);assert.equal(installed.length,raw.length);assert.equal(installed.subarray(offset,offset+prefix.length).compare(prefix),0);assert.equal(installed.subarray(offset+prefix.length,offset+prefix.length+3).toString(),'NSS')
+const normalized=Buffer.from(installed);Buffer.from('UNK').copy(normalized,offset+prefix.length);assert.deepEqual(normalized,raw)
+const result={at:new Date().toISOString(),status:'PASS_AUTO',installedSha256:hash(installed),rawArtifactSha256:hash(raw),onlyDifference:'Tauri __TAURI_BUNDLE_TYPE_VAR_ marker UNK in raw artifact versus NSS in NSIS-installed payload',differingBytes:3,comparisonPerformedInMemoryOnly:true,executableModifiedByVerifier:false}
+fs.writeFileSync(`${out}/windows-r6-installed-integrity.json`,JSON.stringify(result,null,2));const file=`${folder}/QA_0_1_9_R6_MANIFEST.json`,manifest=JSON.parse(fs.readFileSync(file,'utf8'));manifest.installedExecutable=result;fs.writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');console.log(JSON.stringify(result))

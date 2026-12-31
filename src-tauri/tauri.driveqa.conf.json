@@ -2,6 +2,7 @@
   "productName": "NotaCopy Drive QA",
   "version": "0.1.9",
   "identifier": "id.notacopy.driveqa",
+  "build": { "features": ["drive-windows-qa"] },
   "app": {
     "windows": [
       {

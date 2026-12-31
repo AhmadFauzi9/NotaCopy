@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-31T04:37:28.911Z",
+  "version": "0.1.9",
+  "revision": "r6-windows-scheduler-status",
+  "platform": "Windows x64",
+  "identifier": "id.notacopy.driveqa",
+  "artifacts": [
+    {
+      "file": "NotaCopy-Drive-QA-0.1.9-Windows-x64-scheduler-status-fix-r6-setup.exe",
+      "sha256": "9A6FC1F812EB64A6C07139D1E2F99F5BBA5115360A9727D266763063C011A913",
+      "bytes": 4837849
+    },
+    {
+      "file": "notacopy-qa019-r6.exe",
+      "sha256": "D495885692095A6CC25A65BFE9716D59DA91C050B1FCE6967DF2B8BDF503D6B7",
+      "bytes": 14830080
+    }
+  ],
+  "frontend": {
+    "snapshot": "qa019-final-r3/frontend",
+    "js": "index-Cyxm1DsZ.js",
+    "css": "index-BZ6b4ssB.css"
+  },
+  "change": "Recognize omitted default Enabled=true in Windows task XML; status/idempotent-registration check only",
+  "schemaChanged": false,
+  "taskTriggersOrSecurityChanged": false,
+  "previousArtifactsRetained": true,
+  "r4NaturalScheduler": "PASS_SCHEDULER_RUNTIME; see scheduler-second/windows-runtime-verified.json",
+  "r6NaturalScheduler": "PASS_SCHEDULER_RUNTIME",
+  "sourceInputs": [
+    {
+      "file": "src-tauri/src/windows_background_scheduler.rs",
+      "sha256": "efceb6459745e4fe3299ae38eb3f49a1a0bf964d2ef071e984729332fc805569"
+    },
+    {
+      "file": "src-tauri/tauri.driveqa.conf.json",
+      "sha256": "d4579307b52a8e9224aeefa21131fc8ab390f4fe9d625b1ba34fda9631498b8f"
+    },
+    {
+      "file": "src-tauri/target/qa019-final-r3/assets.conf.json",
+      "sha256": "4224fddb4ddadffa991c5aba7a97844b4d9f5e6fc2d7dcce20a110a8468a0591"
+    }
+  ],
+  "diagnostics": "src-tauri/target/qa019-independent/scheduler-second",
+  "installedExecutable": {
+    "at": "2026-12-31T04:39:24.165Z",
+    "status": "PASS_AUTO",
+    "installedSha256": "BDDDD556CED0981066A1BCEBFDF314510CA5DC8C388E2E843E8381AFAE0EB295",
+    "rawArtifactSha256": "D495885692095A6CC25A65BFE9716D59DA91C050B1FCE6967DF2B8BDF503D6B7",
+    "onlyDifference": "Tauri __TAURI_BUNDLE_TYPE_VAR_ marker UNK in raw artifact versus NSS in NSIS-installed payload",
+    "differingBytes": 3,
+    "comparisonPerformedInMemoryOnly": true,
+    "executableModifiedByVerifier": false
+  },
+  "runtimeEvidence": "src-tauri/target/qa019-independent/scheduler-second/windows-r6-runtime-verified.json",
+  "originalScheduleRestored": true,
+  "taskRemovedAfterTest": true,
+  "androidResult": "BLOCKED",
+  "evidenceHashes": [
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/windows-r6-runtime-verified.json",
+      "sha256": "75fb5236ac9e5963934234ae33b5c76cf9d5f60686a7ea2888578088f343ec67"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/android-final-result.json",
+      "sha256": "2e3ce055d157a453fe56913c451c4fb60b141af21077039c4a71ba8477bd4e9d"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/android-cleanup-os.json",
+      "sha256": "a58b44f85d01f2c542b94238c8aa9b8bf53cb93095ed24cdf34a291663b283d7"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/windows-r6-setup.json",
+      "sha256": "44eef06de08398a790e0759339eaf2fc34af9404d4d7af8210021a05459ef68d"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/windows-r6-cleanup-os.json",
+      "sha256": "3eae42a18a7c59a6e46a6177d247d945dc240cdd02e92f9e6de23fba5d23a9a4"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/windows-r6-scheduler-ui.json",
+      "sha256": "cbab90fc6ad2f7933b94ad65c3822262fcc93e4ec439ec0bdde5d2bee0c1c99c"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/windows-r6-installed-integrity.json",
+      "sha256": "0f3959862c5edc5d890e44c104895bf1589ac924c5aa034bd6086ad9e2a52312"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/rust-regression.log",
+      "sha256": "69e2f02972e276b257ab0a5bec452df9a8dca05472bca9a07b54940dfb337722"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/final-source-checks.json",
+      "sha256": "432d1af7634fdcc9039a8e30f8b29aba62f53f8cac8f3a83c90d4a05789bd795"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-second/android-thermal-recheck.json",
+      "sha256": "fb705cb2da3452234e0498dea1a89a591a18036084ce0f68184123b3fa07949b"
+    }
+  ],
+  "documentHashes": [
+    {
+      "file": "LAPORAN_UJI_SCHEDULER_TERTUTUP_QA_0_1_9.md",
+      "sha256": "3100aae4882c3d55fcc22d42a42b81b673ecc2641e5d94438fe7a67d31fe8c0b"
+    },
+    {
+      "file": "BUG_STATUS_TASK_SCHEDULER_WINDOWS_QA_0_1_9.md",
+      "sha256": "df97d366d40f6dd1fd60a3d2e24d7274588029e75b362a31c9c646e4e8428540"
+    },
+    {
+      "file": "HASIL_UJI_QA_0_1_9.csv",
+      "sha256": "25cf6ab8c6280ff587e0f1284c1c5f418846765b75373cad198baf0652e944f2"
+    },
+    {
+      "file": "KOREKSI_DIAGNOSIS_THERMAL_ANDROID_QA_0_1_9.md",
+      "sha256": "f6b478b6f92ba25f9e74526b031bfa4b033670e5ef0baaa3a2b98843ab99533e"
+    }
+  ],
+  "androidThermalClarification": {
+    "at": "2026-12-31T05:03:59.558Z",
+    "runtimeStatusUnchanged": "BLOCKED",
+    "currentSensorStatus": 0,
+    "cachedThermalStatus": 3,
+    "actualOverheating": "NOT ESTABLISHED",
+    "causeOfMismatch": "NOT VERIFIED",
+    "reference": "KOREKSI_DIAGNOSIS_THERMAL_ANDROID_QA_0_1_9.md"
+  }
+}

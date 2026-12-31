@@ -1,0 +1,7 @@
+import fs from 'node:fs'
+import {spawnSync} from 'node:child_process'
+const files=spawnSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{encoding:'utf8'}).stdout.split('\0').filter(Boolean),issues=[]
+const forbidden=/(^|\/)(?:\.env(?:\.|$)|(?:key|keystore|local)\.properties$)|client_secret.*\.json$|\.(?:db|sqlite|sqlite3|jks|keystore|p12|pfx|pem|apk|exe)$/i
+const patterns=[['Google OAuth secret',/GOCSPX-[A-Za-z0-9_-]{12,}/],['Google access/refresh token',/(?:ya29\.[A-Za-z0-9_-]{15,}|1\/\/0[A-Za-z0-9_-]{20,})/],['Private key',/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],['GitHub credential',/(?:ghp_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,})/]]
+for(const file of files){if(forbidden.test(file)&&!file.endsWith('.env.example'))issues.push({file,reason:'Forbidden local data/credential/binary path'});if(!fs.existsSync(file)||fs.statSync(file).size>3000000||!fs.statSync(file).isFile())continue;const data=fs.readFileSync(file);if(data.includes(0))continue;for(const [name,p]of patterns)if(p.test(data.toString('utf8')))issues.push({file,reason:name})}
+fs.writeFileSync('src-tauri/target/qa019-final-r7/push-file-review.json',JSON.stringify({at:new Date().toISOString(),filesChecked:files.length,issues,scope:'High-confidence credential/local-data scan; no matching secret values printed'},null,2));console.log(JSON.stringify({filesChecked:files.length,issues}));if(issues.length)process.exitCode=1

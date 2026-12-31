@@ -3,7 +3,7 @@
  html[data-theme] .app-shell .payments-page .receivable-action-row > button[aria-label="Lihat tagihan"] {background:#6d28d9!important;color:#fff!important;border-color:#6d28d9!important;box-shadow:none!important;}
  html[data-theme] .app-shell .payments-page .receivable-action-row > button[aria-label="Lihat tagihan"] :is(span,svg) {color:#fff!important;}
  html[data-theme] .app-shell .payments-page .receivable-action-row > button[aria-label="Lihat tagihan"]:hover {filter:brightness(.94);}
- html[data-theme] .app-shell .payments-page button.receivable-pay-button {background:var(--action-payment,#15803d)!important;color:var(--action-payment-ink,#fff)!important;border-color:var(--action-payment,#15803d)!important;}
+ html[data-theme] .app-shell .payments-page button.receivable-pay-button {background:var(--nc-action)!important;color:var(--nc-on-action)!important;border-color:var(--nc-action)!important;}
 }
 .receivable-unpaid-inline,.receivable-mobile-amounts,.receivable-mobile-remaining,.receivable-view-short,.receivable-mobile-sub,.receivables-table .invoice-row-number {display:none;}
 .receivable-action-row {display:flex;align-items:center;gap:6px;}

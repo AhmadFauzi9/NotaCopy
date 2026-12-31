@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-31T05:22:39.774Z",
+  "platform": "Android physical QA",
+  "versionCode": 1013,
+  "packageSha256": "DA6032597C7D3318CB65027CF91E7654D63361161BF6C822332DE58EA14797CE",
+  "status": "PASS_SCHEDULER_RUNTIME",
+  "sourceChanged": false,
+  "appRebuilt": false,
+  "counts": {
+    "PASS_AUTO": 21,
+    "FAIL": 4,
+    "PASS_NATIVE_WINDOWS": 17,
+    "PASS_PERANGKAT_ANDROID": 19,
+    "NOT VERIFIED": 5,
+    "BLOCKED": 11,
+    "SKIPPED": 2,
+    "PASS_SCHEDULER_RUNTIME": 3
+  },
+  "evidence": [
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-third/android-runtime-verified.json",
+      "sha256": "517feac2ec4dba09d153400a841351bc1a32395df89ba9d823a5569d327f4768"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-third/android-probes.json",
+      "sha256": "deec6c37330c5b6d52aa86ce93f2621fda5cf60b00637f5442c0e5b7dd04dc77"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-third/android-autostart-owner-enabled.json",
+      "sha256": "d7fcd20892e84f6b1721beb910ede4e1daf3f12def917dec8eaa2135295c36a2"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-third/android-thermal-before-app-after-reboot.json",
+      "sha256": "da1cf9ce2ec2b8646f8fbcc7d288dbddbfaf244750bdc607aaa233197e70f3e6"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-third/android-reboot-data-result.json",
+      "sha256": "5e9787606c2a7148daf3d96162ea6bfb920263e8904f45aea1bd596a8753935d"
+    },
+    {
+      "file": "src-tauri/target/qa019-independent/scheduler-third/android-cleanup-os.json",
+      "sha256": "45dc73db459859099e631829746bfe6f764cf7bb0bcbb08d0c18342b7c96b995"
+    }
+  ],
+  "documents": [
+    {
+      "file": "HASIL_SCHEDULER_ANDROID_SETELAH_RESTART_QA_0_1_9.md",
+      "sha256": "af65fa607b76da516105bb12de334b8a2c942c3ed246f2515cb3e525a036e4a4"
+    },
+    {
+      "file": "KOREKSI_DIAGNOSIS_THERMAL_ANDROID_QA_0_1_9.md",
+      "sha256": "d37b2d0caf88be99979738333311b7901f201f9f3458c37ff4a47853fa3d8bf0"
+    },
+    {
+      "file": "HASIL_UJI_QA_0_1_9.csv",
+      "sha256": "f0438432e7d4fb7976d0dd28f0bf031a808146e58ed4ea223e1726cf215b4586"
+    },
+    {
+      "file": "LAPORAN_UJI_SCHEDULER_TERTUTUP_QA_0_1_9.md",
+      "sha256": "3ca13f78e3ddf3575662dff4cb491f6dc1679c96565d909d9bc08dfa8a2193fd"
+    },
+    {
+      "file": "LAPORAN_PENGUJIAN_MANDIRI_CODEX_QA_0_1_9.md",
+      "sha256": "a7095b28d3cb9015d4958970e58a38ff03899ffc40d26ebede49bc36afd67ea7"
+    },
+    {
+      "file": "PANDUAN_LANJUTAN_QA_MANDIRI_0_1_9.md",
+      "sha256": "6eeab2336046880ab13a280773f4bbdb99d952194ceafecae52d24bc56c02464"
+    }
+  ],
+  "cleanupOsJobs": 0,
+  "updatedAt": "2026-12-31T05:24:29.048Z"
+}

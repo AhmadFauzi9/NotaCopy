@@ -1,0 +1,26 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {DatabaseSync} from 'node:sqlite'
+import {connectAndroidQa} from './qa019-android-cdp.mjs'
+const out='src-tauri/target/qa019-independent/scheduler-third',read=f=>JSON.parse(fs.readFileSync(`${out}/${f}`,'utf8')),setup=read('android-setup.json'),before=read('android-after-reboot.json'),probes=read('android-probes.json'),proof=probes.find(r=>r.receipt?.ok&&r.receipt.status==='verified'&&r.schedule?.verified?.at>=Date.parse(setup.at)/1000)
+assert.ok(proof,'No new natural verified receipt; do not open application prematurely')
+const closed=probes.filter(r=>Date.parse(r.at)>=Date.parse(setup.at)&&Date.parse(r.at)<=Date.parse(proof.at)&&r.appActivityResumed===false&&r.appActivityRecords===0)
+assert.ok(closed.some(r=>Date.parse(r.at)<Date.parse(setup.nextAt)&&!r.appProcessAlive),'Require process absent with no Activity before target');assert.equal(proof.appActivityResumed,false);assert.equal(proof.appActivityRecords,0)
+fs.writeFileSync(`${out}/android-closed-proof-before-reopen.json`,JSON.stringify({at:new Date().toISOString(),proof,closedObservationCount:closed.length,openingForVerificationAfterProof:true},null,2))
+const adb='C:/Users/Jipau/AppData/Local/Android/Sdk/platform-tools/adb.exe';execFileSync(adb,['shell','am','start','-n','id.notacopy.app.goal04qa/id.notacopy.app.MainActivity'],{timeout:15000})
+let b;for(let n=0;n<6;n++){try{b=await connectAndroidQa();break}catch(e){if(n===5)throw e;await new Promise(r=>setTimeout(r,2000))}}
+try{
+ const p=b.contexts()[0].pages()[0],call=(command,args={})=>p.evaluate(({command,args})=>window.__TAURI_INTERNALS__.invoke(command,args),{command,args}),drive=(action,args={})=>call('native_drive',{action,...args})
+ const history=await drive('history'),old=new Set(setup.originalHistoryIds),added=history.files.filter(f=>!old.has(f.id));assert.equal(added.length,1);const remote=added[0];assert.equal(remote.id,proof.schedule.verified.fileId??proof.schedule.verified.file_id)
+ const download=await drive('download',{id:remote.id});assert.equal(download.verified,true);assert.match(download.path,/^\/data\/user\/0\/id\.notacopy\.app\.goal04qa\/drive-qa\/downloads\//)
+ const bytes=execFileSync(adb,['exec-out','run-as','id.notacopy.app.goal04qa','cat',download.path],{timeout:20000,maxBuffer:100000000}),hash=b=>crypto.createHash('sha256').update(b).digest('hex'),magic=Buffer.from('NOTACOPY-BACKUP\0\x01');assert.equal(hash(bytes),remote.appProperties.sha256);assert.ok(bytes.subarray(0,magic.length).equals(magic))
+ const ml=bytes.readUInt32BE(magic.length),dl=Number(bytes.readBigUInt64BE(magic.length+4)),start=magic.length+12,manifest=JSON.parse(bytes.subarray(start,start+ml)),dbBytes=bytes.subarray(start+ml);assert.equal(dbBytes.length,dl);assert.equal(hash(dbBytes),manifest.sha256)
+ const dbPath=path.resolve(out,'android-natural-snapshot.sqlite');fs.writeFileSync(dbPath,dbBytes);const db=new DatabaseSync(dbPath,{readOnly:true}),integrity=db.prepare('PRAGMA integrity_check').get().integrity_check,fk=db.prepare('PRAGMA foreign_key_check').all(),transactions=db.prepare('SELECT COUNT(*) n FROM transactions').get().n,payments=db.prepare('SELECT COUNT(*) n FROM payments').get().n;db.close();assert.equal(integrity,'ok');assert.equal(fk.length,0);assert.equal(transactions,before.transactions.length);assert.equal(payments,before.transactions.reduce((n,t)=>n+t.payments.length,0))
+ assert.deepEqual(await call('load_transactions'),before.transactions);assert.deepEqual(await call('load_settings'),before.settings);assert.deepEqual(await call('load_catalog'),before.catalog);assert.deepEqual(await call('load_customers'),before.customers)
+ const saved=await drive('scheduleSave',{config:setup.originalConfig});assert.deepEqual(saved.config,setup.originalConfig);assert.equal(saved.background.registered,false);assert.deepEqual(await call('list_local_backups'),before.backups)
+ const result={at:new Date().toISOString(),status:'PASS_SCHEDULER_RUNTIME',platform:'physical Android M2003J15SC Android12 ARM64',versionCode:1013,packageSha256:'DA6032597C7D3318CB65027CF91E7654D63361161BF6C822332DE58EA14797CE',target:setup.nextAt,verifiedEpoch:proof.schedule.verified.at,activityAbsentDuringProof:true,processAbsentBeforeTarget:true,userConfirmedRemovedFromRecents:true,forceStopUsed:false,manualUploadUsed:false,forcedJobUsed:false,thermalOverrideUsed:false,ownerNormalRebootBeforeTrial:true,ownerBackgroundPermissionsEnabled:true,newRemoteFiles:added.length,remoteFileId:remote.id,createdTime:remote.createdTime,archiveSha256:hash(bytes),snapshotSha256:manifest.sha256,manifestSchemaVersion:manifest.schemaVersion,integrity,foreignKeyViolations:0,transactions,payments,dataAndConfigurationUnchanged:true,localNineBackupsUnchanged:true,originalScheduleRestored:true,backgroundRegistered:false,scope:'Natural Android WorkManager upload with no app Activity after owner reboot cleared stale thermal state. Specific normal closed-app case, not full restart/offline/revocation/fault matrix.'}
+ fs.writeFileSync(`${out}/android-runtime-verified.json`,JSON.stringify(result,null,2));console.log(JSON.stringify(result))
+}finally{await b.close()}

@@ -41,6 +41,16 @@ fn xml_escape(s: &str) -> String {
         .replace('"', "&quot;")
         .replace('\'', "&apos;")
 }
+// Task Scheduler removes default-valued <Enabled>true</Enabled> elements when
+// exporting XML. Their absence means enabled, not an unregistered task.
+fn exported_task_enabled(xml: &str) -> bool {
+    let compact: String = xml.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+    compact.starts_with("<?xml")
+        && compact.contains("<Task")
+        && compact.ends_with("</Task>")
+        && !compact.contains("<Enabled>false</Enabled>")
+        && !compact.contains("<Enabled>0</Enabled>")
+}
 pub fn definition(exe: &str, sid: &str) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?><Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task"><RegistrationInfo><Description>Cadangan NotaCopy Drive QA milik pengguna Windows.</Description></RegistrationInfo><Triggers><CalendarTrigger><Repetition><Interval>PT1M</Interval><Duration>P1D</Duration><StopAtDurationEnd>false</StopAtDurationEnd></Repetition><StartBoundary>2026-01-01T00:00:00</StartBoundary><Enabled>true</Enabled><ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger><LogonTrigger><Enabled>true</Enabled><UserId>{sid}</UserId></LogonTrigger></Triggers><Principals><Principal id="Owner"><UserId>{sid}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals><Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><ExecutionTimeLimit>PT8M</ExecutionTimeLimit><Enabled>true</Enabled></Settings><Actions Context="Owner"><Exec><Command>{exe}</Command><Arguments>--background-backup</Arguments></Exec></Actions></Task>"#,
@@ -71,7 +81,7 @@ pub fn sync(directory: &Path, enabled: bool) -> Result<(), String> {
         let actual = String::from_utf8_lossy(&exists.stdout);
         if actual.contains(&xml_escape(&exe.to_string_lossy()))
             && actual.contains("--background-backup")
-            && actual.contains("<Enabled>true</Enabled>")
+            && exported_task_enabled(&actual)
             && actual.contains("InteractiveToken")
             && actual.contains(&sid)
             && actual.contains("IgnoreNew")
@@ -106,7 +116,7 @@ pub fn status(directory: &Path) -> Value {
         .and_then(|sid| cmd("schtasks.exe", &["/Query", "/TN", &name(&sid), "/XML"]))
         .is_ok_and(|o| {
             o.status.success()
-                && String::from_utf8_lossy(&o.stdout).contains("<Enabled>true</Enabled>")
+                && exported_task_enabled(&String::from_utf8_lossy(&o.stdout))
         });
     let last = fs::read(directory.join("background-last.json"))
         .ok()
@@ -116,6 +126,31 @@ pub fn status(directory: &Path) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn exported_default_enabled_task_is_active() {
+        let xml = r#"<?xml version="1.0"?><Task><Settings></Settings><Triggers><CalendarTrigger/></Triggers></Task>"#;
+        assert!(exported_task_enabled(xml));
+        assert!(exported_task_enabled(&definition("notacopy.exe", "S-1-5-21-42")));
+    }
+    #[test]
+    fn exported_disabled_task_or_trigger_is_not_active() {
+        for element in ["<Enabled>false</Enabled>", "<Enabled> false </Enabled>", "<Enabled>0</Enabled>"] {
+            assert!(!exported_task_enabled(&format!("<?xml version=\"1.0\"?><Task><Settings>{element}</Settings></Task>")));
+            assert!(!exported_task_enabled(&format!("<?xml version=\"1.0\"?><Task><Triggers><CalendarTrigger>{element}</CalendarTrigger></Triggers></Task>")));
+        }
+        assert!(!exported_task_enabled("ERROR: task not found"));
+        assert!(!exported_task_enabled("<?xml version=\"1.0\"?><Task>"));
+    }
+    #[test]
+    fn actual_windows_export_with_default_enabled_is_active() {
+        // Windows /Query /XML omits true Enabled values in both Settings and triggers.
+        let xml = r#"<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy></Settings>
+<Triggers><CalendarTrigger><ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger><LogonTrigger/></Triggers>
+<Actions><Exec><Command>notacopy.exe</Command><Arguments>--background-backup</Arguments></Exec></Actions></Task>"#;
+        assert!(exported_task_enabled(xml));
+    }
     #[test]
     fn task_uses_user_token_no_password_and_quotes_xml() {
         let x = definition(r#"C:\Program Files\A&B\NotaCopy.exe"#, "S-1-5-21-42");

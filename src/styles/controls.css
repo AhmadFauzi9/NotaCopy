@@ -139,11 +139,11 @@
 .mobile-service-summary .service-color-glyph .service-glyph-detail { width:10px; height:10px; background:#dbeafe; }
 
 /* Lebar menu tindakan mengikuti isi, bukan lebar tetap 260 px. */
-.app-action-menu { width:max-content; min-width:min(176px,calc(100vw - 16px)); max-width:calc(100vw - 16px); border-radius:10px; }
+.app-action-menu { width:max-content; min-width:min(160px,calc(100vw - 16px)); max-width:calc(100vw - 16px); border-radius:10px; }
 .app-action-menu button { min-height:32px; padding:6px 10px; gap:8px; font-size:12px; line-height:18px; }
 .app-action-menu button > span { min-width:0; overflow-wrap:anywhere; }
 .app-action-menu hr { margin:3px 6px; }
-@media(pointer:coarse),(max-width:1023px) { .app-action-menu button { min-height:44px; font-size:13px; } }
+@media(pointer:coarse),(max-width:1023px) { .app-action-menu button { min-height:36px; font-size:12.5px; } }
 
 .invoice-composer .service-picker > .panel-heading { padding-right:0; }
 

@@ -1,0 +1,7 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import {spawnSync} from 'node:child_process'
+const base='src-tauri/target/qa019-independent',exe=path.resolve('src-tauri/target/release/notacopy.exe'),root=fs.mkdtempSync(path.resolve(base,'repro-flag-')),db=path.join(root,'id.notacopy.driveqa');fs.mkdirSync(path.join(db,'drive-qa'),{recursive:true});fs.writeFileSync(path.join(db,'notacopy.db'),Buffer.alloc(0));fs.writeFileSync(path.join(db,'drive-qa/schedule.json'),'{}')
+const runs=[];for(let i=0;i<3;i++){const r=spawnSync(exe,['--background-backup'],{env:{...process.env,APPDATA:root},windowsHide:true,timeout:15000,encoding:'utf8'});runs.push({run:i+1,exit:r.status,error:r.error?.message??null,receiptExists:fs.existsSync(path.join(db,'drive-qa/background-last.json'))})}
+fs.writeFileSync(base+'/BUG-P1-BUILD-FEATURE.json',JSON.stringify({at:new Date().toISOString(),severity:'P1',status:'FAIL',artifactVersion:'0.1.9 r3',exeHash:crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex').toUpperCase(),isolatedRoot:root,steps:['Create QA APPDATA with empty DB and disabled schedule','Run exact release executable --background-backup','Expected exit0 and disabled receipt; actual exit2/no receipt'],runs,sourceRootCause:'background_backup::windows_entry returns2 when drive-windows-qa feature missing; package was built without this feature',noUserDataAccess:true},null,2));console.log(runs)

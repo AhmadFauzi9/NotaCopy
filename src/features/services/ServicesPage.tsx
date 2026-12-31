@@ -203,36 +203,41 @@ export function ServicesPage({ focus = 'all', initialServiceId, initialPaper, fo
   const servicesPanel = <div className="service-management-workspace">
     <aside className="service-list-panel">
       <div className="service-list-heading"><div><h3>Daftar layanan</h3><p>{services.length} layanan</p></div><Button variant="outline" disabled={creating||deleting||saving} onClick={()=>void addService()}><FilePlus2 size={15}/>{creating?'Menambah...':'Tambah'}</Button></div>
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 my-2.5">
-        <label className="service-search w-full sm:w-[300px] shrink-0 !mt-0"><Search size={16}/><input aria-label="Cari layanan" placeholder="Cari nama atau kode" value={query} onChange={event => setQuery(event.target.value)}/></label>
-        <div className="service-filter-tabs !my-0 flex-1" role="group" aria-label="Filter status layanan">{(['Semua', 'Aktif', 'Nonaktif'] as const).map(item => <button data-action="neutral" type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>
+      <div className="flex flex-wrap items-center gap-2.5 my-2.5">
+        <label className="service-search min-w-[200px] flex-1 basis-[220px] !mt-0"><Search size={16}/><input aria-label="Cari layanan" placeholder="Cari nama atau kode" value={query} onChange={event => setQuery(event.target.value)}/></label>
+        <div className="service-filter-tabs !my-0 min-w-[210px] flex-1 basis-[210px]" role="group" aria-label="Filter status layanan">{(['Semua', 'Aktif', 'Nonaktif'] as const).map(item => <button data-action="neutral" type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>
       </div>
       <div className="flex items-center gap-2 min-w-0">
         <button data-action="neutral"
           type="button"
           aria-label="Geser daftar layanan ke kiri"
+          disabled={!activeServices.length}
           onClick={() => {
             const el = document.querySelector('.service-list')
             if (el) el.scrollBy({ left: -(window.innerWidth <= 640 ? el.clientWidth + 10 : 200), behavior: 'smooth' })
           }}
-          className="carousel-arrow flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+          className="carousel-arrow flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-40"
         >
           <ChevronLeft size={16} />
         </button>
-        <div className="service-list flex-1 min-w-0" role="list">{activeServices.map(service => <div role="listitem" tabIndex={0} className={`service-list-row cursor-pointer ${selectedService?.id === service.id ? 'selected' : ''}`} key={service.id} onClick={async () => { if(creating||deleting||saving)return;if(service.id!==selectedId&&!await leaveRangeEditor())return;setSelectedId(service.id);setError('');setTierMessage('') }} onKeyDown={async event => { if(event.key==='Enter'||event.key===' '){event.preventDefault();if(creating||deleting||saving)return;if(service.id!==selectedId&&!await leaveRangeEditor())return;setSelectedId(service.id);setError('');setTierMessage('')} }}><span className="service-list-mark"><ServiceIcon service={service}/></span><span className="service-list-copy pr-7"><strong>{service.name}</strong><small>{service.code} · {service.unit}</small></span><span className={`badge ${service.active ? 'green' : 'gray'}`}>{service.active ? 'Aktif' : 'Nonaktif'}</span><button data-action="destructive" type="button" aria-label={`Hapus ${service.name}`} title="Hapus layanan" disabled={creating||deleting||saving} onClick={event => { event.stopPropagation(); void deleteService(service) }} className="absolute bottom-2 right-2 grid place-items-center w-7 h-7 rounded-md text-red-500 hover:bg-red-50 cursor-pointer"><Trash2 size={14}/></button></div>)}</div>
+        {activeServices.length ? (
+          <div className="service-list flex-1 min-w-0" role="list">{activeServices.map(service => <div role="listitem" tabIndex={0} className={`service-list-row cursor-pointer ${selectedService?.id === service.id ? 'selected' : ''}`} key={service.id} onClick={async () => { if(creating||deleting||saving)return;if(service.id!==selectedId&&!await leaveRangeEditor())return;setSelectedId(service.id);setError('');setTierMessage('') }} onKeyDown={async event => { if(event.key==='Enter'||event.key===' '){event.preventDefault();if(creating||deleting||saving)return;if(service.id!==selectedId&&!await leaveRangeEditor())return;setSelectedId(service.id);setError('');setTierMessage('')} }}><span className="service-list-mark"><ServiceIcon service={service}/></span><span className="service-list-copy pr-7"><strong>{service.name}</strong><small>{service.code} · {service.unit}</small></span><span className={`badge ${service.active ? 'green' : 'gray'}`}>{service.active ? 'Aktif' : 'Nonaktif'}</span><button data-action="destructive" type="button" aria-label={`Hapus ${service.name}`} title="Hapus layanan" disabled={creating||deleting||saving} onClick={event => { event.stopPropagation(); void deleteService(service) }} className="absolute bottom-2 right-2 grid place-items-center w-7 h-7 rounded-md text-red-500 hover:bg-red-50 cursor-pointer"><Trash2 size={14}/></button></div>)}</div>
+        ) : (
+          <div className="service-list-empty flex-1 min-w-0 !p-3 grid place-items-center min-h-[86px]">Tidak ada layanan yang cocok.</div>
+        )}
         <button data-action="neutral"
           type="button"
           aria-label="Geser daftar layanan ke kanan"
+          disabled={!activeServices.length}
           onClick={() => {
             const el = document.querySelector('.service-list')
             if (el) el.scrollBy({ left: window.innerWidth <= 640 ? el.clientWidth + 10 : 200, behavior: 'smooth' })
           }}
-          className="carousel-arrow flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+          className="carousel-arrow flex-none grid place-items-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-40"
         >
           <ChevronRight size={16} />
         </button>
       </div>
-      {!activeServices.length && <div className="service-list-empty">Tidak ada layanan yang cocok.</div>}
     </aside>
     {selectedService ? <section className="service-editor-panel">
       <header className="service-editor-heading"><div><p className="eyebrow">PENGATURAN LAYANAN</p><h3>{selectedService.name}</h3><p>{selectedService.code} · tarif tersimpan per ukuran kertas</p></div><div className="service-editor-actions"><label className="service-active-control"><span>{selectedService.active ? 'Aktif' : 'Nonaktif'}</span><button data-action="neutral" type="button" role="switch" aria-label="Layanan aktif" disabled={creating||deleting||saving} aria-checked={selectedService.active} className={`switch ${selectedService.active ? 'on' : ''}`} onClick={() => updateService({ active: !selectedService.active })}><span/></button></label></div></header>

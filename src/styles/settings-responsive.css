@@ -47,6 +47,7 @@
 .service-editor-form { width:100%; }
 .service-form-grid { align-items:start; }
 .service-form-grid > .field { align-content:start; }
+.service-form-grid > .field :is(input,.choice-select-trigger) { height:42px !important; min-height:42px !important; box-sizing:border-box; }
 .service-rate-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:12px; }
 .service-rate-fields > .field { min-width:0; align-content:start; }
 .service-rate-fields-unit { grid-template-columns:repeat(2,minmax(0,1fr)); }

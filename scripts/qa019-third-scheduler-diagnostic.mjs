@@ -1,0 +1,11 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import {execFileSync} from 'node:child_process'
+import {DatabaseSync} from 'node:sqlite'
+const adb='C:/Users/Jipau/AppData/Local/Android/Sdk/platform-tools/adb.exe',out='src-tauri/target/qa019-independent/scheduler-third',run=args=>execFileSync(adb,args,{encoding:'utf8',timeout:15000,maxBuffer:20000000})
+const jobs=run(['shell','dumpsys','jobscheduler']),logs=run(['logcat','-d','-v','brief'])
+const ownBlocks=jobs.split(/\n(?=\s*JOB #)/).filter(s=>s.split('\n').slice(0,2).some(l=>l.includes('id.notacopy.app.goal04qa/androidx.work.impl.background.systemjob.SystemJobService'))).map(s=>s.split('\n').filter(l=>/JOB #|Ready:|Last successful|Last failed|Enqueue|Run time|Standby|Unsatisfied|Restricted due|Source:/.test(l)))
+const privateMatches=logs.split('\n').filter(l=>(l.includes('id.notacopy.app.goal04qa')||l.includes('DriveBackupWorker'))&&/AutoStartManagerService|JobScheduler.Concurrency|SwipeUpClean|WM-/.test(l)).map(l=>l.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[email]'))
+const dirs=fs.readdirSync(out).filter(n=>n.startsWith('workmanager-inspection-')).sort();const dbPath=dirs.at(-1)?path.resolve(out,dirs.at(-1),'androidx.work.workdb'):null;let workSpecs=[],systemIds=[]
+if(dbPath){const db=new DatabaseSync(dbPath,{readOnly:true});const cols=db.prepare('PRAGMA table_info(WorkSpec)').all().map(r=>r.name);const fields=['id','state','run_attempt_count','initial_delay','last_enqueue_time','schedule_requested_at','stop_reason','generation'].filter(c=>cols.includes(c));workSpecs=db.prepare(`SELECT n.name,${fields.map(c=>'w.'+c).join(',')} FROM WorkSpec w JOIN WorkName n ON n.work_spec_id=w.id WHERE n.name LIKE 'notacopy-drive-qa-%'`).all();systemIds=db.prepare('SELECT * FROM SystemIdInfo').all();db.close()}
+const r={at:new Date().toISOString(),scope:'Read-only scheduler/log diagnostic; no launches, manual task trigger, security changes or raw credential logs',ownBlocks,ownLogLines:privateMatches,workSpecs,systemIds,workManagerCopyAt:dbPath?fs.statSync(dbPath).mtime.toISOString():null};fs.writeFileSync(`${out}/android-scheduler-diagnostic.json`,JSON.stringify(r,null,2));console.log(JSON.stringify(r,null,2))

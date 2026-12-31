@@ -108,7 +108,7 @@ html, body { overflow-x: clip; }
 }
 .settings-customer-form {
  display:grid !important;
- grid-template-columns:minmax(0,1fr) 190px auto !important;
+ grid-template-columns:minmax(180px,1fr) 180px auto !important;
  gap:12px 10px !important;
  align-items:end !important;
 }
@@ -117,6 +117,15 @@ html, body { overflow-x: clip; }
 }
 .settings-customer-form .settings-customer-actions button {
  min-height:42px !important;
+}
+@media (max-width: 1023px) {
+ .settings-customer-form {
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) !important;
+ }
+ .settings-customer-form .settings-customer-actions {
+  grid-column:1 / -1;
+  justify-self:end;
+ }
 }
 @media (max-width: 720px) {
  .settings-customer-form {
@@ -514,6 +523,19 @@ html, body { overflow-x: clip; }
 .advanced-filters .manager-filters {
  padding: 8px 14px 14px !important;
 }
+.manager-filters .field :is(.manager-search, input[type="date"], .choice-select-trigger) {
+ height: 42px !important;
+ min-height: 42px !important;
+ box-sizing: border-box;
+}
+.manager-filters .field .manager-search {
+ padding-block: 0 !important;
+}
+.manager-filters .field .manager-search input {
+ height: 100% !important;
+ min-height: 0 !important;
+ padding-block: 0 !important;
+}
 
 /* Seimbangkan padding kiri-kanan tabel Transaksi dan Pesanan di desktop. */
 @media (min-width: 1024px) {
@@ -849,16 +871,17 @@ tr.is-pinned td:first-child {
   grid-row:1 / 4;
   background:#f4f7fb;
   border-radius:12px;
-  padding:32px 12px 12px !important;
+  padding:32px 10px 8px !important;
   min-width:0;
  }
  .transaction-mobile-total-card {
   display:grid;
-  gap:2px;
+  gap:1px;
   min-width:0;
  }
  .transaction-mobile-total-card > span {
   font-size:11px;
+  line-height:1.2;
   color:#64748b;
  }
  .transaction-mobile-total-card > strong {
@@ -866,13 +889,13 @@ tr.is-pinned td:first-child {
   font-weight:800;
   color:#1d4ed8;
   letter-spacing:-.02em;
-  line-height:1.2;
+  line-height:1.15;
   font-variant-numeric:tabular-nums;
-  margin-bottom:4px;
+  margin-bottom:1px;
  }
  .transaction-mobile-total-card > small {
-  font-size:12.5px;
-  line-height:1.35;
+  font-size:12px;
+  line-height:1.25;
   color:#475569;
   font-variant-numeric:tabular-nums;
  }
@@ -882,8 +905,8 @@ tr.is-pinned td:first-child {
  }
  .transaction-table tr.transaction-row {
   grid-template-columns:minmax(0,1fr) 152px !important;
-  gap:8px 12px !important;
-  padding:14px !important;
+  gap:4px 10px !important;
+  padding:10px 12px !important;
   border-radius:14px !important;
   box-shadow:0 1px 3px rgba(15,23,42,.04);
   align-items:stretch;
@@ -894,29 +917,32 @@ tr.is-pinned td:first-child {
   border-bottom:0 !important;
   padding-bottom:0 !important;
   padding-right:0 !important;
-  gap:3px !important;
+  gap:1px !important;
  }
  .transaction-table .invoice-identity-heading {
   display:flex;
   align-items:center;
-  gap:7px;
+  gap:6px;
   flex-wrap:wrap;
  }
  .transaction-table .invoice-link {
   font-size:15px !important;
   font-weight:700 !important;
+  line-height:1.25 !important;
   color:#1e3a5f !important;
   min-height:0 !important;
   padding:0 !important;
  }
  .transaction-table .customer-name {
   font-size:12px !important;
+  line-height:1.25 !important;
   color:#64748b !important;
  }
  .transaction-table td[data-label="Tgl Nota"] {
   grid-column:1 !important;
   grid-row:2 !important;
   gap:2px !important;
+  line-height:1.2 !important;
  }
  .transaction-table td[data-label="Tgl Nota"]::before {
   content:"Tgl Nota:";
@@ -939,14 +965,14 @@ tr.is-pinned td:first-child {
   grid-row:1 / 4;
   background:#f4f7fb;
   border-radius:12px;
-  padding:38px 12px 12px !important;
+  padding:32px 10px 8px !important;
   min-width:0;
  }
  .orders-table tbody tr {
   position:relative;
   grid-template-columns:minmax(0,1fr) 152px !important;
-  gap:8px 12px !important;
-  padding:14px !important;
+  gap:4px 10px !important;
+  padding:10px 12px !important;
   border-radius:14px !important;
   box-shadow:0 1px 3px rgba(15,23,42,.04);
   align-items:stretch;
@@ -956,15 +982,17 @@ tr.is-pinned td:first-child {
   grid-row:1 !important;
   border-bottom:0 !important;
   padding-bottom:0 !important;
-  gap:3px !important;
+  gap:1px !important;
  }
  .orders-table .transaction-identity strong {
   font-size:15px !important;
   font-weight:700 !important;
+  line-height:1.25 !important;
   color:#1e3a5f !important;
  }
  .orders-table .customer-name {
   font-size:12px !important;
+  line-height:1.25 !important;
   color:#64748b !important;
  }
  .orders-table td[data-label="Tenggat / pengingat"] {
@@ -972,6 +1000,7 @@ tr.is-pinned td:first-child {
   grid-row:2 !important;
   gap:2px !important;
   font-size:12.5px !important;
+  line-height:1.2 !important;
  }
  .orders-table td[data-label="Tenggat / pengingat"]::before {
   content:"Tenggat:";
@@ -1105,6 +1134,33 @@ tr.is-pinned td:first-child {
  border-radius: 12px;
  padding: 4px;
  gap: 4px;
+}
+.service-list-panel .service-search {
+ height: 40px !important;
+ min-height: 40px !important;
+ padding-block: 0 !important;
+ box-sizing: border-box;
+}
+.service-list-panel .service-search > input {
+ height: 100% !important;
+ min-height: 0 !important;
+ padding-block: 0 !important;
+}
+.service-list-panel .service-filter-tabs {
+ height: 40px !important;
+ min-height: 40px !important;
+ padding: 3px !important;
+ border-radius: 10px !important;
+ align-items: center !important;
+ box-sizing: border-box;
+}
+.service-list-panel .service-filter-tabs > button {
+ height: 32px !important;
+ min-height: 32px !important;
+ padding: 0 10px !important;
+ border-radius: 7px !important;
+ line-height: 1 !important;
+ white-space: nowrap;
 }
 .segmented button,
 .service-filter-tabs button {
@@ -1292,13 +1348,13 @@ tr.is-pinned td:first-child {
   .app-shell .settings-service-page .service-list-panel .service-filter-tabs > button {min-height:32px!important;}
  }
 }
-/* Tinggi filter layanan desktop mengikuti tab Kalkulator. */
-@media(min-width:1024px) and (pointer:fine) {
- .settings-service-page .service-filter-tabs > button {height:36px;}
+/* Tinggi filter layanan mengikuti tab ringkas di semua ukuran layar. */
+@media(min-width:768px) {
+ .settings-service-page .service-filter-tabs > button {height:32px;padding:0 10px;line-height:1;white-space:nowrap;}
 }
 @layer nc-actions {
- @media(min-width:1024px) and (pointer:fine) {
-  .app-shell .settings-service-page .service-list-panel .service-filter-tabs > button {min-height:36px!important;}
+ @media(min-width:768px) {
+  .app-shell .settings-service-page .service-list-panel .service-filter-tabs > button {min-height:32px!important;}
  }
 }
 /* Kalkulator HP: tautan grosir di kanan, kedua isian diskon sejajar. */

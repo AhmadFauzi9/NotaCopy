@@ -1,8 +1,9 @@
 {
   "version": "0.1.9",
+  "build": { "features": ["drive-android-qa"] },
   "bundle": {
     "android": {
-      "versionCode": 1011
+      "versionCode": 1014
     }
   }
 }

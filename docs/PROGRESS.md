@@ -1922,3 +1922,72 @@ Izinbuild/push terbaru dilanjutkan setelahperbaikanfilterperiode,tinggi36px/padd
 PASS500Vitest/66file,typecheck,lint,frontendbuild,Rust74/1ignored,Kotlin3JVM;browserkatalogawal4+2,Piutang8,pembayaransebagian/koreksi2,Tagihan4,filterperiode8. Radiusbaselinehistoris8pxversus9pxsource terbaruSKIPPED tanpa mengembalikanCSSpengguna. PercobaanbuildAndroid awalclangNDK PermissionDenied danGradlecacheditolak;ulangdenganizintoolchainexistingberhasil,source tetap. Androidyangdihentikansaatarahanjeda tidakdinyatakansebagaihasilfinal. VerifikasiAPKJSON dipisahdariwarningJava denganhashAPKtetapcocok.
 
 Paket src-tauri/target/qa-delivery/qa-0.1.9-2026-12-31 berisiEXE/APK,manifest,SHA256SUMS,laporan,panduanumumstep-by-step,CSV,diagnostics,danscreenshot. Panduan PANDUAN_UJI_PERANGKAT_QA_0_1_9.md memisahkanPASSauto dariNOTVERIFIEDperangkat danSKIPPED;S01-S08 tetap. Hasilpengguna belumada catatanpada paketbaru;tidakmenyalinPASSperangkat1010. Sourceproduksiidentifier/versi,signingQA,DBschema danmesinscheduler tetap;konfigurasiQA sajamenjadi0.1.9/1011. PengembanganperangkatdanGooglebackgroundnyata masihNOTVERIFIED.
+
+## 31 Desember 2026 - Laporan Android: panel Google Drive hilang
+
+Pengguna mengonfirmasi gejala lewat screenshot. Source BackupPage menyembunyikan panel ketika available false; native Android mensyaratkan drive-android-qa, sedangkan fingerprint r3 menunjukkan fitur kosong. Konfigurasi QA sudah dikoreksi; tes scripts/qa-feature-config.test.mjs PASS. APK code1011 terpasang belum diperbaiki, tidak ditimpa atau dibangun ulang pada langkah ini. Tidak mengubah desain/data. Detail docs/BUG_BACKUP_DRIVE_ANDROID_QA_0_1_9.md. Runtime Android/OAuth/WorkManager NOT VERIFIED; Windows tetap prioritas pengguna.
+
+
+### Konfirmasi Android fisik 08.43 WIB
+ADB M2003J15SC Android12 ARM64 terhubung. Paket terpasang0.1.9/code1011 memiliki hash persis APKfinalr3 AA9C8CB83CAC50D55BA9C20B48FDB04AEB559D9306866A50BE00BEBE53344547. Native available mengembalikan false langsung di WebView aplikasi: gejala panelDrive FAIL terkonfirmasi perangkatfisik. Bukti android-drive-readonly.json pada diagnosticsqa019-independent. Pemeriksaan baca saja; beluminstall/ubahdata/akun/jadwal. Menunggu kepastian perangkat khususQA sebelum tes tulis; runtimeGoogle/WorkManager belumterverifikasi.
+
+## 31 Desember 2026 - QA mandiri native Windows dan Android code1012
+
+Windows menggunakan akun NotaCopyQA019 dengan KnownFolders terpisah. Freshinstall0.1.8,siapkan5nota/profil/logo/katalog/harga/pelanggan/printerpreferensi/backupnonaktif,updateinstallerfinalr3lalur4 tanpauninstall. Deep-equality data/config PASS pada keduaupdate. r3Driveavailablefalse; r4true. NativeUI pembayaran10.000+40.000 lunas,bataltanpatulis,empataksespembayaran,aliasnavigasiPesanan,Menunggulama,sematan,statusnext/manual,koreksihistoris dan guardkeuangan PASS. ConcurrentpaymentID sama tersimpansekali. Native50nota/30pembayaran/20status PASS;20close-launchnormal memverifikasi55nota36recordpembayaran/configtetap. PiutangpelangganQA3nota:150.000→100.000→25.000→0/3→2→1→0 PASSmelaluiUI native;Angka55restart adalah sebelum penambahan3nota BudiQA.
+
+24screenshotWebViewWindows terpasang (Pesanan/Piutang/Backup×4lebar320/399/768/1440×2tema) tanpaoverflowhorizontal. BukanPASSAndroidfisik. NativefiledialogWindowsBLOCKED karenaComputerUsekenabatasalat; scopefiletidakdibypass. Backup/restorehostteruji,bukanN08nativeUI. TaskSchedulerdiagnostik1triggeralami tanpaGoogle PASS_AUTO,bukanPASS_SCHEDULER_RUNTIMEbackup. Jadwalnonaktifharian/mingguan/invalid diuji nativeWindows dan dikembalikan; OAuthDesktopQA belumdisiapkan.
+
+501Vitest/67file,typecheck,lint,frontendbuild PASS. Rust74PASS/1ignored suitebiasa;tesCredentialManagersementara yangdiabaikan dijalankantersendiri1PASS(dummyrandomdibersihkan),total75tesdijalankan. Kotlin3PASS logexisting/nativeKotlin89inputcocokr3. Perubahantombol/CSSparaleldiworkspace dipertahankan;tidakditulisataurollbackolehQAini. Paketnativekoreksimemakaifrontendr3beku,bukandistworkingcopybaru.
+
+Pengguna kemudian mengonfirmasiHPkhususQA dan menyetujuiAPKcode1012/transaksipercobaan. KonfigurasiAndroidsajatidakcukupmeneruskanfiturkeGradle; ditambahscripts/build-android-driveqa.ps1denganCLI--featuresdrive-android-qa danassertfingerprint. Kandidatawalcode1012fiturkosongtidakdipasang. Buildbenarcode1012 SHA256 CBA61F88C1C6EF57D3EF900638B7A7B61E728FF9A33281C88D294CF045C01E15;signerQA/ARM64/16KB/JNI/Worker/frontendr3PASS. UpdateADB-rberhasiltanpauninstall;25nota/config/katalog/pelanggansebelumupdateidentik;Driveavailabletrue.P1hilangnyapanelteratasi padanativecapability.
+
+Androidfisik:seed3notaQAbaru200.000/DP50.000/sisa150.000,concurrentduplicatepayment,overpay/cancelpaidguard,koreksipembayaran PASS. Existing25notadanpengaturan tetapidentik setelahpengujian. InspeksihostsalinanDB+WALstabilberhashdariHP:integrity_checkok/foreign_key_check0,28nota23recordpembayaran; bukanrestoreatauBackupEngine. Prosescode1012hidup,crashbufferPIDsekarangtanpafatal. TesUIterhenti karenalayarHPmati/terkunci,viewport0×0; bukanhukumanCSSatau buktiappcrash. MIUImenolakINJECT_EVENTS;tidakmengubahkeamanan. MenunggupenggunamembukakunciHP dan konfirmasiakunGoogleterhubungbolehdipakaiQA. Belumupload/ubahakun/aktifkanjadwalDrive.
+
+Laporanberjalan:docs/LAPORAN_PENGUJIAN_MANDIRI_CODEX_QA_0_1_9.md. Bukti:src-tauri/target/qa019-independent. Manifest/checksumr4dibuatperfolderdeliveryWindowsdanAndroid;paketr3aslitidakditimpa.TidakpushGitHub. RuntimeGoogle/WorkManageralamimasihNOTVERIFIED.
+
+
+## 31 Desember 2026 — Tindak lanjut QA native, restore code1013 dan OAuth publik
+
+DuaP1 direproduksi:fiturDrive tidakdikompilasi r3(diperbaiki Windowsr4/Android1012),restoreinternalAndroidditolak grant(diperbaiki1013). APK1013 dipasang-r denganizin;30nota26payments/configtetap;5restoreinternalPASSdan3pathnegatifditolak. Original25notaAndroid/customer/settings/catalogtetap;9backupinternal tidakdihapus. SatuuploadDriveQA/downloadverified/restoremerge nyataPASS;arsipmanifest/checksum/SQLiteintegrityok.
+
+JadwalalamiWorkManager ditunggu47.19menit lewat09:25WIB denganuItertutupnormal,processabsen/stoppedfalse;OSREJECT_ALL/CONNECTIVITYmencegahrun. BLOCKED,bukanPASSruntime. KonfigurasiawalweeklySabtu07:00nonaktifdipulihkan/registeredfalse.WindowsGooglealamimasihBLOCKEDOAuthQA;taskdummyalamidan20runnerdisabledhanyadiagnosis. Windows20restartGUIdan50nota30payment20statusnativePASS.
+
+PenggunamenyetujuiExternal/Inproductiondanwebsitepubliknotacopy-info. Homepage/privasiHTTP200,namaNotaCopy/emaildukunganexistingtetap,scopehanyadrive.file. GoogleCloudBrandingtersimpan/AudienceInproduction. AkunBnon-pengujiberhasilmenurutpengguna;nativebindingberubah/connected/history0/fileujiAabsenPASS. KepemilikanURLprefixSearchConsoleterverifikasi;Googlememintatunggu24jamuntukretryBranding,belumclaimverifiedbrand. Sourceaplikasitidakdipush,hanyarepowebsiteyangdiizinkan.
+
+Pemeriksaanakhirtypecheck/lint/501Vitest67file/frontendbuildexit0. Rust78PASS1ignored+CredentialManagertestterpisahsebelumnya1PASS;Kotlin3PASSsourceexisting. CSSproduk/fiturkeuangan/schema/schedulertidakdirombak;perubahanUIparaleldipertahankan.Paketnativekoreksimemakaifrontendr3beku.LaporandanCSVQ3diperbaruidenganbuktiseparat;FAILhistorisdisimpan.Rincian:docs/LAPORAN_PENGUJIAN_MANDIRI_CODEX_QA_0_1_9.md.
+
+## 31 Desember 2026 — Pengujian scheduler lanjutan, hasil Windows nyata
+
+Pengguna menolak akun Windows kedua dan mengonfirmasi NotaCopy Drive QA pada akun Windows sekarang hanya berisi data percobaan serta mengizinkan backup Google. Tidak membuat akun baru, tidak reset password akun QA lama. Installer r4 terverifikasi dipasang pada lokasi QA akun sekarang. OAuth existing tersedia/connected; tidak mengganti akun atau menyalin kredensial antarprofil.
+
+Baseline 5 nota/4 pembayaran/settings/catalog/customers dicatat. Jadwal 11.29 WIB didaftarkan, UI ditutup normal pukul 11.26, tidak ada proses antarmuka. Task OS berjalan alami, exit0 dan receipt verified. Satu file Google baru diunduh: SHA256 arsip/manifest/snapshot cocok, SQLite integrity_check ok/FK0, 5nota/4payments sama. Siklus alami berikutnya tidak menambah file duplikat. PASS_SCHEDULER_RUNTIME Windows r4 untuk skenario ini; bukan seluruh matriks restart/offline/fault. Konfigurasi harian21:00 nonaktif dipulihkan; task sudah tidak ada dan UI ditutup. Bukti scheduler-second/windows-runtime-verified.json dan windows-r4-cleanup-os.json.
+
+Ditemukan P2: status registrasi false karena ekspor schtasks menghilangkan Enabled=true yang merupakan default. Diperbaiki terbatas pada pemeriksaan status/kecocokan task; tanpa perubahan trigger, interval, keamanan, engine atau tampilan. Tiga tes baru; Rust81PASS/1ignored. Build Windows r6 memakai frontend r3 beku sedang diproses; hasil paket/runtime belum boleh dianggap lulus sebelum diuji.
+
+Android code1013: percobaan alami kedua target11:25, aplikasi ditutup normal tanpa force stop. Pengguna mengatur Tanpa pembatasan dan Mulai otomatis; CONNECTIVITY kemudian terpenuhi dan bucket berubah dari RARE. Worker masih ditunda sistem karena thermal throttling status3/Restricted due to thermal. Tidak mematikan perlindungan suhu atau memicu job paksa. Observasi alami masih berjalan; belum PASS Android. Bukti tersimpan terpisah pada scheduler-second/android-probes.json.
+
+## 31 Desember 2026 — Penutupan hasil uji scheduler tertutup
+
+Windowsr4 dan r6 PASS_SCHEDULER_RUNTIME dengan GUI tertutup,jadwal alami11.29/11.44,masing-masing1fileDrivebaru,checksum/manifest/SQLitevalid,tidakduplikatpadasiklusberikutnya. R6 memperbaiki P2statusdefaultEnabledXML;registrasiweekly/daily/idempotentdanUIterdaftarPASS. Original5nota/4paymentsWindows/settings/catalog/customersdipertahankan;ditambah1notaQAuntukr6. Jadwal21:00nonaktifdipulihkan/task0/UI0.TidakmembuatakunWindowsbaru.
+
+Android1013:BLOCKED. Ditunggu 25.4 menit lewat target dengan NotaCopy tertutup normal. Izin background membuat koneksi terpenuhi, tetapi OS terus menahan job karena thermal throttling status3. Tidak ada eksekusi/upload background yang berhasil dibuktikan. KonfigurasiawalweeklySabtu07:00nonaktifdipulihkan/registeredfalse;izinbackgroundpilihanpenggunadipertahankan. Rust81PASS1ignored;501Vitest/typecheck/lint/frontendbuildPASS. Desainr3beku,identitas/signing/schema/versiaplikasitetap.Tidakpushaplikasi. Laporan:docs/LAPORAN_UJI_SCHEDULER_TERTUTUP_QA_0_1_9.md;CSVQ4ditambah,tanpamenghapushistoris.
+
+## 31 Desember 2026 — Koreksi interpretasi status thermal Android
+
+Pengguna melaporkan indikator suhu HP normal. Pemeriksaan ulang tiga sampel sekitar12.00WIB mengonfirmasi HAL terbaru CPU37,1–39,7°C/baterai32°C/SKIN34°C,semuanya status0;BatteryService32,5°C. Cache layanan masih menyimpan SKIN52°C/status3 dan JobScheduler masih thermal throttling. IsStatusOverridefalse. Kesimpulan HP pasti panas ditarik kembali: panas aktual tidak terbukti; ada ketidaksesuaian cache/status layanan dengan HAL terbaru. Penyebab belum dipastikan,tidak menyebut bugvendor sebagai fakta. Status scheduler tetapBLOCKED sampai ada bukti runtime. Tidak mengubah proteksi,sourceproduk,akun,jadwal atau data. Dokumen koreksi dan bukti android-thermal-recheck.json ditambahkan. Menunggu kesiapan waktu restart normal HP QA dari pengguna untuk diagnosis berikutnya.
+
+### Restart normal pemilik dan checkpoint scheduler ketiga
+
+Pemilik mengonfirmasi restart sendiri; perintahrestartkomputerbelumterkirim karenaUSBterputuslebihdahulu. SetelahUSBkembalidanHPdibukakunci,boot_completed1/uptime158detik. SebelumNotaCopydibuka,3sampel thermalstatus0/HALstatus0/schedulerthermalfalse,tanpaoverride. Data sesudahrestartcocokdenganbaselinecode1013yangsudahdikonfirmasiutuh11.51:30nota26payments9backup/config/catalog/customers. Baselinebarutepatsebelumrestarttidakterambil;basisperbandingandinyatakanpadaJSON. Uji alamibaru12.11WIBdidaftarkan,akunQAexistingtetap,belumPASS. Bukti scheduler-third;menunggupenutupanaplikasinormalolehpenggunasebelumtarget.
+
+### Job siap ditolak AutoStartManagerService sesudah restart
+
+Pemilikmengonfirmasitutupnormal/keluarrecent. Sebelum12.11:processabsent/Activity0/stoppedfalse/thermal0/koneksiterpenuhi. Setelahjob14READY,logMIUIAutoStartManagerServicemenolakSystemJobServicepaketQA,JobScheduler.ConcurrencyError executing. WorkManagerENQUEUED/run_attempt_count0,receiptbelumberubah. Penyebabthermalbukanlagi hambatanteramati;penolakanmulaibackgroundvendor kini terbukti pada layananini. RUN_ANY_IN_BACKGROUNDallow;MIUIOP10008ignore dicatat tanpaasumsipemetaannomor. MemintapemilikperiksasakelarMulaiotomatisQA sesudahrestart,terpisahdaripenghematbaterai. Tidakmengubahappops/memaksajob/mengubahproteksi. Observasiperiodikmasihberjalan;statusbelumPASS.
+
+## 31 Desember2026 — Android scheduler tertutup berhasil sesudah restart/izin autostart
+
+PASS_SCHEDULER_RUNTIME code1013 perangkatfisik. Thermalstatuscache3versusHAL0sebelumnya dikoreksi;sesudahrestartpemilikthermal0danrestrictionfalse. Data30nota26payments9backup/configtetap. Target12.11jobsekali-jalanditolakMIUIAutoStartManager;pemilikmenemukansakelarMulaiotomatismatilalumengaktifkan,vendorignore→allow. Aplikasitetaptertutup,workerOSalamikemudianbackupverified;1fileGooglebaru,unduhanchecksum/manifest/SQLitevalid,30nota26payments. Tidakmanualupload/forcedjob/override/buildu lang/sourceprodukbaru. Konfigurasiawalnonaktifdipulihkan/registeredfalse. Bukti scheduler-third/android-runtime-verified.json;CSVQ5ditambahhistoristetap;docs/HASIL_SCHEDULER_ANDROID_SETELAH_RESTART_QA_0_1_9.md.
+
+## 31 Desember2026 — Build gabungan terbaru r7/code1014 dan persiapan push
+
+Pengguna meminta buildulangdanpushGitHub. Snapshot401inputfrontend/native terbaru dibekukan qa019-final-r7,frontendindex-DbOSi2uU.js/index-m40ciKQz.csssamadikedua platform. RevisiUI/logopenggunadipertahankan. QA0.1.9/code1014,identity/signingexistingtetap,tidakuninstall/reset/installatauubahjadwal. PASS501Vitest67file/typecheck/lint/frontendbuild,Rust81/1ignored,browser40kombinasi4lebar2tema5halaman. Windowsassets/identity/3disabledheadlessPASS;AndroidfeatureCLI/signing/ARM64/16KB/JNI/Worker/asetPASS. Hash sourceinputtidakberubahselamabuild. Manifest/checksum/laporan/panduandiperbarui. RuntimepaketbaruNOTVERIFIED;PASSschedulersebelumnyatetapberlabelr4/r6/1013. APK/EXE/diagnostics/database/secret tidakdipushkeGit.
