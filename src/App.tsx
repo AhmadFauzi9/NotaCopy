@@ -1,3 +1,4 @@
+import {PageBackButton} from './components/ui/page-back-button'
 import {CatalogPriceGate} from './features/services/CatalogPriceGate'
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
@@ -47,7 +48,8 @@ function BackupScheduler() {
   }, [native, loading, reportError])
   return null
 }
+function BackupRoute(){return <div className="page-content"><header className="page-heading"><div><h1>Cadangan data</h1><p>Pilihan dan status cadangan.</p></div><PageBackButton fallback="/pengaturan"/></header><BackupPage/></div>}
 export default function App() {
-  return <DemoProvider repository={repositories.transactions} catalogRepository={repositories.catalog} settingsRepository={repositories.settings} native={isTauri()}><BackupScheduler/><BrowserRouter><InvoiceSessionGate><Routes><Route element={<AppShell />}><Route index element={<Dashboard />} /><Route path="/kalkulator" element={<CalculatorPage />} /><Route path="/buat-nota" element={<CatalogPriceGate><InvoiceBuilder /></CatalogPriceGate>} /><Route path="/transaksi" element={<TransactionWorkspace />} /><Route path="/pesanan" element={<OrdersPage />} /><Route path="/pembayaran" element={<LegacyPaymentsRoute />} /><Route path="/layanan" element={<ServicesPage />} /><Route path="/template" element={<ReceiptTemplatePage />} /><Route path="/laporan" element={<ReportsPage />} /><Route path="/pengaturan" element={<SettingsPage />} /><Route path="/pengaturan/profil" element={<ProfileSettingsPage />} /><Route path="/backup" element={<BackupPage />} /><Route path="/lisensi" element={<LicensePage />} /><Route path="*" element={<ModulePlaceholder title="Halaman tidak ditemukan" missing />} /></Route></Routes></InvoiceSessionGate></BrowserRouter></DemoProvider>
+  return <DemoProvider repository={repositories.transactions} catalogRepository={repositories.catalog} settingsRepository={repositories.settings} native={isTauri()}><BackupScheduler/><BrowserRouter><InvoiceSessionGate><Routes><Route element={<AppShell />}><Route index element={<Dashboard />} /><Route path="/kalkulator" element={<CalculatorPage />} /><Route path="/buat-nota" element={<CatalogPriceGate><InvoiceBuilder /></CatalogPriceGate>} /><Route path="/transaksi" element={<TransactionWorkspace />} /><Route path="/pesanan" element={<OrdersPage />} /><Route path="/pembayaran" element={<LegacyPaymentsRoute />} /><Route path="/layanan" element={<ServicesPage />} /><Route path="/template" element={<ReceiptTemplatePage />} /><Route path="/laporan" element={<ReportsPage />} /><Route path="/pengaturan" element={<SettingsPage />} /><Route path="/pengaturan/profil" element={<ProfileSettingsPage />} /><Route path="/backup" element={<BackupRoute />} /><Route path="/lisensi" element={<LicensePage />} /><Route path="*" element={<ModulePlaceholder title="Halaman tidak ditemukan" missing />} /></Route></Routes></InvoiceSessionGate></BrowserRouter></DemoProvider>
 }
 

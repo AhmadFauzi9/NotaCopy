@@ -39,7 +39,7 @@ html[data-theme="dark"] .nc-button[data-variant="outline"]{background:var(--nc-s
 html[data-theme="dark"] .nc-button[data-variant="outline"]:hover:not(:disabled){background:var(--nc-surface-raised)!important;border-color:var(--nc-border-hover)!important;color:var(--nc-text-strong)!important;}
 html[data-theme="dark"] :is(.transactions-panel .invoice-link,.queue-footer,.business-profile-photo-actions button,.reset-calc){color:var(--nc-link)!important;}
 
-html[data-theme="dark"] .bottom-nav>a.active{color:var(--nc-link)!important;}
+html[data-theme="dark"] .bottom-nav>a.active{color:var(--nc-on-action)!important;}
 
 html[data-theme="dark"] :is(.brand-mark,.primary-create){background:var(--nc-action)!important;color:var(--nc-on-action)!important;}
 html[data-theme="dark"] .primary-create:hover{background:var(--nc-action-hover)!important;}

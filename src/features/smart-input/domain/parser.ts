@@ -1,6 +1,9 @@
 import { fixedServicePaper } from '../../../domain/servicePaper'
 import { normalizeInput } from './normalizer'
 import { oneEditApart } from './aliases'
+import { numericInputIssue } from './numericInput'
+import {itemQuantityIssue,isBlockingItemIssue,splitItemClauses} from './itemSyntax'
+import type {Service} from '../../../domain/models'
 import type { ItemProposal, SmartCatalog, SmartIntent } from './types'
 
 export const emptyProposal = (source = ''): ItemProposal => ({ source, candidates: [], serviceId: '', paperSize: '', mode: 'sheets', single: '', double: '', pages: '', copies: '', side: '', manualSingle: '', manualDouble: '', manualUnit: '', quantity: '' })
@@ -43,10 +46,12 @@ function candidatesFor(text: string, catalog: SmartCatalog) {
   if (prefixes.length) return prefixes.map(s => s.id)
   return []
 }
-export function parseItem(source: string, catalog: SmartCatalog): ItemProposal {
+export function parseItem(source: string, catalog: SmartCatalog,contextService?:Service): ItemProposal {
   const p = emptyProposal(source)
   const named=extractItemName(source)
   if(named.itemName)p.itemName=named.itemName
+  const numericIssue=numericInputIssue(named.input,catalog)
+  if(numericIssue)return {...p,issue:numericIssue}
   let text = normalizeInput(named.input).text.replace(/^(?:sudah saya (?:bilang|sebut)|maksud saya|maksudnya|yang saya maksud|layanan(?:nya)?)\s+/,'')
   const words = [...new Set(catalog.services.filter(s=>s.active).flatMap(s=>normalizeInput(s.name).tokens).filter(word=>/^[\p{L}]{5,}$/u.test(word)))]
   text = text.split(' ').map(word=>{
@@ -93,7 +98,7 @@ export function parseItem(source: string, catalog: SmartCatalog): ItemProposal {
     if (p.side === 'duplex' && !p.double) p.double = sheets
     if (p.side === 'single') p.double = '0'
     if (p.side === 'duplex') p.single = '0'
-    p.quantity = sheets || text.match(/(\d+) (?:buah|buku|satuan|dokumen|jilid)/)?.[1] || amount(withoutPaper.replace(/\b[12] sisi\b/g, ''))
+    p.quantity = sheets || text.match(/(\d+) (?:buah|buku|satuan|dokumen|jilid|pcs|pak|dus|set|jasa)/)?.[1] || amount(withoutPaper.replace(/\b[12] sisi\b/g, ''))
     if(p.side==='single'&&!p.single)p.single=p.quantity
     if(p.side==='duplex'&&!p.double)p.double=p.quantity
   }
@@ -102,19 +107,25 @@ export function parseItem(source: string, catalog: SmartCatalog): ItemProposal {
   if (/\brangkap\b/.test(text) && p.mode !== 'pages') p.issue = 'Rangkap memerlukan jumlah halaman. Pilih mode halaman dan rangkap.'
   let remaining = text
   const vocabulary = [...catalog.services.flatMap(s => [s.name, s.code, s.category]), ...catalog.paperSizes.map(s => s.name)].map(value => normalizeInput(value).text).sort((a,b) => b.length-a.length)
+  const possible=catalog.services.filter(s=>p.candidates.includes(s.id))
+  const sharedUnit=possible.length&&possible.every(s=>s.kind===possible[0]!.kind&&normalizeInput(s.unit).text===normalizeInput(possible[0]!.unit).text)?possible[0]:undefined
+  const chosen=catalog.services.find(s=>s.id===p.serviceId)??contextService??sharedUnit
+  if(chosen?.kind==='unit')vocabulary.push(normalizeInput(chosen.unit).text)
   for (const word of vocabulary) if (word) remaining = remaining.replace(new RegExp(`\\b${escape(word)}\\b`, 'g'), ' ')
   if (p.serviceId) {
     const first = normalizeInput(catalog.services.find(s => s.id === p.serviceId)?.name ?? '').text.split(' ')[0]
     if (first) remaining = remaining.replace(new RegExp(`\\b${escape(first)}\\b`, 'g'), ' ')
   }
-  remaining = remaining.replace(/\b(?:fotokopi|print|hitam|putih|warna|lembar|halaman|rangkap|sisi|dan|tambah|buah|buku|satuan|dokumen|untuk|sebanyak|dengan|jilid|scan|laminasi)\b|\d+|[,;]/g, '').trim()
+  remaining = remaining.replace(/\b(?:fotokopi|print|hitam|putih|warna|lembar|halaman|rangkap|sisi|dan|tambah|buah|buku|satuan|dokumen|pcs|pak|dus|set|jasa|untuk|sebanyak|dengan|jilid|scan|laminasi)\b|\d+|[,;]/g, '').trim()
   if (remaining) p.issue = 'Ada bagian pesan yang belum dikenali. Periksa seluruh isian sebelum menggunakan item.'
   const selected=catalog.services.find(s=>s.id===p.serviceId)
   if(selected&&!p.paperSize)p.paperSize=fixedServicePaper(selected)??''
+  const quantityIssue=itemQuantityIssue(text,catalog,chosen)
+  if(quantityIssue)p.issue=quantityIssue
   return p
 }
 
-export function parseSmartInput(original: string, catalog: SmartCatalog): SmartIntent {
+export function parseSmartInput(original: string, catalog: SmartCatalog,correctionService?:Service): SmartIntent {
   const raw = original.trim()
   const text = normalizeInput(raw).text
   if (!text) return { type: 'clarify', message: 'Tuliskan layanan atau perintah terlebih dahulu.' }
@@ -127,6 +138,8 @@ export function parseSmartInput(original: string, catalog: SmartCatalog): SmartI
   if (customer) return { type: 'customer', value: customer[1]!.trim() }
   const note = raw.match(/^(?:catatan|catat)\s+(.+)$/i)
   if (note) return { type: 'notes', value: note[1]!.trim() }
+  const numericIssue=numericInputIssue(extractItemName(raw).input,catalog)
+  if(numericIssue)return {type:'clarify',message:numericIssue}
   if (/\b(nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan)\s+(nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan)\b/i.test(raw)) return { type: 'clarify', message: 'Urutan angka belum jelas. Tulis jumlah dengan angka, misalnya 12 lembar.' }
   if (/\d,\d|\d\.\d{1,2}(?:\D|$)/.test(raw)) return { type: 'clarify', message: 'Angka pecahan belum dapat digunakan. Masukkan bilangan bulat yang jelas.' }
   if (/^diskon\b/.test(text)) {
@@ -136,6 +149,7 @@ export function parseSmartInput(original: string, catalog: SmartCatalog): SmartI
     return value ? { type: 'discount', value, kind: /persen|%/.test(text) ? 'percent' : 'amount' } : { type: 'clarify', message: 'Berapa diskonnya? Contoh: diskon 10 persen.' }
   }
   if (/^(bayar|dp|pembayaran)\b/.test(text)) {
+    if(!/^(?:bayar|dp|pembayaran) \d+(?: (?:tunai|transfer))?$/.test(text))return{type:'clarify',message:'Tulis satu nominal dan satu metode pembayaran, misalnya bayar 20000 tunai.'}
     if ((text.match(/-?\d+(?:[.,]\d+)?/g)?.length ?? 0) !== 1) return { type: 'clarify', message: 'Masukkan satu jumlah pembayaran yang jelas.' }
     const value = amount(text)
     return value ? { type: 'payment', value, ...(/transfer/.test(text) ? { method: 'Transfer' } : /tunai/.test(text) ? { method: 'Tunai' } : {}) } : { type: 'clarify', message: 'Masukkan jumlah uang yang diterima.' }
@@ -147,6 +161,10 @@ export function parseSmartInput(original: string, catalog: SmartCatalog): SmartI
   if (correction) {
     const command = correction[2]!
     if (/^(?:harga|tarif)\b/.test(command)) {
+      const assignments=command.match(/\b(?:1 sisi|2 sisi|satuan) (?:\d+|otomatis)\b/g)??[]
+      const targets=assignments.map(value=>value.replace(/ (?:\d+|otomatis)$/,''))
+      const remaining=command.replace(/^(?:harga|tarif)\s+/,'').replace(/\b(?:1 sisi|2 sisi|satuan) (?:\d+|otomatis)\b/g,'').replace(/\b(?:dan|harga|tarif)\b/g,'').trim()
+      if(remaining||!assignments.length||new Set(targets).size!==targets.length)return{type:'clarify',message:'Tulis satu tarif yang jelas untuk setiap sisi atau satuan. Pisahkan perubahan lain.'}
       const patch: Partial<ItemProposal> = {}
       const one = command.match(/1 sisi (\d+|otomatis)/)?.[1]
       const two = command.match(/2 sisi (\d+|otomatis)/)?.[1]
@@ -156,7 +174,9 @@ export function parseSmartInput(original: string, catalog: SmartCatalog): SmartI
       if (unit !== undefined) patch.manualUnit = unit === 'otomatis' ? '' : unit
       return Object.keys(patch).length ? { type: 'correct', index: Number(correction[1])-1, patch } : { type: 'clarify', message: 'Contoh: ubah item 1 tarif satu sisi 777 atau tarif dua sisi otomatis.' }
     }
-    const value = parseItem(correction[2]!, catalog)
+    const value = parseItem(correction[2]!, catalog,correctionService)
+    if(value.issue)return{type:'clarify',message:value.issue}
+    if(value.serviceId&&correctionService&&value.serviceId!==correctionService.id)return{type:'clarify',message:'Perintah menyebut layanan yang berbeda dari item tujuan. Gunakan Edit item untuk mengganti layanan agar tarif dan jumlah tidak tertukar.'}
     const patch: Partial<ItemProposal> = {}
     for (const key of ['paperSize','side','single','double','pages','copies','quantity'] as const) if (value[key] !== '') Object.assign(patch, { [key]: value[key] })
     if(value.itemName!==undefined)patch.itemName=value.itemName
@@ -166,15 +186,19 @@ export function parseSmartInput(original: string, catalog: SmartCatalog): SmartI
   // Pecah hanya ketika klausa berikutnya memulai layanan katalog baru.
   const named=extractItemName(raw)
   if(named.itemName&&named.itemName.length>160)return{type:'clarify',message:'Nama item maksimal 160 karakter. Singkat namanya, lalu kirim kembali.'}
-  const clauses = normalizeInput(named.input).text.split(/\s*(?:,|;|\bdan\b|\btambah\b)\s*/).filter(Boolean)
+  const clauses = splitItemClauses(normalizeInput(named.input.replace(/\r?\n+/g,' ; ')).text,catalog)
   const groups: string[] = []
   for (const clause of clauses) {
     if (groups.length && !candidatesFor(clause, catalog).length) groups[groups.length - 1] += ' dan ' + clause
     else groups.push(clause)
   }
   const items = groups.map(group => parseItem(group, catalog))
+  const blocked=items.find(item=>isBlockingItemIssue(item.issue))
+  if(blocked)return{type:'clarify',message:blocked.issue!}
   if(named.itemName){if(items.length!==1)return{type:'clarify',message:'Kirim satu layanan dengan nama item per pesan agar namanya tidak tertukar.'};items[0]!.itemName=named.itemName;items[0]!.source=raw}
   if (/\b(?:diskon|bayar|dp|pelanggan|catatan)\b/.test(normalizeInput(named.input).text)) return { type: 'clarify', message: 'Pisahkan layanan dari perintah diskon, pembayaran, pelanggan, atau catatan agar tidak ada bagian terlewat.' }
-  if (!items.length || items.every(p => !p.candidates.length)) return { type: 'clarify', message: 'Layanan belum dikenali. Pilih layanan pada form, atau tulis nama/kode sesuai daftar layanan.' }
+  // Ukuran dan jumlah boleh disimpan sebagai usulan belum lengkap, bukan menebak layanan.
+  const incompletePaperItem=items.length===1&&!!items[0]!.paperSize&&!!(items[0]!.quantity||items[0]!.pages)&&!items[0]!.issue
+  if (!items.length || items.every(p => !p.candidates.length)&&!incompletePaperItem) return { type: 'clarify', message: 'Layanan belum dikenali. Pilih layanan pada form, atau tulis nama/kode sesuai daftar layanan.' }
   return { type: 'items', items }
 }

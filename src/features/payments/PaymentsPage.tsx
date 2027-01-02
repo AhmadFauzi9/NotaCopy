@@ -1,3 +1,4 @@
+import {PageBackButton} from '../../components/ui/page-back-button'
 import {PaymentDialog} from './PaymentDialog'
 import {InvoiceDetailDialog} from '../invoice/InvoiceDetailDialog'
 import {ModalBackdrop} from '../../components/ui/modal-backdrop'
@@ -7,7 +8,7 @@ import { AppSelect } from '../../components/ui/app-select'
 import type { ReactNode } from 'react'
 import { useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { FileText, History, Search, Wallet, XCircle } from 'lucide-react'
+import { ArrowLeft, FileText, History, Search, Wallet, XCircle } from 'lucide-react'
 import { MetricCard } from '../../components/ui/metric-card'
 import { ActionMenu, type ActionMenuItem } from '../../components/ui/action-menu'
 import { Pagination } from '../../components/ui/pagination'
@@ -89,7 +90,7 @@ export function PaymentsPage({ afterHeading, transactionId, onClose, initialMode
  const Container=onClose?'div':'main'
  return <Container className={onClose?undefined:'page-content payments-page'}>
   {!onClose&&<>
-  <div className="page-heading"><div><div className="eyebrow">KEUANGAN TRANSAKSI</div><h1>Piutang</h1><p>Kelola tagihan dan pembayaran pelanggan.</p></div></div>
+  <div className="page-heading"><div><div className="eyebrow">KEUANGAN TRANSAKSI</div><h1>Piutang</h1><p>Kelola tagihan dan pembayaran pelanggan.</p></div><PageBackButton/></div>
   {afterHeading}
   {error&&!target&&!cancelIds&&<p className="form-error" role="alert">{error}</p>}
   <div className="payments-summary"><MetricCard label="Total piutang" value={rupiah(outstanding)} icon="debt" tone="orange" caption="Sisa tagihan seluruh nota"/><MetricCard label="Nota belum lunas" value={unpaidCount} icon="receipt" tone="blue" caption="Menunggu pelunasan pelanggan"/><MetricCard label="Pembayaran diterima" value={rupiah(receivedTotal)} icon="payment" tone="green" caption="Total pembayaran masuk"/><MetricCard label="Nota lunas" value={paidCount} icon="check" tone="violet" caption="Tagihan sudah terbayar"/></div>
@@ -110,7 +111,7 @@ export function PaymentsPage({ afterHeading, transactionId, onClose, initialMode
   {target&&<PaymentDialog key={target.id} transactionId={target.id} onClose={closePayment} onSaved={()=>{setTargetId(null);setPanel(p=>p?{...p,mode:'history'}:null);if(initialMode==='pay')onClose?.()}}/>}
   {cancelTransaction&&cancelPaymentRecord&&<ModalBackdrop className="preview-overlay" onDismiss={()=>{if(!saving.current)setCancelIds(null)}}><section className="w-full max-w-[420px] max-h-[90dvh] rounded-2xl bg-white shadow-2xl overflow-hidden flex flex-col" role="dialog" aria-modal="true" aria-label="Batalkan pembayaran">
    <header className="px-5 pt-4 pb-3 border-b border-slate-100 shrink-0">
-    <h2 className="text-lg font-bold text-[#1e3a5f]">Batalkan pembayaran?</h2>
+    <div className="back-action-heading"><h2 className="text-lg font-bold text-[#1e3a5f]">Batalkan pembayaran?</h2><Button variant="outline" className="header-back-icon" aria-label="Kembali" title="Kembali" disabled={busy} onClick={()=>setCancelIds(null)}><ArrowLeft size={18}/></Button></div>
     <p className="mt-0.5 text-xs text-slate-500">{cancelTransaction.id} · {rupiah(cancelPaymentRecord.amount)} · {cancelPaymentRecord.method}</p>
    </header>
    <div className="p-5 overflow-y-auto grid gap-3 text-xs text-slate-600 leading-relaxed">
@@ -128,7 +129,7 @@ export function PaymentsPage({ afterHeading, transactionId, onClose, initialMode
     {error&&<p role="alert" className="form-error">{error}</p>}
    </div>
    <footer className="modal-action-grid modal-footer-actions px-5 py-3.5 border-t border-slate-100 bg-white grid grid-cols-2 gap-2 shrink-0">
-    <Button variant="outline" disabled={busy} onClick={()=>setCancelIds(null)}>Kembali</Button>
+
     <Button disabled={busy||!cancelReason||(cancelReason==='Alasan lainnya'&&!cancelNote.trim())} onClick={()=>void cancelPayment()}>{busy?'Menyimpan...':'Konfirmasi'}</Button>
    </footer>
   </section></ModalBackdrop>}

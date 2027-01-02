@@ -14,5 +14,5 @@ export function ThemeToggle(){
   catch{reportError('Tema gagal disimpan. Coba kembali.')}
   finally{pending.current=false;setSaving(false)}
  }
- return <button data-action="neutral" type="button" className="navbar-theme-toggle" role="switch" aria-label="Tema gelap" aria-checked={dark} aria-busy={saving} title={dark?'Matikan tema gelap':'Aktifkan tema gelap'} disabled={loading||saving} onClick={()=>void toggle()}><span className="navbar-theme-track" aria-hidden="true"><span className="navbar-theme-thumb">{dark?<Moon size={13}/>:<Sun size={13}/>}</span></span></button>
+ return <button data-action="neutral" type="button" className="navbar-theme-toggle" role="switch" aria-label="Tema gelap" aria-checked={dark} aria-busy={saving} title={dark?'Matikan tema gelap':'Aktifkan tema gelap'} disabled={loading||saving} onClick={()=>void toggle()}><span className="navbar-theme-track" aria-hidden="true"><span className="navbar-theme-thumb">{dark?<Moon size={11}/>:<Sun size={11}/>}</span></span></button>
 }

@@ -1,0 +1,25 @@
+/* Ikon panah/silang saja. Tombol aksi berlabel dan ellipsis tidak termasuk. */
+@layer nc-actions{
+ :is(body,#root) :is(.invoice-item-actions>button,button.carousel-arrow,button.service-carousel-nav,button.mobile-close,button.icon-button:has(>svg.lucide-x),button[aria-label^="Tutup "]:has(>svg.lucide-x)){
+  width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:0!important;box-sizing:border-box;flex-shrink:0;align-items:center;justify-content:center;
+ }
+ :is(body,#root) :is(.invoice-item-actions>button,button.carousel-arrow,button.service-carousel-nav,button.mobile-close,button.icon-button:has(>svg.lucide-x),button[aria-label^="Tutup "]:has(>svg.lucide-x))>svg{width:16px!important;height:16px!important;flex:none}
+ @media(min-width:640px){
+  :is(body,#root) nav[aria-label^="Navigasi halaman"] button{height:34px!important;min-height:34px!important;min-width:34px!important;padding:0 11px!important;border-radius:8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;line-height:1!important}
+  :is(body,#root) nav[aria-label^="Navigasi halaman"] button:is([aria-label="Halaman sebelumnya"],[aria-label="Halaman berikutnya"])>svg{width:15px!important;height:15px!important;flex:none}
+ }
+ @media(max-width:639px){
+  :is(body,#root) nav[aria-label^="Navigasi halaman"] button{height:36px!important;min-height:36px!important;min-width:36px!important;padding:0 10px!important;border-radius:9px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;position:relative}
+  :is(body,#root) button:is([aria-label="Halaman sebelumnya"],[aria-label="Halaman berikutnya"]){width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative}
+  :is(body,#root) button:is([aria-label="Halaman sebelumnya"],[aria-label="Halaman berikutnya"])>svg{width:16px!important;height:16px!important;display:block;flex:none;margin:0}
+ }
+}
+:is(body,#root) :is(.invoice-item-actions>button,button.carousel-arrow,button.icon-button:has(>svg.lucide-x),button[aria-label^="Tutup "]:has(>svg.lucide-x)):not(.mobile-close):not(.detail-close){position:relative}
+@media(max-width:1023px),(pointer:coarse){
+ :is(body,#root) :is(.invoice-item-actions>button,button.carousel-arrow,button.service-carousel-nav,button.mobile-close,button.icon-button:has(>svg.lucide-x),button[aria-label^="Tutup "]:has(>svg.lucide-x))::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%)}
+ .invoice-item-actions{gap:12px!important}
+}
+@media(max-width:639px){
+ nav[aria-label^="Navigasi halaman"]>div{gap:6px;flex-wrap:wrap;justify-content:center}
+ :is(body,#root) nav[aria-label^="Navigasi halaman"] button::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+}

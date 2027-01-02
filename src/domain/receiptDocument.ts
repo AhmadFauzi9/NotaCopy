@@ -70,6 +70,7 @@ const itemAmount = (item: LineItem) => item.calculation
 function receiptLines(item: LineItem, amount: number): ReceiptLine[] {
   const snapshot = item.calculation
   if (snapshot) {
+    if(snapshot.itemType)return [{label:item.name,quantity:snapshot.quantity,unit:snapshot.unit,unitPrice:snapshot.unitPrice,amount:snapshot.subtotal}]
     const lines: ReceiptLine[] = []
     if (snapshot.singleSidedSheets > 0) {
       lines.push({ label: 'Satu sisi', quantity: snapshot.singleSidedSheets, unit: snapshot.unit, unitPrice: snapshot.unitPrice, amount: snapshot.singleSidedSheets * snapshot.unitPrice })
@@ -87,6 +88,7 @@ function receiptLines(item: LineItem, amount: number): ReceiptLine[] {
 function internalPricingDetails(item: LineItem) {
   const snapshot = item.calculation
   if (!snapshot) return []
+  if(snapshot.itemType)return [`Tarif otomatis per ${snapshot.unit}: ${rupiah(snapshot.automaticUnitPrice)}; tarif aktual: ${rupiah(snapshot.unitPrice)}`]
   const details = [
     `Tarif otomatis satu sisi: ${rupiah(snapshot.automaticUnitPrice)}; tarif aktual: ${rupiah(snapshot.unitPrice)}`,
   ]

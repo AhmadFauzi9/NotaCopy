@@ -29,13 +29,15 @@ export function changeWholesaleRange(tiers:Service['tiers'],index:number,patch:P
 
 /** Pilihan editor milik layanan terkait, bukan ukuran global milik editor lain. */
 export function serviceEditorPaper(service: Service | undefined, papers: PaperSize[], remembered?: string) {
+  if(service?.itemType)return ''
   if (remembered && papers.some(p => p.name === remembered)) return remembered
   const configured = papers.filter(p => service?.paperPricing?.[p.name] !== undefined)
   if (configured.length) return configured.find(p => p.default)?.name ?? configured[0]!.name
   return papers.find(p => p.active && p.default)?.name ?? papers.find(p => p.active)?.name ?? papers[0]?.name ?? ''
 }
 
-export function newEditorService(services: Service[]): Service {
+export function newEditorService(services: Service[], itemType?:Service['itemType']): Service {
+  if(itemType)return {id:`custom-${crypto.randomUUID()}`,code:uniqueServiceCode(itemType==='goods'?'ATK':'JASA',services),name:itemType==='goods'?'Barang baru':'Jasa baru',category:itemType==='goods'?'ATK':'Jasa tambahan',unit:itemType==='goods'?'pcs':'jasa',kind:'unit',itemType,price:0,initialPriceFields:['price'],volumePricingEnabled:false,tiers:[],active:true}
   const code=uniqueServiceCode(defaultServiceCode({kind:'copy',name:'Layanan baru'}),services)
   return { id: `custom-${crypto.randomUUID()}`, code, name: 'Layanan baru', category: 'Fotokopi', unit: 'lembar', kind: 'copy', price: 0, duplexPrice: 0, volumePricingEnabled: false, tiers: [], active: true }
 }

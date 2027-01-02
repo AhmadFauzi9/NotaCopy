@@ -1,5 +1,9 @@
 # Pedoman induk UI/UX dan perilaku NotaCopy
 
+**Keputusan terbaru2Januari2027:** Mode demo hanya berupa badgekecil pada profilusaha sidebar/menu samping, bukan diheader pada ukuranlayarapa pun. Logo/namaNotaCopy satubaris tanpa labelbawah. Tema/pengaturan/avatar dan noticeBeranda tetap. Menggantikan catatanbadgeheader di bawah. Bukti16kombinasibrowser: `src-tauri/target/demo-sidebar-badge/`.
+
+Pembaruan lokal2Januari2027: labelMode demo pada header≤480px berada di bawah namaNotaCopy, sejajar teks setelahlogo; badgekanan disembunyikan hanya pada ukuranitu. Pada desktop/tablet letakexisting dipertahankan. Tidak mengubah tomboltema/pengaturan/avatar atau paletwarna. Bukti16kombinasibrowser: `src-tauri/target/demo-label-layout/`.
+
 **Audit 31 Desember 2026 — QA 0.1.9 — source 2ee107288686022e52b7a1f7f803915bb362cd3a.**
 
 Dokumen ini menyatukan desain, keadaan kontrol, perilaku, validasi dan perbedaan platform berdasarkan source serta tampilan aplikasi aktual. Menggantikan isi pedoman UI/UX lama yang masih bercampur keputusan historis. **Bukan izin redesign atau perubahan aturan bisnis.** Kekurangan yang ditemukan dicatat terpisah; tidak diperbaiki diam-diam dalam audit.
@@ -808,3 +812,101 @@ Hitungan adalah kemunculan JSX, termasuk kondisi, komponen reusable dan export t
 | [src/features/smart-input/components/SmartFormRecord.tsx](../src/features/smart-input/components/SmartFormRecord.tsx) | button:1 | Tidak eksplisit pada file ini |
 | [src/features/smart-input/components/SmartInputPanel.tsx](../src/features/smart-input/components/SmartInputPanel.tsx) | button:5, Button:6, AppSelect:1, textarea:1 | Tidak eksplisit pada file ini |
 | [src/features/smart-input/components/VoiceInput.tsx](../src/features/smart-input/components/VoiceInput.tsx) | summary:1, Button:3 | Tidak eksplisit pada file ini |
+
+## 28. Penambahan Custom Item dan ATK — 1 Januari 2027
+
+Tambahan ini menjelaskan fitur Tahap B setelah audit31Desember; tidak mengganti hasil audit baseline, palet atau layout yang sudah final. Lihat [laporan dan bukti](TAHAP_B_CUSTOM_ITEM_DAN_ATK_QA_0_1_9.md).
+
+Akses baru hanya tombol Custom / ATK pada heading Item nota, termasuk rekap Smart Input. Header/sidebar/bottom navigation, komposer layanan, kartu dan checkout existing tetap. Dialog menggunakan ModalBackdrop, preview-paper, Button, AppSelect dan NumberInput existing; tidak menambah CSS/token/palet atau halaman baru.
+
+| Kontrol / keadaan | Perilaku |
+|---|---|
+| Normal / hover / pressed / focus-visible | Mengikuti komponen dan tema existing; tidak membuat override global |
+| Jenis dan satuan | Pilihan Barang/Jasa serta8satuan melalui AppSelect; nilai terpilih disimpan pada input form, bukan menebak dari nama |
+| Nama | Fokus awal pada nama; wajib, maksimum160karakter |
+| Jumlah / harga | Bilangan bulat tervalidasi domain; harga kosong berbeda dari0; subtotal memakai engine satuan existing |
+| Simpan ke daftar layanan | Default tidak dicentang. Dicentang lalu Tambah ke nota berarti simpan master secara eksplisit; tanpa centang hanya inline snapshot pada nota |
+| Loading / disabled | Lock submit, fieldset disabled dan aria-busy; tutup/Back/area luar ditahan selama proses berjalan |
+| Invalid / error | Pesan form-error role alert; tidak menambah item atau master melalui input invalid |
+| Gagal simpan master | Item belum ditambahkan, form tetap terbuka; retry melalui tombol yang sama |
+| Batal / Escape / area luar | Tutup tanpa menulis sebelum submit; pola layer/focus trap existing dipakai ulang |
+| Harga0 | Konfirmasi layanan gratis existing diperlukan, bukan asumsi gratis karena harga kosong |
+| Edit item baru | Nama/jumlah/harga dapat diperbaiki; tidak memaksakan kertas/sisi cetak pada Barang/Jasa; snapshot tidak mengubah master |
+| Smart Input | Master baru bisa dipakai lewat chat; koreksi inline existing tidak meminta simpan master lagi; hanya satu draft/engine/workflow pembayaran |
+
+Normal-state computedstyle/dimensi komponen utama dibandingkan8baseline, dialog dan rekap diuji pada320/399/768/1440×2tema. Formerror, freeconfirmation, gagal/retry, double-submit dan dismissal diuji browser. Ini bukan audit lengkap semua state kontras atau bukti keyboard/Back/IME native. Item baru terpasang dan backup/restore native masih NOT VERIFIED; desain baseline lain tetap dilindungi.
+
+## 29. Katalog Barang ATK/Jasa tersimpan — 1 Januari 2027
+
+Tambahan lokal Tahap B: kelompok Layanan dan Barang ATK/Jasa pada editor pengaturan memakai service-filter-tabs existing (aria-pressed aktif, disabled saat menyimpan). Kartu, pemilihan, hover, fokus keyboard, radius, warna dan carousel existing digunakan kembali. Tambah mengikuti kelompok dan memfokuskan nama. Barang/Jasa memakai ChoiceSelect existing; label harga satuan tanpa ukuran kertas. Simpan/Batal dan konfirmasi pembuangan draft tetap existing. Buat Nota menampilkan dua kelompok kartu ServiceCarousel; penekanan kartu menambahkan item dengan harga tersimpan. Pencarian tetap satu, tidak mengubah sidebar/header/bottom navigation/CSS. Tidak ada status visual global baru. Bukti dan batas perbandingan screenshot ada pada KATALOG_BARANG_JASA_QA_0_1_9.md.
+
+## 30. Percobaan daftar layanan dua container
+Atas instruksi pemilik, kelompok katalog tampil berdampingan desktop dan bertumpuk HP, memakai daftar vertikal; editor bersama di bawah. Warna token existing, state selected aria-pressed, hover, focus-visible existing dan disabled saat saving. Checkpoint tersedia; lihat LAYOUT_DAFTAR_LAYANAN_DUA_CONTAINER.md. Menggantikan tampilan slider/kelompok pada bagian 29 untuk menu pengaturan saja.
+
+Tambahan bagian 30: editor informasi/tarif/grosir/simulasi ditampilkan sesuai pilihan baris, bukan langsung saat halaman dibuka. Tambah dan shortcut editor tetap membukanya. Tidak mengganti desain panel.
+
+Klarifikasi bagian 30: editor menggunakan accordion tepat di bawah baris yang dipilih dalam container terkait; tekan ulang baris yang sama menutup panel. Bukan panel di bawah seluruh daftar. aria-expanded mengikuti keadaan aktual.
+
+## 31. Tab kategori Pengaturan desktop
+Mulai 901px kategori disajikan satu deret horizontal dengan ikon dan label; kategori aktif memiliki indikator garis bawah dan aria-current page. Navigasi dapat digeser jika ruang kurang. Deskripsi kategori tetap di header isi. Pada lebar maksimal900px seluruh aturan navigasi existing dipertahankan, termasuk kartu kategori dan tombol kembali. Isi form dan guard perubahan belum disimpan tidak berubah. CSS lokal settings-desktop-tabs.css, bukti settings-tabs-2027-01-01. Tab adalah navigasi kategori berbasis tombol existing, tanpa mengganti semantik menjadi ARIA tablist.
+
+## 32. Tinggi kolom global32px — seluruh perangkat
+Atas persetujuan eksplisit pemilik, seluruh input isian, dropdown dan textarea memakai tinggi32px pada desktop/tablet/ponsel, termasuk modal portal. Padding vertikal4px; warna/radius/state existing tetap. Checkbox/radio/switch/file/range/color dan tombol bukan kolom tidak diperkecil. Aturan terpusat styles/form-height.css pada layer nc-actions untuk mengatasi minimum48 mobile existing. Ini menggantikan tinggi42/48 historis untuk kolom isian yang dicakup. Area isian multiline kini mulai32px sesuai permintaan. Bukti computedstyle lintas11route di form-height-2027-01-01; bukan bukti seluruh state atau perangkatnative.
+
+Tambahan bagian32: kolom ukuran kertas terkunci (.service-paper-value) serta area label pilihan radio ikut tinggi32px pada seluruh breakpoint. Lingkaran indikator radio tidak diperbesar menjadi32px; state dan proses pilihan tetap existing. Berlaku juga label radio pada pembayaran dan pilihan kertas.
+
+Tambahan bagian32: tombol Tambah(+), Kirim dan kolom pesan Smart Input disejajarkan setinggi32px; ikon16px. Tombolplus32x32; Kirim32px tinggi, lebar mengikuti label desktop dan32px saat ikon saja di ponsel. Aturan hanya smart-message-form, tanpa perubahan tombol halaman lain.
+
+Tambahan bagian32: pembungkus pencarian manager-search ikut32px, bukan hanya input di dalamnya. Input dalam mengisi ruang pembungkus tanpa menambah tinggi border. Ini menyelaraskan pencarian dengan dropdown/tanggal pada filter nota dan pencarian Pesanan.
+
+## 33. Editor harga ringkas (permintaan pemilik)
+Harga berada di atas, informasi dan simulasi dilipat. Disclosure informasi otomatis terbuka pada Tambah. Nonaktif grosir hanya judul/sakelar. Judul identitas berulang dihapus, sakelar Aktif satu di baris. Simpan/Batal tepat di bawah editor dengan fallback ketika draft tidak punya editor terlihat. Warna dan32px tetap. Laporan/checkpoint: EDITOR_HARGA_RINGKAS_DAN_CHECKPOINT.md. Menggantikan susunan editor sebelumnya tanpa mengubah dua container/accordion baris.
+
+## 34. Semua pengubahan layanan melalui modal Edit
+Menggantikan accordion bagian33 atas persetujuan pemilik. Tambah/Edit membuka satu modal existingpattern, informasi/harga/grosir/Aktif/Favorit satu tempat, simulasi dilipat. Daftar readonly menampilkan ringkasan harga dan status beserta Edit/Hapus. Simpan perlayanan, tidak ada Simpan global; Hapus berkonfirmasi operasi tersendiri. Close/Batal/outside/Escape meminta buangdraft bila berubah. Kode default mengikuti mekanismeexisting.32px dan tema dipertahankan. Checkpoint/bukti/panduan: MODAL_EDIT_LAYANAN_DAN_HARGA.md.
+
+Tambahan bagian34: modal rentang memakai overlay90/content91 di atas editorlayanan80. Focus/klik masuk ke child; Gunakan rentang menerapkan ke draft parent. Escape menutup child saja; parent dan draft tetap. Style/angka/validasi rentang tidak berubah.
+
+Tambahan bagian34: navigasi kelompok Layanan|BarangATK/Jasa menggantikan Semua/Aktif/Nonaktif; pencarian berlaku pada kelompok terpilih. Modal dipusatkan secara flex di viewport, header6px vertikal tetap; body bergulir terpisah, footer tetap. Validasi center/header diuji8kombinasi. Warna dan tinggiisian32 tetap.
+
+Tambahan bagian34: Simulasi tarif grosir selalu tersedia meski sakelar grosir nonaktif. Saat nonaktif memakai harga dasar tanpa template tier, saat aktif memakai tier existing. Disclosure awal tertutup, isi dapat digulir melalui bodymodal; header tetap. Ini menggantikan aturan historis simulasi hanya saataktif.
+
+## 35. Tombol kembali sebagai ikon kanan header
+Kembali menjadi ikon panah dalam permukaan neutral existing, di kanan header konteksnya. Teks disediakan lewat aria-label/title. Berlaku Pengaturan, kembali kalkulator, EditNota, checkout, modehitungrinci, dialog pembatalan dan fallback. Callback/disabled tetap. Daftar nota pada pembuatanbaru bukan tombolKembali dan tetaplabel. Tombol gesercarousel/pagination tidak berubah. CSS back-navigation.css; bukti8kombinasi di back-navigation-2027-01-01.
+
+Koreksi bagian35 berdasarkan screenshot pemilik: khusus Pengaturan, tombolKembali berada di kanan judulutama Pengaturan pada page-heading, bukan pada headerkartu Profilusaha/kategori. Label aksesibel dan callbacktetap; ikon saja. Headerkartu kembali ke susunan identitas/deskripsi tanpa tombol.
+
+## 36. Tombol kembali pada seluruh menu
+PageBackButton bersama ditempatkan di kanan judulutama pada Beranda/Kalkulator/BuatNota/Transaksi/Piutang/Pesanan/Laporan serta halamanpengaturan mandiri. Pengaturan kategori tetap callbackkhusus yang telah disetujui. Riwayat internal tersedia memakai navigate(-1); tautanlangsung fallbackBeranda atauPengaturan; Beranda tanpa riwayat tomboldisabled. Tidak menambah tombolduplikat pada embeddedsubpage atau EditNota yang sudah punyaKembali. Aksiheaderexisting tetap tersedia; ponsel menaruh aksitambahan di barisberikut agar ikonKembali tetap sejajarjudul. Labelaksesibel/title dipertahankan. Cadanganstandalone mendapatheaderUI tanpa mengubah backupengine.
+
+Penyempurnaan ukuran bagian36: badan tombolKembali36x36px, ikon16px, padding7px. Pada ponsel/pointercoarse area klik transparan48x48 dipertahankan melalui pseudo-element, tanpa memperbesar permukaan yang terlihat. Warna/posisi/labelaksesibel/callbacktetap.
+
+## 37. Detail layanan baca-saja
+Modal detail540px maksimal, mengikuti layarponsel; info2kolom, tarif2kolom, daftarukuran vertikal. Tiergrosir menampilkan Jumlah/Satu sisi/Dua sisi secara terpisah. Header dan aksiTutup/Edit tetap, body saja scroll. Warna/status dan fungsi existing dipertahankan. Perapian detail tidak mengubah editor, daftar atau nilai tersimpan. Bukti/panduan: PERBAIKAN_DETAIL_LAYANAN.md.
+
+## 38. ATK bawaan tanpa harga
+8 template nonaktif langsung muncul di kelompok ATK pada katalog baru maupun lama, tanpa tombol penambahan manual. Barang/harga existing tidak ditimpa; penghapusan pengguna tidak dibatalkan saat reload. Harga Belum diisi ditampilkan sebagai input kosong, bukan Rp0 yang disahkan; Edit/isi harga/aktifkan/Simpan untuk menjual. Unit/kode prefilled, detail readonly dan alur edit existing dipertahankan. Tanpa stok. Laporan ATK_BAWAAN_TANPA_HARGA.md.
+
+## 39. Ikon kontrol panah/silang36px
+Kontrolikonbuka/tutupitem, hapusitemX, panahcarousel/filter dan penutupX memakai36x36/ikon16, area sentuhmobile48. Titiktiga, paymentshortcut, aksiberlabel/dropdown/disclosure favoritpin tidak diubah. Panahpaginationponsel ikononly juga36; labeldesktop tetap. Warna/state existing tetap. Gapitem12 untukhitarea tidakoverlap. Cakupan/bukti: UKURAN_TOMBOL_PANAH_DAN_SILANG.md.
+# Pembaruan kontrol Aktivasi layanan — 1 Januari 2027
+
+Sakelar Aktif ada di kartu Layanan & harga, bersama Edit dan Hapus, menggunakan style switch existing. Klik tidak membuka Detail. Selama penyimpanan kontrol dinonaktifkan; hasil sukses/gagal memakai feedback existing. Harga kosong menolak aktivasi dengan pesan untuk Edit harga terlebih dahulu. Modal Edit tidak lagi memuat Aktif. Tidak ada perubahan default komponen/CSS global. [Laporan pengujian](AKTIVASI_LANGSUNG_KARTU_LAYANAN.md).
+
+Kontrol Rentang pada tabel grosir mengikuti tinggi form 32 px seperti Tarif, termasuk saat menampilkan keterangan Tanpa batas. Warna, radius dan dialog pengubahan rentang dipertahankan.
+
+Keputusan terbaru menggantikan kontrol Aktif layanan di atas: tidak ada sakelar atau badge Aktif/Nonaktif pada kartu/detail layanan. Harga tersimpan langsung tersedia untuk pemakaian; kartu mempertahankan Edit/Hapus 36 px dan desain existing. Hapus tetap meminta konfirmasi serta tunduk pada guard layanan terpakai. Harga belum diisi tetap dilindungi. Kontrol status pelanggan/ukuran kertas dan sakelar harga grosir tidak termasuk perubahan ini. [Rincian](LAYANAN_TANPA_AKTIVASI_MANUAL.md).
+
+Input manual nota: Cari layanan tetap di atas dua dropdown Layanan Fotokopi dan ATK/Jasa. Pemilihan menambah satu item; placeholder kembali agar bisa menambah layanan sama. Nama item + panah/X di header item; Kertas/Lembar lalu Sisi 1/2/Halaman dua kolom; ATK hanya jumlah satuan. Nama/radio memakai accessible label lengkap, ikon 36 px, input 32 px, style/token existing. Editor manual terbuka awal, masing-masing bisa dilipat; Ubah Harga, Diskon item dan Rincian tetap. Mengisi halaman mengubah jumlah menjadi Rangkap sesuai mekanisme hitung existing. Smart Input dan default SidednessChoice tetap. [Panduan dan bukti](LAYOUT_INPUT_MANUAL_NOTA.md).
+
+Warna tombol kembali bersama diperbarui menjadi biru sekunder: permukaan accent-hover, ikon accent-ink, border accent-border; hover accent-border, pressed action/on-action. Kedua tema mengikuti token existing. Ukuran 36 px, ikon 16 px, area sentuh dan navigasi tetap. Hanya kontrol kembali yang memakai header-back-icon termasuk perubahan ini.
+
+Header Daftar Transaksi tidak lagi menampilkan tombol Buat Nota di samping tombol kembali, sesuai permintaan pemilik. Akses Buat Nota di navigasi utama tetap; tombol kembali, judul/deskripsi dan tindakan transaksi tidak berubah.
+
+Ringkasan item manual memakai tipografi summary existing sebelum dropdown: nama layanan dan detail melalui invoice-item-copy, total melalui invoice-item-price (16 px/700). Detail menyebut tarif aktual 1 sisi/2 sisi, atau harga per satuan ATK; terlihat saat item dilipat maupun terbuka. Grid header menempatkan panah/X tepat pada pusat baris input nama; label dirapatkan dengan row-gap2 px, tanpa mengubah kontrol global.
+
+Beranda menjadi pengecualian tombol kembali: header Dashboard hanya menampilkan judul/deskripsi dan satu tombol Buat Nota di sebelah kanan, rata tengah vertikal. Tidak ada tombol kembali di Beranda. Kontrol kembali halaman lainnya tetap memakai komponen dan warna existing.
+
+Form Jumlah ATK/Jasa pada input manual mengikuti garis kiri dan lebar input Nama item, dengan jarak label4 px dan tanpa margin tambahan. Ubah Harga serta pembuka Diskon mengikuti garis kiri form. Ringkasan informasi tetap masuk12 px mengikuti awal teks input; harga total kanan tetap.
+
+Modal/dropdown Tambah layanan fotokopi dan Tambah ATK atau jasa memuat petunjuk bahwa penambahan layanan dan pengaturan harga dilakukan di Pengaturan → Layanan & harga. Petunjuk ditampilkan melalui deskripsi opsional; pilihan lain tidak berubah. Tidak ada penambahan tombol navigasi atau perubahan harga ketika modal dibuka/ditutup.

@@ -1,0 +1,18 @@
+/* Ukuran kolom global yang disetujui pemilik, semua breakpoint dan tema.
+   Layer yang sama diperlukan untuk mengatasi minimum kontrol mobile existing. */
+@layer nc-actions{
+ :is(body,#root) .settings-service-page .pricing-range-summary{height:32px!important;min-height:32px!important;box-sizing:border-box;padding-top:3px!important;padding-bottom:3px!important;line-height:12px;gap:1px}
+ :is(body,#root) .settings-service-page .pricing-range-summary small{line-height:10px}
+ :is(body,#root) .manager-search{height:32px!important;min-height:32px!important;padding:0 9px!important;box-sizing:border-box;align-items:center}
+ :is(body,#root) .manager-search>input{height:100%!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+ :is(body,#root) .smart-message-form{grid-template-columns:32px minmax(0,1fr) auto;align-items:center}
+ :is(body,#root) .smart-message-form>button{height:32px!important;min-height:32px!important;min-width:32px!important;padding:0 10px!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+ :is(body,#root) .smart-message-form>button:first-child{width:32px!important;padding:0!important}
+ :is(body,#root) .smart-message-form>button svg{width:16px;height:16px}
+ @media(max-width:640px){:is(body,#root) .smart-message-form>button:last-child{width:32px!important;padding:0!important}}
+ :is(body,#root) :is(.service-paper-value,label:has(>input[type=radio]),[role=radio]){height:32px!important;min-height:32px!important;box-sizing:border-box;padding-top:4px!important;padding-bottom:4px!important;align-items:center}
+ :is(body,#root) :is(input:not(:where([type=checkbox],[type=radio],[type=hidden],[type=file],[type=range],[type=color],[type=button],[type=submit],[type=reset],[type=image])),select,textarea,.choice-select-trigger){height:32px!important;min-height:32px!important;box-sizing:border-box;padding-top:4px!important;padding-bottom:4px!important}
+ @media(max-width:767px){
+  :is(body,#root) .business-profile-identity textarea[aria-label="Alamat"]{height:96px!important;min-height:96px!important;resize:vertical;}
+ }
+}

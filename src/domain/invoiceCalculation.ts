@@ -16,6 +16,7 @@ export function serviceForPaper(service: Service, paperSize: string): Service {
 export function itemCalculation(item: DraftItem, catalog: Service[]) {
   const baseService = itemService(item, catalog)
   if (!baseService) return null
+  if(baseService.itemType&&(baseService.kind!=='unit'||!baseService.name.trim()||baseService.name.length>160||!baseService.unit.trim()||baseService.unit.length>24))return null
   const service = serviceForPaper(baseService, item.paperSize)
   const common = {
     service,
@@ -34,6 +35,7 @@ export function itemCalculation(item: DraftItem, catalog: Service[]) {
       : { ...common, kind: 'unit', quantity: parseQuantityInput(item.quantity), ...(item.manualUnit === '' ? {} : { manualUnitPrice: parseIntegerInput(item.manualUnit) }) }
   try {
     const result=input.kind === 'copy' ? calculateCopy(input) : input.kind === 'print' ? calculatePrint(input) : calculateUnit(input)
+    if(baseService.itemType)result.snapshot.itemType=baseService.itemType
     if(item.freePriceConfirmation)result.snapshot.freePriceConfirmation=item.freePriceConfirmation
     return result
   } catch {

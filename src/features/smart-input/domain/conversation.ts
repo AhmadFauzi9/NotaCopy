@@ -3,10 +3,17 @@ import type { ItemProposal, SmartCatalog, SmartIntent } from './types'
 import { normalizeInput } from './normalizer'
 import { isRemovalCommand, parseSmartInput } from './parser'
 import { proposalForItem } from './adapter'
+import { numericInputIssue } from './numericInput'
+import {unitQuantityValue} from './itemSyntax'
 
 export type ConversationAction = SmartIntent | {type:'total'|'resume'}
 export type ConversationIntent = ConversationAction | {type:'choose';message:string;choices:{label:string;action:ConversationAction}[]}
 export function parseConversation(raw:string,catalog:SmartCatalog,items:InvoiceDraftItem[],focusedId?:string):ConversationIntent {
+  // Metadata bebas tetap diproses parser; angka instruksi/koreksi diperiksa sebelum regex parsial.
+  if(!/^(?:atas nama|nama pelanggan|pelanggan|catatan|catat)\s+/i.test(raw.trim())){
+    const issue=numericInputIssue(raw.replace(/\s+untuk\s+.+$/i,''),catalog)
+    if(issue)return{type:'clarify',message:issue}
+  }
   const text=normalizeInput(raw).text
   if(/^(jadi berapa semuanya|berapa total(?:nya)?|total(?: nota)?|berapa semuanya)\s*\??$/.test(text))return{type:'total'}
   if(/^lanjutkan nota tadi$/.test(text))return{type:'resume'}
@@ -41,15 +48,15 @@ export function parseConversation(raw:string,catalog:SmartCatalog,items:InvoiceD
     if(matches.length===1)return{type:'delete',index:items.indexOf(matches[0]!)}
     return{type:'choose',message:'Hapus item dua sisi yang mana?',choices:matches.map(item=>({label:label(item,items.indexOf(item)),action:{type:'delete',index:items.indexOf(item)}}))}
   }
-  const changed=text.match(/^(?:yang tadi|jumlah(?:nya)?) (?:jadi|menjadi) (\d+)(?: lembar)?$/)
+  const changed=text.match(/^(?:yang tadi|jumlah(?:nya)?) (?:jadi|menjadi) (\d+)(?: ([\p{L}]+))?$/u)
   const additional=text.match(/^tambah (\d+) lembar$/)
   const quantityPatch=(item:InvoiceDraftItem,value:string):Partial<ItemProposal>|null=>{
-    const service=catalog.services.find(s=>s.id===item.serviceId)
+    const service=item.customService??catalog.services.find(s=>s.id===item.serviceId)
     if(service?.kind==='unit')return{quantity:value}
     if(item.mode!=='sheets'||(Number(item.quantity)>0&&Number(item.doubleQuantity)>0))return null
     return Number(item.doubleQuantity)>0?{single:'0',double:value,quantity:value}:{single:value,double:'0',quantity:value}
   }
-  if(changed)return target((item,index)=>{const patch=quantityPatch(item,changed[1]!);return patch?{type:'correct',index,patch}:{type:'clarify',message:'Untuk halaman/rangkap atau gabungan sisi, buka Edit Item agar jumlah tidak tertukar.'}})
+  if(changed)return target((item,index)=>{const service=item.customService??catalog.services.find(s=>s.id===item.serviceId);if(changed[2]&&(service?.kind==='unit'?!unitQuantityValue(`${changed[1]} ${changed[2]}`,service):changed[2]!=='lembar'))return{type:'clarify',message:'Satuan jumlah berbeda dari item yang dipilih. Gunakan satuan item tersebut.'};const patch=quantityPatch(item,changed[1]!);return patch?{type:'correct',index,patch}:{type:'clarify',message:'Untuk halaman/rangkap atau gabungan sisi, buka Edit Item agar jumlah tidak tertukar.'}})
   if(additional){
     if(!items.length)return{type:'clarify',message:'Tambahkan ke layanan yang mana? Sebutkan nama layanan.'}
     const choices:{label:string;action:ConversationAction}[]=[]
@@ -71,5 +78,7 @@ export function parseConversation(raw:string,catalog:SmartCatalog,items:InvoiceD
     if(!patch)return{type:'clarify',message:'Satu sisi, dua sisi, atau gabungan? Sebutkan sisi untuk item baru.'}
     return{type:'items',items:[{...proposal,...patch,paperSize:shorthand.name,mode:'sheets',source:raw,manualSingle:'',manualDouble:'',manualUnit:'',issue:'Mengikuti layanan dan sisi item sebelumnya. Periksa sebelum menambahkan.'}]}
   },'Pakai layanan dan sisi dari item yang mana?')
-  return parseSmartInput(raw,catalog)
+  const correctionIndex=text.match(/^(?:ubah|koreksi) item (\d+) /)?.[1]
+  const correctedItem=correctionIndex?items[Number(correctionIndex)-1]:undefined
+  return parseSmartInput(raw,catalog,correctedItem?.customService??catalog.services.find(s=>s.id===correctedItem?.serviceId))
 }

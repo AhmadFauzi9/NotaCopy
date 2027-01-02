@@ -4,10 +4,11 @@ import { serviceDeletionBlock } from '../domain/serviceDeletion'
 import {refreshActivePanels} from '../platform/dataRefresh'
 import { customerNameError } from '../domain/customerRequirement'
 import { invoiceSessionStore } from '../repositories/InvoiceSessionRepository'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {availableCatalogServices} from '../domain/serviceAvailability'
 import { DemoContext } from './demo-context'
 import type { TransactionRepository } from '../repositories/TransactionRepository'
-import type { CatalogRepository } from '../repositories/CatalogRepository'
+import type { CatalogData,CatalogRepository } from '../repositories/CatalogRepository'
 import type { PaperSize, Service } from '../domain/models'
 import { MockCatalogRepository } from '../repositories/mock/MockCatalogRepository'
 import { MockSettingsRepository } from '../repositories/mock/MockSettingsRepository'
@@ -18,7 +19,8 @@ const fallbackCatalog = new MockCatalogRepository()
 export function DemoProvider({ repository, catalogRepository = fallbackCatalog, settingsRepository = new MockSettingsRepository(), native = false, children }: { repository: TransactionRepository; catalogRepository?: CatalogRepository; settingsRepository?: SettingsRepository; native?: boolean; children: ReactNode }) {
   const [transactions, setTransactions] = useState<import('../domain/models').Transaction[]>([])
   const [customers, setCustomers] = useState<import('../domain/models').Customer[]>([])
-  const [catalog, setCatalog] = useState<{ services: Service[]; paperSizes: PaperSize[] }>({ services: [], paperSizes: [] })
+  const [catalog, setCatalog] = useState<CatalogData>({ services: [], paperSizes: [] })
+  const availableServices=useMemo(()=>availableCatalogServices(catalog.services),[catalog.services])
   const catalogRef = useRef(catalog)
   const committedCatalogRef = useRef(catalog)
   const catalogVersionRef = useRef(0)
@@ -47,7 +49,7 @@ export function DemoProvider({ repository, catalogRepository = fallbackCatalog, 
       const blocked=serviceDeletionBlock(removed,transactions,invoiceSessionStore.current)
       if(blocked){setError(blocked);return false}
     }
-    const next = structuredClone({ services, paperSizes })
+    const next = structuredClone({ ...previous,services, paperSizes })
     const version = ++catalogVersionRef.current
     catalogRef.current = next
     setCatalog(next)
@@ -118,5 +120,5 @@ export function DemoProvider({ repository, catalogRepository = fallbackCatalog, 
   const purgeFromTrash = (id: string, confirmation: string) => lifecycle(() => repository.purgeFromTrash(id, confirmation),'Nota berhasil dihapus permanen.')
 
   const readTransaction=async(id:string)=>(await repository.list()).find(t=>t.id===id)
-  return <DemoContext.Provider value={{ readTransaction,addPayment,cancelPayment,transactions, customers, services: catalog.services, paperSizes: catalog.paperSizes, settings, loading, error, native, reportError: setError, refresh, updateCatalog, updateSettings, saveCustomer, deactivateCustomer, reset, save, saveAndGet, removeDraft, moveToTrash, restoreFromTrash, purgeFromTrash }}>{children}</DemoContext.Provider>
+  return <DemoContext.Provider value={{ readTransaction,addPayment,cancelPayment,transactions, customers, services: availableServices, paperSizes: catalog.paperSizes, settings, loading, error, native, reportError: setError, refresh, updateCatalog, updateSettings, saveCustomer, deactivateCustomer, reset, save, saveAndGet, removeDraft, moveToTrash, restoreFromTrash, purgeFromTrash }}>{children}</DemoContext.Provider>
 }

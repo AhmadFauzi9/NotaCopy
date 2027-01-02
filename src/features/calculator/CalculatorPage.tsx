@@ -1,3 +1,4 @@
+import {PageBackButton} from '../../components/ui/page-back-button'
 import { ServicePaperField } from '../../components/ui/service-paper-field'
 import { servicePaper } from '../../domain/servicePaper'
 import { AppSelect } from '../../components/ui/app-select'
@@ -50,7 +51,7 @@ export function CalculatorPage() {
   const result = useMemo(() => { try { return input.kind === 'copy' ? calculateCopy(input) : input.kind === 'print' ? calculatePrint(input) : calculateUnit(input) } catch { return null } }, [input])
   const waitingForQuantity=service.kind==='unit'?parseQuantityInput(quantity)===0:parseQuantityInput(amount)===0
   const errors = result||waitingForQuantity ? [] : validateCalculation(input)
-  if (!hasReadyService(catalog,paperSizes)) return <main className="page-content"><div className="empty-state"><Calculator size={24} /><h1>Kalkulator layanan</h1><p>Tambahkan layanan pada Daftar Layanan terlebih dahulu untuk menghitung tarif.</p><a className="button" href="/layanan">Buka Daftar Layanan</a></div></main>
+  if (!hasReadyService(catalog,paperSizes)) return <main className="page-content"><div className="empty-state"><Calculator size={24} /><header className="page-heading"><div><h1>Kalkulator layanan</h1></div><PageBackButton/></header><p>Tambahkan layanan pada Daftar Layanan terlebih dahulu untuk menghitung tarif.</p><a className="button" href="/layanan">Buka Daftar Layanan</a></div></main>
   return (
     <div className="dashboard calculator-page">
       <div className="page-heading">
@@ -59,7 +60,7 @@ export function CalculatorPage() {
           <h1>Kalkulator layanan</h1>
           <p>Periksa jumlah dan tarif sebelum membuat nota.</p>
         </div>
-      </div>
+      <PageBackButton/></div>
 
       <div className="calc-layout">
         <div className="grid gap-3 min-w-0">

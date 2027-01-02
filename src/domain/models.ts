@@ -5,10 +5,12 @@ export interface TransactionHistoryEvent { id: string; date: string; type: 'dibu
 export interface Customer { id: string; name: string; kind: 'Pelanggan' | 'Sekolah' | 'Kantor' | 'Instansi'; phone?: string; active: boolean }
 export interface Transaction { cancellationReason?: string; cancelledAt?: string; draftNumber?:string; discountInput?:Discount; editorContext?: {version:1;items:import('./invoiceSession').InvoiceDraftItem[];smartInput?:unknown}; deletedAt?: string; deletionReason?: string; id: string; customerId?: string; customer?: string; notes?: string; deadline?: string; completedAt?: string; collectedAt?: string; date: string; items: LineItem[]; discount: number; status: OrderStatus; payments: Payment[]; draft?: boolean; pinned?: boolean; history?: TransactionHistoryEvent[] }
 export type ServiceKind = 'copy' | 'print' | 'unit'
+export type ItemType = 'goods' | 'service'
 export interface PriceTier { minimumQuantity: number; maximumQuantity?: number | null; price: number; duplexPrice?: number }
-export interface Service { initialPriceFields?:('price'|'duplexPrice')[]; id: string; code: string; name: string; category: string; unit: string; kind: ServiceKind; price: number; duplexPrice?: number; volumePricingEnabled: boolean; tiers: PriceTier[]; paperPricing?: Record<string, { price: number; duplexPrice?: number; tiers?: PriceTier[] }>; active: boolean; favorite?: boolean }
+export interface Service { itemType?:ItemType; initialPriceFields?:('price'|'duplexPrice')[]; id: string; code: string; name: string; category: string; unit: string; kind: ServiceKind; price: number; duplexPrice?: number; volumePricingEnabled: boolean; tiers: PriceTier[]; paperPricing?: Record<string, { price: number; duplexPrice?: number; tiers?: PriceTier[] }>; active: boolean; favorite?: boolean }
 export interface PaperSize { id: string; name: string; active: boolean; favorite: boolean; default: boolean }
 export interface PriceSnapshot {
+  itemType?: ItemType
   tierMaximumQuantity?: number | null
   freePriceConfirmation?: string
   serviceId: string

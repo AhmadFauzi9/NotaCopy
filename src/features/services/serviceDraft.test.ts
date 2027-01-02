@@ -1,6 +1,31 @@
 import {describe,it,expect} from 'vitest'
 import {services} from '../../repositories/mock/data'
-import {sameServices,serviceDraftIssue,unitServiceDraft} from './serviceDraft'
+import {sameServices,serviceDraftIssue,unitServiceDraft,discardIncompleteWholesaleDraft} from './serviceDraft'
+import {createDefaultGoods} from '../../domain/defaultGoods'
+import {initialWholesaleRanges} from './serviceEditor'
+
+describe('mematikan grosir yang belum dilengkapi',()=>{
+ it('harga satuan valid tetap dapat disimpan setelah grosir dinyalakan lalu dimatikan',()=>{
+  const original=createDefaultGoods()[1]!,draft={...original,price:2000,initialPriceFields:[],tiers:initialWholesaleRanges(false,2000),volumePricingEnabled:false}
+  const next=discardIncompleteWholesaleDraft(draft,original)
+  expect(next.price).toBe(2000);expect(next.tiers).toEqual([]);expect(serviceDraftIssue([next],[original])).toBeNull()
+  expect(Number.isNaN(draft.tiers[1]!.price)).toBe(true)
+ })
+ it('menjaga rentang valid yang sudah tersimpan saat draft rentang baru belum lengkap',()=>{
+  const original={...createDefaultGoods()[0]!,tiers:[{minimumQuantity:1,price:1800}]}
+  const next=discardIncompleteWholesaleDraft({...original,tiers:initialWholesaleRanges(false,2000)},original)
+  expect(next.tiers).toEqual(original.tiers)
+ })
+ it('mempertahankan perubahan rentang yang lengkap meski grosir dimatikan',()=>{
+  const original=createDefaultGoods()[0]!,tiers=[{minimumQuantity:1,price:0}]
+  expect(discardIncompleteWholesaleDraft({...original,tiers},original).tiers).toEqual(tiers)
+ })
+ it('membersihkan template tarif per kertas tanpa mengganti harga dasar atau rentang valid ukuran lain',()=>{
+  const original=structuredClone(services[0]!),valid=[{minimumQuantity:1,price:200,duplexPrice:300}]
+  const next=discardIncompleteWholesaleDraft({...original,paperPricing:{A4:{price:250,duplexPrice:350,tiers:initialWholesaleRanges(true,250,350)},F4:{price:300,duplexPrice:400,tiers:valid}}},{...original,paperPricing:{}})
+  expect(next.paperPricing?.A4?.tiers).toEqual([]);expect(next.paperPricing?.A4?.price).toBe(250);expect(next.paperPricing?.F4?.tiers).toEqual(valid)
+ })
+})
 
 describe('Validasi draft layanan sebelum simpan',()=>{
  const stored=()=>structuredClone(services)

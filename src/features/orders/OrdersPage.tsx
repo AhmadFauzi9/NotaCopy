@@ -1,3 +1,4 @@
+import {PageBackButton} from '../../components/ui/page-back-button'
 import {InvoiceDetailDialog} from '../invoice/InvoiceDetailDialog'
 import {CancelTransactionDialog} from '../invoice/CancelTransactionDialog'
 import { PaymentDialog } from '../payments/PaymentDialog'
@@ -81,7 +82,7 @@ export function OrdersPage() {
   const canCancel=(t:Transaction)=>{try{assertCanCancelTransaction(t,'Pemeriksaan kelayakan');return true}catch{return false}}
   const manual=transactions.find(t=>t.id===manualId)
   const [now] = useState(() => Date.now())
-  return <main className="page-content"><div className="page-heading"><div><div className="eyebrow">OPERASIONAL</div><h1>Pesanan</h1><p>Kelola pengerjaan; status bayar terpisah.</p></div></div>
+  return <main className="page-content"><div className="page-heading"><div><div className="eyebrow">OPERASIONAL</div><h1>Pesanan</h1><p>Kelola pengerjaan; status bayar terpisah.</p></div><PageBackButton/></div>
     <div className="order-status-filters orders-reference-tabs" role="group" aria-label="Filter status pesanan">{statusFilters.map(({label,icon:Icon})=><button data-action="neutral" type="button" key={label} data-order-filter={label} aria-label={label} title={label} onClick={()=>{setParams({tab:label==='Dalam proses'?'Proses':label==='Sudah diambil'?'Diambil':label==='Dibatalkan'?'Batal':label});setPage(1)}} aria-pressed={filter===label}><Icon size={16} aria-hidden="true"/><span>{label==='Dalam proses'?'Proses':label==='Sudah diambil'?'Diambil':label==='Dibatalkan'?'Batal':label}</span></button>)}</div>
     <section className="panel orders-manager">
       <div className="orders-search"><label className="field"><span className="sr-only">Cari nama atau nomor nota</span><span className="manager-search"><Search size={17} aria-hidden="true"/><input aria-label="Cari nama atau nomor nota" placeholder="Cari nama atau nomor nota..." value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}}/></span></label></div>

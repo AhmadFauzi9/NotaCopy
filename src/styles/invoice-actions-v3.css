@@ -19,7 +19,20 @@
 .payment-dialog-fields {display:grid;gap:12px;min-width:0;border:0;padding:0;}
 .payment-dialog-fields .payment-choice label {display:flex;align-items:center;gap:8px;padding:8px;}
 .transaction-direct-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+/* Kolom aksi tabel memesan ruang untuk satu baris, tanpa memengaruhi kartu HP. */
+@media(min-width:1024px) {
+ .transaction-table :is(th,td) { padding-inline: 10px; }
+ .transaction-table th:last-child,
+ .transaction-table td.transaction-actions { width: 1%; white-space: nowrap; }
+ .transaction-table td.transaction-actions > .transaction-direct-actions { display: inline-flex; flex-wrap: nowrap; width: max-content; min-width: max-content; vertical-align: middle; }
+ .transaction-table .transaction-direct-actions > * { flex-shrink: 0; }
+ .transaction-table .transaction-direct-actions > .nc-button { width: auto; white-space: nowrap; }
+}
 .recent-copy-badge {padding:2px 7px!important;font-size:10.5px!important;line-height:1.2!important;min-height:0!important;}
+@layer nc-actions{
+ html[data-theme] .invoice-information-summary .payment-shortcut{background:var(--nc-action,#2563eb)!important;color:var(--nc-on-action,#fff)!important;border-color:var(--nc-action,#2563eb)!important}
+ html[data-theme] .invoice-information-summary .payment-shortcut:hover:not(:disabled){background:var(--nc-action-hover,#1d4ed8)!important;border-color:var(--nc-action-hover,#1d4ed8)!important}
+}
 @media(max-width:767px){.invoice-information-body{grid-template-columns:minmax(0,1fr);}.invoice-information-paper{max-height:45dvh;flex-shrink:0;}.invoice-information-summary{padding:12px;}.transaction-direct-actions{justify-content:flex-end;}}
 @media(max-width:1023px){.transaction-table td.transaction-actions{position:static!important;top:auto!important;right:auto!important;grid-column:1/-1!important;grid-row:4!important;justify-self:stretch;width:auto!important;padding:8px 0 0!important;}.orders-table .order-status-controls{flex-wrap:wrap!important;}.orders-table .order-status-controls>.order-detail-button{min-width:84px;}.orders-table .order-status-controls>.app-select{flex:1 1 130px!important;}}
 /* HP: tindakan kartu terkumpul pada menu, tanpa baris tombol di bawah. */

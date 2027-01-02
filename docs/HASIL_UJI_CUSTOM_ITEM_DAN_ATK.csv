@@ -1,0 +1,33 @@
+id,platform,lingkungan,versi,status,hasil,bukti
+B01,Host,Vitest terisolasi,Source QA0.1.9 TahapB,PASS_AUTO,Validasi nama jumlah harga satuan overflow dan metadata; 42 tes baru,src-tauri/target/custom-atk-2027-01-01/vitest.log
+B02,Host,Seluruh Vitest,Source QA0.1.9 TahapB,PASS_AUTO,578 tes dalam69file,src-tauri/target/custom-atk-2027-01-01/vitest.log
+B03,Host,TypeScript,Source QA0.1.9 TahapB,PASS_AUTO,Typecheck exit0,src-tauri/target/custom-atk-2027-01-01/typecheck.log
+B04,Host,Oxlint,Source QA0.1.9 TahapB,PASS_AUTO,Lint exit0,src-tauri/target/custom-atk-2027-01-01/lint.log
+B05,Host,Vite frontend build,Source QA0.1.9 TahapB,PASS_AUTO,Build exit0; warning chunk existing,src-tauri/target/custom-atk-2027-01-01/frontend-build.log
+B06,Host,Rust drive-windows-qa library,Source QA0.1.9 TahapB,PASS_AUTO,91 tes lulus; bukan uji perangkat,src-tauri/target/custom-atk-2027-01-01/rust.log
+B07,Host,Rust CredentialManager ignored,Source QA0.1.9 TahapB,SKIPPED,Satu tes tetap ignored sesuai suite existing,src-tauri/target/custom-atk-2027-01-01/rust.log
+B08,Browser,Edge headless fixture baru 4lebar2tema,Source QA0.1.9 TahapB,PASS_BROWSER,Batal Escape dan area luar tidak menulis item/master,src-tauri/target/custom-atk-2027-01-01/browser-results.json
+B09,Browser,Edge headless fixture baru 4lebar2tema,Source QA0.1.9 TahapB,PASS_BROWSER,Item sekali pakai tidak masuk master; master tersimpan setelah reload,src-tauri/target/custom-atk-2027-01-01/browser-results.json
+B10,Browser,Edge headless fixture baru 4lebar2tema,Source QA0.1.9 TahapB,PASS_BROWSER,Nota campuran18000 DP3000 sisa15000; submit ganda satu nota,src-tauri/target/custom-atk-2027-01-01/browser-results.json
+B11,Browser,Edge headless 399 terang,Source QA0.1.9 TahapB,PASS_BROWSER,Edit nota DP dan duplikat draft mempertahankan item; pembayaran tidak disalin,src-tauri/target/custom-atk-2027-01-01/browser-results.json
+B12,Browser,Edge headless 4lebar2tema,Source QA0.1.9 TahapB,PASS_BROWSER,Master dapat digunakan melalui Smart Chat tanpa diminta simpan ulang,src-tauri/target/custom-atk-2027-01-01/browser-results.json
+B13,Browser,Edge headless 399 fault terisolasi,Source QA0.1.9 TahapB,PASS_BROWSER,Gagal save master tidak menambah item; retry satu master/satu item,src-tauri/target/custom-atk-2027-01-01/failure-retry-results.json
+B14,Browser,Edge headless 399,Source QA0.1.9 TahapB,PASS_BROWSER,Rp0 dibatalkan tanpa perubahan dan diterima hanya setelah konfirmasi,src-tauri/target/custom-atk-2027-01-01/failure-retry-results.json
+B15,Browser,Edge headless 4lebar2tema,Source QA0.1.9 TahapB,PASS_BROWSER,Custom dari rekap Smart Input dan koreksi jumlah tetap item yang sama; tanpa overlap,src-tauri/target/custom-atk-2027-01-01/smart-recap-results.json
+B16,Browser,Edge headless 4lebar2tema,Source QA0.1.9 TahapB,PASS_BROWSER,Regresi pesan angka salah dan ambigu tetap lulus,src-tauri/target/custom-atk-2027-01-01/smart-regression.log
+B17,Host,Parser PDF dari download browser,Source QA0.1.9 TahapB,PASS_AUTO,Nama satuan total DP dan sisa pada PDF preview sesuai; bukan cetak native,src-tauri/target/custom-atk-2027-01-01/pdf-verification.json
+B18,Windows Android,Aplikasi terpasang,Paket baru belum dibuat,NOT VERIFIED,Startup update restart dan persistensi SQLite item baru belum diuji,
+B19,Windows Android,Backup restore native,Paket baru belum dibuat,NOT VERIFIED,Roundtrip itemType melalui backup/restore native belum diuji,
+B20,Windows Android,Printer dan interaksi perangkat,Paket baru belum dibuat,NOT VERIFIED,Printer fisik share Android keyboard dan navigasi native belum diuji,
+B21,Browser dan Host,Edge399 dan parser PDF,Source QA0.1.9 TahapB,PASS_BROWSER,Harga kotor10000 diskon1000 total9000; diskon barang hanya sekali,src-tauri/target/custom-atk-2027-01-01/discount-results.json
+
+B22,Host,Vitest katalog terisolasi,Source QA0.1.9 katalog,PASS_AUTO,584 tes 70 file termasuk 6 regresi katalog,src-tauri/target/catalog-groups-2027-01-01/vitest.log
+B23,Browser,Edge terisolasi 8 kombinasi,Source QA0.1.9 katalog,PASS_BROWSER,Barang dan jasa simpan reload batal tambah edit harga otomatis tanpa overflow,src-tauri/target/catalog-groups-2027-01-01/results.json
+B24,Host,Typecheck lint frontend build,Source QA0.1.9 katalog,PASS_AUTO,Seluruh pemeriksaan exit 0 dengan warning chunk existing,src-tauri/target/catalog-groups-2027-01-01/checks.json
+B25,Windows Android,Paket native terbaru,Source QA0.1.9 katalog,NOT VERIFIED,Tidak membuat atau memasang paket baru; backup restore metadata native belum diuji,docs/KATALOG_BARANG_JASA_QA_0_1_9.md
+B26,Host,Vitest default ATK terisolasi,Source QA0.1.9 default ATK,PASS_AUTO,590 tes 71 file termasuk6regresi ATK; katalog tersimpan tidak ditimpa,src-tauri/target/catalog-groups-2027-01-01/vitest.log
+B27,Browser,Edge terisolasi8kombinasi,Source QA0.1.9 default ATK,PASS_BROWSER,Seed8harga kosong; aktivasi wajib harga; harga nota2500; kataloglama9000tetap; tambahidempotent,src-tauri/target/default-goods-2027-01-01/results.json
+B28,Windows Android,Paket native baru,Source QA0.1.9 default ATK,NOT VERIFIED,Tidak membuat atau memasang paket baru,docs/ATK_BAWAAN_TANPA_HARGA.md
+
+B29,Host,Vitest registrasi otomatis,Source QA0.1.9 ATK otomatis,PASS_AUTO,594 tes71file; marker dan data lama terpelihara; read tanpa write,src-tauri/target/catalog-groups-2027-01-01/vitest.log
+B30,Browser,Preview127.0.0.1:5174 8kombinasi,Source QA0.1.9 ATK otomatis,PASS_BROWSER,Tanpa tombol; otomatis8; harga9000tetap; markerpersist; barangdihapus tidak kembali,src-tauri/target/default-goods-2027-01-01/results.json

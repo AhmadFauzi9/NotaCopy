@@ -22,20 +22,20 @@ export function Pagination({
   const visible = pageWindow(safePage, totalPages)
 
   return (
-    <nav className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 px-3.5 py-2.5 text-xs text-slate-500" aria-label={`Navigasi halaman ${itemLabel}`}>
-      <span>
+    <nav className="flex flex-col items-center justify-center gap-2.5 border-t border-slate-100 px-3.5 py-3 text-xs text-slate-500" aria-label={`Navigasi halaman ${itemLabel}`}>
+      <span className="text-center">
         Menampilkan <strong className="font-semibold text-slate-700">{from}–{to}</strong> dari{' '}
         <strong className="font-semibold text-slate-700">{totalItems}</strong> {itemLabel}
       </span>
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         <button data-action="neutral"
           type="button"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-medium text-slate-600 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-45 cursor-pointer"
+          className="inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-medium text-slate-600 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-45 cursor-pointer"
           disabled={safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
           aria-label="Halaman sebelumnya"
         >
-          <ChevronLeft size={14} aria-hidden="true" />
+          <ChevronLeft size={16} aria-hidden="true" />
           <span className="hidden sm:inline">Sebelumnya</span>
         </button>
         {visible.map((entry, index) =>
@@ -47,7 +47,7 @@ export function Pagination({
             <button data-action="neutral"
               key={entry}
               type="button"
-              className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 font-semibold transition-colors cursor-pointer ${
                 entry === safePage
                   ? 'border-blue-600 bg-blue-600 text-white'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -62,13 +62,13 @@ export function Pagination({
         )}
         <button data-action="neutral"
           type="button"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-medium text-slate-600 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-45 cursor-pointer"
+          className="inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-medium text-slate-600 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-45 cursor-pointer"
           disabled={safePage >= totalPages}
           onClick={() => onPageChange(safePage + 1)}
           aria-label="Halaman berikutnya"
         >
           <span className="hidden sm:inline">Berikutnya</span>
-          <ChevronRight size={14} aria-hidden="true" />
+          <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
     </nav>

@@ -19,6 +19,7 @@ import { itemCalculation } from '../../../domain/invoiceCalculation'
 import type { InvoiceDraftItem } from '../../../domain/invoiceSession'
 import { catalogSetupMessage, itemSetupMessage, orderedChatEntries, servicePaperLabel } from '../domain/chatPresentation'
 import { PricingSetupNotice } from './PricingSetupNotice'
+import { numericInputIssue } from '../domain/numericInput'
 
 interface Props {onSaveService:(service:Service)=>Promise<boolean>;catalog:SmartCatalog;workspace:SmartWorkspace;conversationData:SmartSession;onConversationChange:(next:SmartSession)=>void;onChange:(next:SmartWorkspace)=>void;onCheckout:()=>void;onDraft:()=>void;total:number}
 export function SmartInputPanel({onSaveService,catalog,workspace,conversationData,onConversationChange,onChange,onCheckout,onDraft,total}:Props){
@@ -43,13 +44,13 @@ export function SmartInputPanel({onSaveService,catalog,workspace,conversationDat
   const apply=(next:SmartWorkspace)=>{const before=structuredClone(latest.current);setHistory(current=>[...current.slice(-9),{before,after:JSON.stringify(next)}]);latest.current=next;onChange(next)}
   const undo=()=>{const entry=history.at(-1);if(!entry||entry.after!==JSON.stringify(latest.current))return;setHistory(current=>current.slice(0,-1));latest.current=entry.before;onChange(entry.before);setPayment(null);setChoices(null);say('Perubahan terakhir diurungkan.')}
   const createForm=(proposal:ItemProposal,editItemId?:string,presentation:'conversation'|'form'='form')=>{const id=crypto.randomUUID();append([{id,from:'app',text:proposal.source,form:{proposal,state:'pending',presentation,...(editItemId?{editItemId}:{})}}]);return id}
-  const edit=(id:string)=>{if(chat.current.entries.some(e=>e.form?.state==='pending')){say('Selesaikan usulan sebelumnya dahulu.');return}const item=latest.current.items.find(i=>i.id===id);if(!item)return;forceFollow.current=true;updateChat(s=>({...s,focusedItemId:id}));createForm(proposalForItem(item),id)}
+  const edit=(id:string)=>{if(chat.current.entries.some(e=>e.form?.state==='pending')){say('Selesaikan usulan sebelumnya dahulu.');return}const item=latest.current.items.find(i=>i.id===id);if(!item)return;forceFollow.current=true;updateChat(s=>({...s,focusedItemId:id}));createForm(proposalForItem(item,true),id)}
   const confirming=useRef(new Set<string>())
   const confirmForm=async(entryId:string,item:InvoiceDraftItem)=>{
     if(confirming.current.has(entryId))return
     const entry=chat.current.entries.find(e=>e.id===entryId)
     if(entry?.form?.state!=='pending'||needsFreeConfirmation(item,catalog.services))return
-    if(item.customService&&!entry.form.editItemId&&!entry.form.proposal.customChoice){updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entryId?{...e,form:{...e.form!,presentation:'conversation',proposal:{...proposalForItem(item),customService:{...item.customService!,price:Number(item.manualUnit||item.customService!.price)}}}}:e)}));return}
+    if(item.customService&&!catalog.services.some(service=>service.id===item.serviceId)&&!entry.form.editItemId&&!entry.form.proposal.customChoice){updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entryId?{...e,form:{...e.form!,presentation:'conversation',proposal:{...proposalForItem(item),customService:{...item.customService!,price:Number(item.manualUnit||item.customService!.price)}}}}:e)}));return}
     const old=entry.form.editItemId?latest.current.items.find(i=>i.id===entry.form!.editItemId):undefined
     if(entry.form.editItemId&&!old){updateChat(s=>({...s,entries:s.entries.map(e=>e.id===entryId?{...e,form:{...e.form!,state:'cancelled'}}:e)}));say('Item sudah tidak ada. Usulan dibatalkan.');return}
     if(!old&&latest.current.items.length>=500){say('Maksimal 500 item.');return}
@@ -108,7 +109,7 @@ export function SmartInputPanel({onSaveService,catalog,workspace,conversationDat
     }
     if(intent.type==='correct'){
       const item=current.items[intent.index];if(!item){say('Item tidak ditemukan.');return}
-      createForm({...proposalForItem(item),...intent.patch,source:'Koreksi item'},item.id,'conversation');return
+      createForm({...proposalForItem(item,true),...intent.patch,source:'Koreksi item'},item.id,'conversation');return
     }
   }
   const send=(raw:string)=>{
@@ -128,6 +129,8 @@ export function SmartInputPanel({onSaveService,catalog,workspace,conversationDat
     if(pendingEntry?.form?.presentation==='conversation'&&intent.type!=='cancel'){
       const proposal=pendingEntry.form.proposal,question=nextFollowUp(proposal,catalog,true)
       say(raw,'user')
+      const numericIssue=question?.slot==='itemName'?null:numericInputIssue(raw,catalog)
+      if(numericIssue){say(numericIssue);return}
       if(/^(edit isian|ubah tarif)$/i.test(raw.trim())){updateChat(s=>({...s,entries:s.entries.map(e=>e.id===pendingEntry.id?{...e,form:{...e.form!,presentation:'form'}}:e)}));return}
       let next=answerFollowUp(proposal,raw,catalog,true)
       if(!next){

@@ -1,3 +1,4 @@
+import {PageBackButton} from '../../components/ui/page-back-button'
 import {InvoiceDetailDialog} from './InvoiceDetailDialog'
 import {InvoicePrintDialog} from './InvoicePrintDialog'
 import {invoiceActions} from './invoiceActions'
@@ -10,7 +11,7 @@ import {duplicateAsDraft} from '../../domain/transactionEditing'
 import { AppSelect } from '../../components/ui/app-select'
 import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {FileText,Info,Pin,Printer,ReceiptText,Search} from 'lucide-react'
 import { debt, paid, paymentStatus, total } from '../../domain/calculations'
 import type { Transaction, TransactionHistoryEvent } from '../../domain/models'
@@ -75,7 +76,7 @@ export function InvoiceList({ initialFilter = 'all', afterHeading, onDuplicateCr
   }
 
   return <div className={embedded?"receivable-invoices":"dashboard invoice-card-payments"}>
-    {!embedded&&<div className="page-heading"><div><div className="eyebrow">ARSIP NOTA</div><h1>Daftar Transaksi</h1><p>Cari dan kelola nota pelanggan.</p></div><Button size="prominent" asChild><Link to="/buat-nota"><ReceiptText size={16}/>Buat Nota</Link></Button></div>}
+    {!embedded&&<div className="page-heading"><div><div className="eyebrow">ARSIP NOTA</div><h1>Daftar Transaksi</h1><p>Cari dan kelola nota pelanggan.</p></div><PageBackButton/></div>}
     {afterHeading}
     {trashView && <div className="trash-view-notice" role="note"><Info size={18} aria-hidden="true"/><p>Nota di Tempat Sampah tidak masuk laporan atau piutang. Pulihkan nota untuk mengembalikannya. Nota yang dihapus permanen tidak dapat dipulihkan.</p></div>}
     <section className="panel transaction-manager">

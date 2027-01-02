@@ -1,3 +1,39 @@
+# Keputusan aktif — 1 Januari 2027
+
+## Navigasi Pengaturan — 2 Januari 2027
+
+Gerigi dari detailpengaturan selalu menuju daftarPengaturan. KembaliHP dari detail harus kedaftar dahulu, lalu kemenuasal; dialogaktif ditutup lebihdahulu oleh backlayerexisting. Konfirmasi draftbelumtersimpan tetap. Kategori menjadi bagianrute/riwayat; bukan pilihantersimpan yang menghalangi gerigi. Tidak mendesain ulang pengaturan.
+
+## Aktivasi Tahap A — 2 Januari 2027
+
+Pemilik mengaktifkan QA native source terbaru dan menyetujui Android code1015, versi tetapQA0.1.9, identitas/signing QA existing. Instalasi hanya pada Windows Drive QA yang sebelumnya dinyatakan khusus percobaan dan HP QA yang kini dihubungkan pengguna; backup/data awal wajib diamankan. Artefak r7 dipertahankan, r8 dibekukan dan dicatat terpisah. Tidak mengaktifkan D–L atau push. Hasil dibedakan host/browser/native Windows/perangkat Android/scheduler alami; perubahan CSS pengguna sesudahfreeze tetap dipertahankan dan tidak diklaim ikut r8.
+
+Acuan keputusan terbaru: [MASTER_CONTEXT.md](MASTER_CONTEXT.md) dan Bagian0 master roadmap revisi. Catatan lama di bawah dipertahankan sebagai riwayat; keputusan yang bertentangan berstatus **SUPERSEDED** pada aspek yang disebut di tabel ini. Jangan menerapkan keputusan historis untuk mengembalikan desain atau mengulang milestone selesai.
+
+| Topik | Keputusan / status sekarang | Yang belum ditetapkan |
+|---|---|---|
+| Pelaksanaan prompt | Konsolidasi66/69 selesai; pemilik lalu mengaktifkan perbaikan terarah TahapC angka salah/klarifikasi SmartChat | SisaC dan milestone lain belum diaktifkan otomatis; setiap laporan selesai menampilkan roadmap berikutnya |
+| UI/UX | Desain actual final; tidak mengganti warna/layout/state/spacing existing. UI baru lokal Custom/ATK/VN/ModelManager diizinkan saat milestone aktif | Perubahan di luar penambahan lokal perlu contoh dan keputusan baru |
+| K01 rilis | AI Offline dan VN wajib nyata dan diterima sebelum penjualan pertama | Bukan opsi menyusul setelah jual |
+| K02 harga/fitur | BasicRp69.000, ProRp99.000 sekali bayar; AI/VNPro; pemilik mengatur pembagian fitur; pelanggan lama tetap mendapat fitur yang termasuk saat membeli | Daftar final fitur lain, bentuk alat pengelolaan; fitur baru yang belum dijanjikan ditentukan terpisah |
+| K03 perangkat/dukungan | Maksimal3 perangkat gabungan Windows/Android. Perbaikan bug/keamanan yang tersedia gratis selama versi didukung; tanpa janji update berkelanjutan. Dukungan berhenti tidak otomatis mencabut lisensi | Aktivasi/reinstall/lepas/pindah, durasi dukungan, pemberitahuan, distribusi update dan peningkatan besar; pembahasan implementasi lisensi ditunda pemilik |
+| K04 production | QA dan production dipisahkan; jangan mengubah ID/signing/data QA | Rancangan identitas/signing/distribusi dan perpindahan data sebelum implementasi |
+| K05/K06 AI | Model/runtime production dan target latensi/RAM/perangkat belum final; kandidat bukan keputusan kelayakan | Benchmark terisolasi saat milestone aktif |
+| K07 model besar | ModelLLM>0.6B atau STT di luar batas kandidat butuh persetujuan tambahan | Bukti kebutuhan dan biaya resource dahulu |
+| Custom Item/ATK | TahapB diaktifkan pemilik untuk dikerjakan dahulu; source/web tersedia. Reuse unit/customService/engine; itemType opsional melalui JSON existing tanpa migrasiSQL. Tanpa stok/barcode/harga modal/supplier | Penerimaan web dan pengujian paket native; tidak ada izin build otomatis |
+| Pembayaran/Pesanan/Piutang | Empat akses satu dialog pembayaran; koreksi terpusat Piutang. Lima tab Pesanan dan pemetaan Menunggu legacy; Piutang pelanggan saja | Pembatalan pengerjaan terpisah tetap ditunda; pembatalan nota tetap validasi existing |
+| Backup | SQLite, restore merge, native Task Scheduler/WorkManager dipertahankan. Satu backup lokal logis per jadwal, histori sesuai retensi; lokal saat app aktif | Bukti native revisi source setelah r7 dan matriks runtime belum lengkap |
+| AI/VN kontrak | Parser/context/engine existing, output terstruktur tervalidasi, preview/konfirmasi; model unduh terpisah, audio lokal sementara; tanpa training/cloudinferensi | Tidak ada model/transkripsi aktif saat konsolidasi |
+| PWA iOS | Preferensi masa depan, bukan implementasi/platform didukung sekarang | Scope/hosting/data/offline/fitur/lisensi dibahas kemudian; macOS belum ditetapkan |
+
+Harga49rb, aturan pembayaran tambahan hanya satu halaman, status Android/Drive/scheduler belum dibuat, palet V3 yang dibatalkan, serta AI/VN tanpa keputusan paket dalam catatan lama **SUPERSEDED** oleh keputusan dan bukti yang lebih baru. UI lisensi masih simulasi49rb; ketidaksesuaian itu dicatat, tidak diubah pada tahap dokumentasi.
+
+Gemma270M Indonesia/llama.cpp, Qwen0.5B/0.6B serta WhisperTiny multilingual/whisper.cpp dicatat sebagai **kandidat eksperimen**, bukan runtime terpasang, lisensi komersial terverifikasi atau hasil benchmark. Detail [AI_OFFLINE_AND_VOICE_ROADMAP.md](AI_OFFLINE_AND_VOICE_ROADMAP.md). Inferensi tidak menghitung harga/mengakses SQL/commit otomatis. Tidak menambah server berbayar atau mengubah Google Cloud berdasarkan konsolidasi.
+
+---
+
+## Riwayat keputusan
+
 > **Keputusan warna terbaru (30 Desember 2026):** atas permintaan pemilik produk, pewarnaan ulang V3 dibatalkan. Warna kembali mengikuti tema Antigravity sebelum V3. Pilihan tindakan, ikon, layout, target sentuh dan dialog pembayaran bersama tetap dipertahankan. Ketentuan palet `--act-*`, larangan transparan global dan hasil audit palet V3 di bawah merupakan riwayat, bukan syarat warna aktif. Lihat [pengembalian warna](PENGEMBALIAN_WARNA_QA_0_1_9.md).
 
 ## Keputusan aktif ? Action System & UX Consistency V3, QA0.1.9 web
@@ -342,3 +378,20 @@ Arahan terbaru pengguna mengizinkan pembayaran/pelunasan lewat beberapa tombol u
 
 ## Keputusan terbaru: layanan disimpan secara eksplisit
 Pada revisi 30 Desember 2026, perubahan Layanan & harga berada di draft hingga tombol Simpan perubahan ditekan. Tambah/hapus layanan juga menunggu Simpan. Batal dan meninggalkan draft memerlukan konfirmasi; gagal simpan mempertahankan draft. Aturan autosave layanan pada catatan lama digantikan keputusan ini. Lihat PANDUAN_SIMPAN_LAYANAN_DAN_HARGA.md.
+
+## Tambahan 1 Januari 2027 — katalog tersimpan Tahap B
+
+Pemilik menyetujui daftar Barang ATK/Jasa tersendiri di Layanan & harga dan kartu pilihan terpisah dari layanan fotokopi/print. Gunakan metadata itemType existing, satuan dan harga katalog, tanpa schema/stock baru. Simpan/Batal pengaturan tetap eksplisit. Jilid/laminasi lama tidak dipindah berdasarkan tebakan nama. Desain kartu/CSS existing dipertahankan. Lihat KATALOG_BARANG_JASA_QA_0_1_9.md.
+
+## ATK langsung terdaftar — keputusan pemilik 1 Januari 2027
+
+Tidak ada tombol penambahan ATK bawaan. Default langsung tersedia pada katalog lama dan baru, tanpa menimpa harga/barang existing. Metadata registrasi dibawa melalui penyimpanan katalog agar penghapusan pengguna tetap berlaku. Baca katalog tidak menulis storage/database. Kebijakan penambahan manual sebelumnya digantikan.
+# Keputusan tambahan 1 Januari 2027 — aktivasi layanan
+
+Atas permintaan pemilik, kontrol Aktif dipindahkan dari modal Edit ke kartu bersama Edit/Hapus. Aktivasi langsung tersimpan, ditolak jika harga belum dikonfigurasi; penonaktifan tetap diizinkan. Harga Rp0 eksplisit tetap valid. Ini menggantikan keputusan lokasi kontrol Aktif di modal, tanpa mengubah pengeditan data lainnya. [Bukti](AKTIVASI_LANGSUNG_KARTU_LAYANAN.md).
+
+Keputusan berikutnya menggantikan aktivasi di atas: **hapus fitur Aktif/Nonaktif layanan**. Harga yang tersimpan langsung dapat dipakai; layanan tidak diperlukan menggunakan Hapus dengan perlindungan existing. Flag lama dipertahankan sebagai kompatibilitas, bukan pilihan pengguna. Harga kosong tetap dilindungi. [Laporan terbaru](LAYANAN_TANPA_AKTIVASI_MANUAL.md).
+
+Pemilik menyetujui susunan input manual berdasarkan sketsa: dropdown dua kelompok, editor per item ringkas, tetap Ubah Harga/Diskon/Rincian. Instruksi susulan mempertahankan form pencarian nama/kode; pencarian menyaring kedua pilihan. Tidak mengubah rumus halaman/rangkap atau Smart Input. [Hasil](LAYOUT_INPUT_MANUAL_NOTA.md).
+
+Pemilik kemudian mengaktifkan kelanjutan Tahap C — Penyempurnaan Smart Input. Perubahan dibatasi pada parser/validasi/konteks dan corpus, tanpa perubahan desain, model, engine keuangan, schema, scheduler atau paket distribusi. Ketidakjelasan jumlah/satuan wajib diklarifikasi, tanpa konversi kemasan atau pembuatan layanan baru dari typo katalog. [Hasil dan batas](PENYEMPURNAAN_SMART_INPUT_TAHAP_C_2027_01_01.md).

@@ -36,7 +36,7 @@ export function WholesaleRangeControl({ minimum, maximum, last, index, onChange 
   }
   return <AlertDialog.Root open={open} onOpenChange={changeOpen}>
     <AlertDialog.Trigger asChild><button data-action="edit" type="button" className="pricing-range-summary" aria-label={`Ubah rentang ${index + 1}: ${summary}`} title="Ketuk untuk mengubah rentang"><span>{summary}</span>{maximum === null && last && <small>Tanpa batas</small>}</button></AlertDialog.Trigger>
-    <AlertDialog.Portal><DialogBackdrop className="dialog-overlay" onDismiss={()=>changeOpen(false)}/><AlertDialog.Content className="dialog-content pricing-range-dialog">
+    <AlertDialog.Portal><DialogBackdrop className="dialog-overlay pricing-range-overlay" onDismiss={()=>changeOpen(false)}/><AlertDialog.Content className="dialog-content pricing-range-dialog" onEscapeKeyDown={event=>{event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();changeOpen(false)}}>
       <AlertDialog.Title>Ubah rentang</AlertDialog.Title>
       <AlertDialog.Description>Atur jumlah awal dan akhir untuk rentang ini.</AlertDialog.Description>
       <div className="pricing-range-dialog-fields">

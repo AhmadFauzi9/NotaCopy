@@ -40,11 +40,11 @@ html[data-theme="dark"] .orders-table td.transaction-actions:not(.receipt-print-
 html[data-theme="dark"] :is(tr.is-pinned,.transaction-history-v014 .transaction-table tr.is-pinned):not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-warning-bg)!important;border-color:var(--nc-warning-border)!important;}
 html[data-theme="dark"] .transaction-row.is-recent-copy:not(.receipt-print-root):not(.receipt-print-root *){background:color-mix(in srgb,var(--nc-success-bg) 50%,var(--nc-surface))!important;outline:0!important;box-shadow:inset 3px 0 0 var(--nc-success-border)!important;}
 
-html[data-theme="dark"] .bottom-nav > .bottom-create:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-accent-ink)!important;}
-html[data-theme="dark"] .bottom-nav > a.active:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-link)!important;}
-html[data-theme="dark"] .bottom-create:not(.active) > svg:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-accent-bg)!important;border-color:var(--nc-accent-border)!important;color:var(--nc-link)!important;box-shadow:0 2px 8px rgba(37,99,235,.18)!important;}
-html[data-theme="dark"] .bottom-nav > a.active > svg:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-action)!important;border-color:var(--nc-action)!important;color:var(--nc-on-action)!important;}
-html[data-theme="dark"] .bottom-nav-indicator:not(.receipt-print-root)::before,
+html[data-theme="dark"] .bottom-nav > a:not(.active):not(.bottom-create):not(.receipt-print-root):not(.receipt-print-root *){color:rgba(255,255,255,.74)!important;}
+html[data-theme="dark"] .bottom-nav > .bottom-create:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-on-action)!important;}
+html[data-theme="dark"] .bottom-nav > a.active:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-on-action)!important;}
+html[data-theme="dark"] .bottom-create:not(.active) > svg:not(.receipt-print-root):not(.receipt-print-root *){background-color:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.34)!important;color:var(--nc-on-action)!important;box-shadow:0 2px 8px rgba(2,6,23,.22)!important;}
+html[data-theme="dark"] .bottom-nav > a.active > svg:not(.receipt-print-root):not(.receipt-print-root *){background-color:var(--nc-on-action)!important;border-color:var(--nc-on-action)!important;color:var(--nc-action)!important;box-shadow:0 3px 10px rgba(2,6,23,.28)!important;}
 html[data-theme="dark"] .sidebar .nav-item.active:not(.receipt-print-root)::before{background:var(--nc-link)!important;}
 
 html[data-theme="dark"] .customer-setting-row:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-input)!important;color:var(--nc-text)!important;border-color:var(--nc-border)!important;}
@@ -63,6 +63,7 @@ html[data-theme="dark"] :is(.order-status-filters,.service-filter-tabs,.workspac
 html[data-theme="dark"] .nav-item.active:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-accent-bg)!important;color:var(--nc-accent-ink)!important;}
 
 html[data-theme="dark"] .settings-mobile-back:not(.receipt-print-root):not(.receipt-print-root *){color:var(--nc-link)!important;}
+html[data-theme="dark"] .demo-pill:not(.receipt-print-root):not(.receipt-print-root *){background:var(--nc-surface-muted)!important;border-color:var(--nc-border-strong)!important;}
 html[data-theme="dark"] .settings-accordion-item:hover:not(.receipt-print-root):not(.receipt-print-root *){border-color:var(--nc-accent-border)!important;}
 
 /* Komponen yang mewarnai diri lewat @apply tetap memakai kontrak permukaan bersama. */

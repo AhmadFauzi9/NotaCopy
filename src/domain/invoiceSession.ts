@@ -4,6 +4,7 @@ export function validInlineService(value:unknown, id:string) {
   if(value===undefined)return true
   if(!value||typeof value!=='object')return false
   const service=value as Record<string,unknown>
+  if(service.itemType!==undefined&&!['goods','service'].includes(String(service.itemType)))return false
   return service.id===id&&service.kind==='unit'&&service.active===true&&['id','code','name','category','unit'].every(key=>typeof service[key]==='string')&&typeof service.price==='number'&&Number.isSafeInteger(service.price)&&service.price>=0&&Array.isArray(service.tiers)&&service.tiers.length===0&&service.volumePricingEnabled===false
 }
 

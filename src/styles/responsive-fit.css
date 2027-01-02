@@ -1039,6 +1039,9 @@ tr.is-pinned td:first-child {
 .page-heading {
  margin-bottom:12px;
 }
+.dashboard > .page-heading {
+ align-items:center;
+}
 .page-content > .panel {
  margin-top:12px;
 }
@@ -1334,17 +1337,18 @@ tr.is-pinned td:first-child {
   .app-shell .transactions-panel .transaction-row-primary .invoice-link {min-height:0!important;min-width:0!important;}
  }
 }
-/* Tinggi visual tab HP diringkas; area sentuh tetap diperluas tanpa latar. */
+/* Tinggi dan proporsi tab Kalkulator diseragamkan di semua layar; area sentuh HP tetap diperluas. */
+.calculator-page .segmented {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center!important;margin:0;height:38px!important;min-height:38px!important;padding:3px!important;gap:3px!important;border:1px solid #e2e8f0;border-radius:10px!important;background:#f1f5f9;box-sizing:border-box;}
+.app-shell .calculator-page .segmented > button {position:relative;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%;min-width:0!important;margin:0;padding:0 10px!important;height:30px!important;min-height:30px!important;border:0!important;border-radius:7px!important;font-size:12px!important;font-weight:600!important;line-height:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .15s ease,color .15s ease,box-shadow .15s ease;}
+.app-shell .calculator-page .segmented > button.selected {box-shadow:0 1px 3px rgba(15,23,42,.1);}
 @media(max-width:767px) {
- .calculator-page .segmented {margin:0;padding:4px;gap:2px;}
- .app-shell .calculator-page .segmented > button {position:relative;margin:0;padding:4px 6px;height:32px;line-height:20px;white-space:nowrap;}
  .calculator-page .segmented > button::after {content:"";position:absolute;inset-inline:0;top:50%;height:48px;transform:translateY(-50%);}
  .app-shell .settings-service-page .service-filter-tabs > button {position:relative;padding:4px 6px;height:32px;line-height:20px;white-space:nowrap;}
  .settings-service-page .service-filter-tabs > button::after {content:"";position:absolute;inset-inline:0;top:50%;height:48px;transform:translateY(-50%);}
 }
 @layer nc-actions {
+ .app-shell .calculator-page .calc-layout .segmented > button {height:30px!important;min-height:30px!important;min-width:0!important;}
  @media(max-width:767px) {
-  .app-shell .calculator-page .calc-layout .segmented > button {min-height:32px!important;}
   .app-shell .settings-service-page .service-list-panel .service-filter-tabs > button {min-height:32px!important;}
  }
 }

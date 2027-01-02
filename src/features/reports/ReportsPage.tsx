@@ -1,3 +1,4 @@
+import {PageBackButton} from '../../components/ui/page-back-button'
 import {financialReport,financialReportCsv} from '../../domain/financialReport'
 import {exportReportCsv} from '../../platform/reportExport'
 import {feedback} from '../../platform/feedback'
@@ -169,7 +170,7 @@ export function ReportsPage() {
   const topServices = [...services].map(([name, service]) => ({ label: name, amount: service.amount, detail: `Jumlah ${service.quantity}` })).sort((a, b) => b.amount - a.amount).slice(0, 5)
 
   return <main className="page-content reports-page">
-    <div className="page-heading"><div><div className="eyebrow">RINGKASAN USAHA</div><h1>Laporan</h1><p>Transaksi, bayar, &amp; piutang.</p></div><Button variant="outline" onClick={()=>void exportReportCsv(financialReportCsv(report,bounds.start.toLocaleDateString('id-ID')+' - '+new Date(bounds.end.getTime()-1).toLocaleDateString('id-ID')),native).then(message=>feedback.info(message,'report-export')).catch(reason=>feedback.error('Ekspor laporan gagal: '+String(reason),'report-export'))}><Download size={16} aria-hidden="true"/>Ekspor laporan</Button></div>
+    <div className="page-heading"><div><div className="eyebrow">RINGKASAN USAHA</div><h1>Laporan</h1><p>Transaksi, bayar, &amp; piutang.</p></div><Button variant="outline" onClick={()=>void exportReportCsv(financialReportCsv(report,bounds.start.toLocaleDateString('id-ID')+' - '+new Date(bounds.end.getTime()-1).toLocaleDateString('id-ID')),native).then(message=>feedback.info(message,'report-export')).catch(reason=>feedback.error('Ekspor laporan gagal: '+String(reason),'report-export'))}><Download size={16} aria-hidden="true"/>Ekspor laporan</Button><PageBackButton/></div>
     <section className="panel filter-panel !w-full flex flex-wrap !items-center justify-between gap-3">
       <div className="report-period-options flex w-full sm:w-auto items-center gap-1 rounded-lg p-1" role="group" aria-label="Pilihan cepat periode">
         {(['Hari ini', 'Minggu ini', 'Bulan ini', 'Rentang tanggal'] as const).map(option => (

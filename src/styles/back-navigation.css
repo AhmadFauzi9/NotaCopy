@@ -1,0 +1,24 @@
+.back-action-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0}
+.back-action-heading>.header-back-icon:only-child{margin-left:auto}
+.header-back-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;gap:0;padding:7px!important;width:36px;min-width:36px;height:36px;min-height:36px;background:var(--nc-neutral-bg);color:var(--nc-neutral-ink);border:1px solid var(--nc-neutral-border);border-radius:8px}
+.header-back-icon svg{flex:none;width:16px;height:16px}
+/* Permukaan biru sekunder existing agar tombol kembali berbeda dari halaman. */
+html[data-theme] :is(body,#root) .header-back-icon{background-color:var(--nc-accent-hover)!important;color:var(--nc-accent-ink)!important;border-color:var(--nc-accent-border)!important}
+html[data-theme] :is(body,#root) .header-back-icon:hover:not(:disabled){background-color:var(--nc-accent-border)!important}
+html[data-theme] :is(body,#root) .header-back-icon:active:not(:disabled){background-color:var(--nc-action)!important;color:var(--nc-on-action)!important}
+@layer nc-actions{:is(body,#root) .header-back-icon{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}}
+@media(max-width:1023px),(pointer:coarse){.header-back-icon::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%)}}
+.settings-page-title.page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.page-heading:has(>.page-back-button){display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px}
+.page-heading:has(>.page-back-button)>:first-child{grid-column:1;grid-row:1;min-width:0}
+.page-heading>.page-back-button{grid-column:3;grid-row:1;justify-self:end}
+@media(max-width:640px){
+ .page-heading:has(>.page-back-button){grid-template-columns:minmax(0,1fr) auto}
+ .page-heading>.page-back-button{grid-column:2}
+ .page-heading:has(>.page-back-button)>:not(:first-child):not(.page-back-button){grid-column:1/-1;grid-row:2;justify-self:end}
+}
+.settings-content-heading.settings-header-with-back{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between}
+.settings-header-with-back>.header-back-icon{order:1;margin-left:auto;width:36px!important;flex:0 0 auto}
+.settings-header-with-back>div{min-width:0}
+.checkout-header:has(>.header-back-icon){display:flex;justify-content:flex-end}
+@media(min-width:901px){.settings-header-with-back>.settings-mobile-back{display:none}}

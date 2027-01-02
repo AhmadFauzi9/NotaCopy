@@ -3,7 +3,50 @@
 .smart-page .page-heading { margin-bottom: 10px; }
 .smart-page .page-heading .eyebrow, .smart-page .page-heading p { display: none; }
 .smart-page .page-heading h1 { font-size: 22px; }
-.smart-method-tabs { margin-bottom: 10px; }
+.app-shell .order-status-filters.smart-method-tabs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:center;
+  width:min(320px,100%);
+  height:38px!important;
+  min-height:38px!important;
+  margin:0 0 12px;
+  padding:3px!important;
+  gap:3px!important;
+  border-radius:10px!important;
+  box-sizing:border-box;
+  overflow:visible;
+}
+.app-shell .order-status-filters.smart-method-tabs > button {
+  position:relative;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%;
+  min-width:0!important;
+  margin:0;
+  padding:0 12px!important;
+  gap:6px!important;
+  height:30px!important;
+  min-height:30px!important;
+  border:0!important;
+  border-radius:7px!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1!important;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition:background-color .15s ease,color .15s ease,box-shadow .15s ease;
+}
+.app-shell .order-status-filters.smart-method-tabs > button > svg {width:14px;height:14px;flex-shrink:0;}
+@layer nc-actions {
+  .app-shell .order-status-filters.smart-method-tabs > button {height:30px!important;min-height:30px!important;min-width:0!important;}
+}
+@media(max-width:1023px) {
+  .app-shell .order-status-filters.smart-method-tabs {width:100%;}
+  .app-shell .order-status-filters.smart-method-tabs > button::after {content:"";position:absolute;inset-inline:0;top:50%;height:48px;transform:translateY(-50%);}
+}
 .main-area:has(.smart-page) > .page-footer { display: none; }
 .smart-page .invoice-builder-grid { display: block; }
 .smart-page .invoice-items.smart-workspace { position:relative; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; height:var(--chat-height,65dvh); min-height:0; overflow:hidden; }
@@ -95,7 +138,7 @@
 }
 @media(max-height:600px) and (max-width:1023px) {
   .smart-page:has(input:focus,textarea:focus,select:focus) > .page-heading,
-  .smart-page:has(input:focus,textarea:focus,select:focus) > .smart-method-tabs,
+  .app-shell .smart-page:has(input:focus,textarea:focus,select:focus) > .order-status-filters.smart-method-tabs,
   .smart-page:has(input:focus,textarea:focus,select:focus) .smart-input-panel > header { display:none; }
 }
 

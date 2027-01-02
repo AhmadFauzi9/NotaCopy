@@ -1,0 +1,14 @@
+/* Navigasi desktop saja; alur kategori dan seluruh aturan ponsel tetap existing. */
+@media(min-width:901px){
+ .settings-page .settings-workspace{display:flex;flex-direction:column;gap:20px;min-width:0}
+ .settings-page .settings-workspace>.settings-navigation{display:flex;flex-direction:row;gap:5px;position:static;top:auto;width:100%;max-height:none;overflow-x:auto;overflow-y:hidden;flex-shrink:0;padding:4px 2px 8px;border-bottom:1px solid var(--nc-border-strong);border-radius:0;background:var(--nc-canvas)}
+ .settings-page .settings-navigation>.settings-nav-group{display:contents}
+ .settings-page .settings-navigation>.settings-nav-group>h2{display:none}
+ .settings-page .settings-navigation .settings-nav-item{display:flex;align-items:center;flex:0 0 auto;width:auto;min-height:40px;gap:7px;margin:0;padding:9px 10px;border:0;border-bottom:2px solid transparent;border-radius:7px 7px 0 0;background:var(--nc-input);color:var(--nc-text-muted);white-space:nowrap}
+ .settings-page .settings-navigation .settings-nav-item.selected{background:var(--nc-accent-bg);color:var(--nc-accent-ink);border-bottom-color:var(--nc-accent-ink)}
+ .settings-page .settings-navigation .settings-nav-item:hover{background:var(--nc-surface-raised);color:var(--nc-text-strong)}
+ .settings-page .settings-navigation .settings-nav-item .settings-nav-icon{width:auto;height:auto;padding:0;background:none;color:inherit}
+ .settings-page .settings-navigation .settings-nav-copy small{display:none}
+ .settings-page .settings-navigation .settings-nav-copy strong{font-size:11px;line-height:1.3;font-weight:600}
+ .settings-page .settings-workspace>.settings-content-panel{width:100%;min-width:0}
+}

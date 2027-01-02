@@ -5,6 +5,8 @@ import { proposalToItem, serviceNeedsPaper } from './adapter'
 import { normalizeInput } from './normalizer'
 import { emptyProposal, extractItemName, parseItem, parseSmartInput } from './parser'
 import type { ItemProposal, SmartCatalog } from './types'
+import { numericInputIssue } from './numericInput'
+import {unitInputIssue,isBlockingItemIssue,unitQuantityValue} from './itemSyntax'
 
 export type Slot='service'|'paper'|'itemName'|'quantity'|'pages'|'copies'|'confirmCopies'|'side'|'single'|'double'|'priceSingle'|'priceDouble'|'priceUnit'|'free'|'customChoice'|'review'
 export interface FollowUp {slot:Slot;question:string;replies:string[]}
@@ -52,7 +54,7 @@ function mergeAnswer(p:ItemProposal,raw:string,catalog:SmartCatalog):ItemProposa
   const normalized=normalizeInput(named.input).text
   const correction=/^(?:ubah|ganti|koreksi|jadi|jumlah(?:nya)?|yang tadi|bukan)\b/.test(normalized)
   const text=normalized.replace(/^bukan .+? tapi /,'').replace(/^(?:ubah|ganti|koreksi)(?: jumlah(?:nya)?| sisi(?: cetak)?| ukuran(?: kertas)?| metode(?: perhitungan)?)?\s+/,'').replace(/^(?:(?:jumlah(?:nya)?|yang tadi)\s+)?(?:jadi|menjadi)\s+/,'')
-  const parsed=parseItem(text,catalog)
+  const parsed=parseItem(text,catalog,p.customService??catalog.services.find(s=>s.id===p.serviceId))
   const pages=/\bhalaman\b/.test(text), sheets=/\blembar\b/.test(text), copies=/\d+ rangkap\b/.test(text)
   const modes=/^halaman dan rangkap$/.test(text)
   // Jangan menebak angka rusak, beberapa layanan, atau parameter yang bertentangan.
@@ -97,6 +99,7 @@ export function answerFollowUp(p:ItemProposal,raw:string,catalog:SmartCatalog,as
   const question=nextFollowUp(p,catalog,askItemName)
   if(!question)return p
   const text=normalizeInput(raw).text.replace(/^rp\s*/,'').trim(),next={...p}
+  if(question.slot==='review'&&text==='isian sudah benar'&&numericInputIssue(extractItemName(p.source).input,catalog))return null
   if(question.slot==='itemName'&&/^(?:lewati|tanpa nama|tidak pakai nama|kosongkan)$/.test(text))return{...p,itemName:undefined,itemNameSkipped:true}
   if(question.slot==='itemName'&&/[a-z]/i.test(raw)&&raw.trim().length<=160){
     const explicit=/\b\d+\s*(?:lembar|halaman|hal|rangkap|sisi|buah|buku)\b|\b(?:satu sisi|dua sisi|bolak balik)\b|^(?:ubah|ganti|koreksi)\b/.test(text)
@@ -105,7 +108,10 @@ export function answerFollowUp(p:ItemProposal,raw:string,catalog:SmartCatalog,as
     const intent=parseSmartInput(raw,catalog)
     if(!explicit&&['items','clarify'].includes(intent.type))return{...p,itemName:raw.trim(),itemNameSkipped:false}
   }
-  const number=text.match(/^(\d+)(?:\s+(?:lembar|halaman|rangkap|buah|buku|satuan|dokumen|rupiah))?$/)?.[1]
+  const currentService=p.customService??catalog.services.find(s=>s.id===p.serviceId)
+  const number=question.slot==='quantity'&&currentService?.kind==='unit'?unitQuantityValue(text,currentService):text.match(/^(\d+)(?:\s+(?:lembar|halaman|rangkap|buah|buku|satuan|dokumen|pcs|pak|dus|set|jasa|rupiah))?$/)?.[1]
+  if(numericInputIssue(extractItemName(raw).input,catalog))return null
+  if(question.slot==='quantity'&&unitInputIssue(text,p.customService??catalog.services.find(s=>s.id===p.serviceId)))return null
   if(question.slot==='confirmCopies'){
     const yes=text.match(/^ya\s*,?\s*(?:(\d+) rangkap)?$/)
     if(yes){if(yes[1]&&yes[1]!==p.unconfirmedCopies)return null;return{...p,copies:p.unconfirmedCopies!,unconfirmedCopies:undefined}}
@@ -144,10 +150,13 @@ export function answerFollowUp(p:ItemProposal,raw:string,catalog:SmartCatalog,as
 
 export function unknownServiceProposal(raw:string,catalog:SmartCatalog):ItemProposal|null {
   if(/^(?:hapus|batalkan)\b/i.test(raw.trim()))return null
+  if(numericInputIssue(extractItemName(raw).input,catalog))return null
   const parsed=parseSmartInput(raw,catalog)
+  if(parsed.type==='clarify'&&isBlockingItemIssue(parsed.message))return null
+  if(parsed.type==='items'&&parsed.items.some(item=>item.candidates.length))return null
   if(parsed.type!=='clarify'&&!(parsed.type==='items'&&parsed.items.length===1&&parsed.items[0]?.issue))return null
   const named=extractItemName(raw)
-  const match=normalizeInput(named.input).text.match(/^([\p{L}][\p{L}\d\s.-]{1,79})\s+(\d+)\s+(buah|lembar|buku|dokumen|halaman|satuan)$/u)
+  const match=normalizeInput(named.input).text.match(/^([\p{L}][\p{L}\d\s.-]{1,79})\s+(\d+)\s+(buah|lembar|buku|dokumen|halaman|satuan|pcs|pak|dus|set|jasa)$/u)
   if(!match||!positive(match[2]!))return null
   const name=match[1]!.trim(),unit=match[3]!,id='once-'+crypto.randomUUID()
   if(catalog.paperSizes.some(paper=>(' '+name+' ').includes(' '+normalizeInput(paper.name).text+' ')))return null

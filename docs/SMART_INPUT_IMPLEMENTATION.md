@@ -1,5 +1,9 @@
 # Goal SI - implementasi dan batas pengujian
 
+Pembaruan Tahap C, 1 Januari 2027: [penyempurnaan source/web](PENYEMPURNAAN_SMART_INPUT_TAHAP_C_2027_01_01.md), 687 tes keseluruhan/86 corpus baru. Pemeriksaan itemSyntax dipakai parser, adapter, jawaban lanjutan dan reset form usulan lama; satuan mengikuti katalog, nama berisi dan tidak dipecah, baris baru mendukung multi-item, typo berkandidat tidak menjadi custom otomatis. Koreksi memakai identitas/satuan item tujuan. UI/CSS tidak diubah. Rust host dan browser bukan penerimaan native atau AI/VN.
+
+> Pembaruan konteks 1 Januari2027: penomoran SI.01–SI.10 pada dokumen ini dipertahankan. Parser/Chat existing direuse; SI.07 recorder parsial tidak ditemukan dipanggil UI aktif, SI.08 adapter STT masih unavailable. Keputusan terbaru mewajibkan AIOffline/VNPro sebelum penjualan pertama, menggantikan keputusan paket belum ditentukan/jeda permanen dalam sejarah. Ini belum mengaktifkan eksperimen/download/integrasi. Roadmap kelanjutan: [AI_OFFLINE_AND_VOICE_ROADMAP.md](AI_OFFLINE_AND_VOICE_ROADMAP.md); konteks aktif [MASTER_CONTEXT.md](MASTER_CONTEXT.md). Hasil tes/native di bawah berlaku untuk versi dan grammar yang diuji, bukan klaim AI/VN selesai.
+
 ## Penyempurnaan kode layanan dan respons — 27 Desember 2026
 Pengujian final native Windows dan Android QA telah dilakukan lewat CDP dengan katalog aktual: FC-A4 50lembar, perubahan3halaman2sisi, konfirmasi50rangkap menghasilkan satu item100lembar. Sesi percobaan dibuang tanpa membuat transaksi/pembayaran; data sebelum/sesudah identik. Bukti chat native dan screenshot docs/testing/service-smart-polish/. Bukan klaim sentuh/IME fisik baru.
 

@@ -26,7 +26,7 @@ export function PaymentShortcut({ transactionId, className, label:fixedLabel, sh
     {deleted&&<Button type="button" disabled intent="destructive" className={`payment-deleted ${className??''}`} aria-label={`Dihapus nota ${transactionId}`}><Trash2 size={16}/>Dihapus</Button>}
     {draft&&<Button type="button" disabled intent="information" className={`payment-draft ${className??''}`} aria-label={`Draft nota ${transactionId}`}><FileText size={16}/>Draft</Button>}
     {settled&&<Button type="button" disabled intent="payment" className={`payment-settled ${className??''}`} aria-label={`Lunas nota ${transactionId}`}><Check size={16}/>Lunas</Button>}
-    {eligible && <Button ref={trigger} type="button" variant="outline" intent="payment" emphasis="primary" className={`payment-shortcut ${className ?? ''}`} aria-label={`${label} nota ${transactionId}`} onClick={event => { event.stopPropagation(); setOpen(true) }}><Wallet size={16}/>{label}</Button>}
+    {eligible && <Button ref={trigger} type="button" variant="default" intent="payment" emphasis="primary" className={`payment-shortcut ${className ?? ''}`} aria-label={`${label} nota ${transactionId}`} onClick={event => { event.stopPropagation(); setOpen(true) }}><Wallet size={16}/>{label}</Button>}
     {open && createPortal(<PaymentDialog transactionId={transactionId} onClose={close}/>, document.body)}
   </>
 }

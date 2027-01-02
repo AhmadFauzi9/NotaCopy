@@ -14,11 +14,13 @@ import { rupiah } from '../../../lib/format'
 import type { InvoiceDraftItem } from '../../../domain/invoiceSession'
 import { itemSetupMessage } from '../domain/chatPresentation'
 import { PricingSetupNotice } from './PricingSetupNotice'
+import { resetInvalidNumericProposal } from '../domain/numericInput'
+import { extractItemName } from '../domain/parser'
 
 type NumericKey = 'single' | 'double' | 'pages' | 'copies' | 'quantity' | 'manualSingle' | 'manualDouble' | 'manualUnit'
 const integer = (value: string, min: number) => value.trim() !== '' && Number.isSafeInteger(Number(value)) && Number(value) >= min
 export function DynamicForm({ proposal, catalog, onApply, onCancel }: { proposal: ItemProposal; catalog: SmartCatalog; onApply: (item: InvoiceDraftItem, proposal: ItemProposal) => void; onCancel: () => void }) {
-  const [form, setForm] = useState(()=>{const registered=catalog.services.find(s=>s.id===proposal.serviceId);return registered&&!proposal.customService&&!proposal.paperSize?{...proposal,paperSize:servicePaper(registered,catalog.paperSizes)}:proposal})
+  const [form, setForm] = useState(()=>{const safe=resetInvalidNumericProposal(proposal,catalog,extractItemName(proposal.source).input),registered=catalog.services.find(s=>s.id===safe.serviceId);return registered&&!safe.customService&&!safe.paperSize?{...safe,paperSize:servicePaper(registered,catalog.paperSizes)}:safe})
   const paperLabel=usePaperLabel()
   const [editing, setEditing] = useState<string[]>([])
   const [visited, setVisited] = useState<string[]>([])

@@ -1,6 +1,9 @@
+import {PageBackButton} from '../../components/ui/page-back-button'
+import './settings-desktop-tabs.css'
 import {useAppVersion} from '../../platform/appVersion'
 import { confirmDialog } from '../../platform/appDialog'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import {useBackLayer} from '../../components/ui/useBackLayer'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { ArrowLeft, Building2, BriefcaseBusiness, FileText, GraduationCap, HardDrive, Info, KeyRound, Landmark, Pencil, Printer, ReceiptText, UserPlus, UserRound, Users, UserX } from 'lucide-react'
@@ -42,7 +45,7 @@ export function SettingsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const fromCalculator = searchParams.get('dari') === 'kalkulator'
   const location = useLocation()
-  const [selectedCategory, setSelectedCategory] = useState<CategoryId | null>(() => allCategories.find(category => category.id === searchParams.get('bagian'))?.id ?? (window.matchMedia('(min-width: 901px)').matches ? 'profile' : null))
+  const selectedCategory = allCategories.find(category => category.id === searchParams.get('bagian'))?.id ?? null
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [name, setName] = useState('')
   const [kind, setKind] = useState<Customer['kind']>('Pelanggan')
@@ -52,13 +55,19 @@ export function SettingsPage() {
   const { native, customers, saveCustomer, deactivateCustomer } = useDemo()
   const selected = allCategories.find(category => category.id === selectedCategory)
 
-  const chooseCategory = async (next: CategoryId | null) => {
+  const chooseCategory = useCallback(async (next: CategoryId | null) => {
     if (next === selectedCategory) return
     if (hasUnsavedChanges && !await confirmDialog('Buang perubahan?', 'Perubahan belum disimpan. Pindah bagian dan buang perubahan?', 'Buang perubahan')) return
     setHasUnsavedChanges(false)
-    setSelectedCategory(next)
-    setSearchParams(next ? { bagian:next } : {}, { replace:true })
-  }
+    if(next===null&&location.state?.settingsDetailEntry){navigate(-1);return}
+    setSearchParams(next ? { bagian:next } : {}, { replace:selectedCategory!==null||next===null, state:next?{settingsDetailEntry:selectedCategory===null||location.state?.settingsDetailEntry===true}:null })
+  },[selectedCategory,hasUnsavedChanges,location.state,navigate,setSearchParams])
+  useBackLayer(selectedCategory!==null,()=>{void chooseCategory(null)})
+  useEffect(()=>{
+    const openList=()=>{void chooseCategory(null)}
+    window.addEventListener('notacopy:settings-home',openList)
+    return()=>window.removeEventListener('notacopy:settings-home',openList)
+  },[chooseCategory])
 
   const customerIcon = (kind: string) => {
     const normalized = kind.toLowerCase()
@@ -75,7 +84,7 @@ export function SettingsPage() {
     if (category === 'printer') return <PreferenceSettingsPage key={category} category={category} onDirtyChange={setHasUnsavedChanges}/>
     if (category === 'receipt') return <ReceiptTemplatePage embedded onDirtyChange={setHasUnsavedChanges}/>
     if (category === 'backup') return <BackupPage/>
-    if (category === 'license') return <LicensePage/>
+    if (category === 'license') return <LicensePage embedded/>
     if (category === 'about') return <section className="settings-about"><h3>NotaCopy</h3><p>Versi {version} · Nota untuk usaha fotokopi dan print.</p><p>Profil usaha, layanan dan tarif, nota, pembayaran, cadangan data, serta tema terang dan gelap.</p><span className="badge blue">{native ? 'Data tersimpan di perangkat' : 'Pratinjau web ? Data demo'}</span></section>
     const activeCustomers = customers.filter(customer => customer.active)
     const pagedCustomers = paginateItems(activeCustomers, customerPage)
@@ -91,12 +100,12 @@ export function SettingsPage() {
   }
 
   return <main data-unsaved={hasUnsavedChanges} className={`page-content settings-page ${selected ? 'settings-has-selection' : ''}`}>
-    <div className="page-heading"><div><div className="eyebrow">PREFERENSI TOKO</div><h1>Pengaturan</h1><p>Atur usaha dan pilihan aplikasi.</p></div></div>
+    <header className="page-heading settings-page-title"><div><div className="eyebrow">PREFERENSI TOKO</div><h1>Pengaturan</h1><p>Atur usaha dan pilihan aplikasi.</p></div>{selected&&<>{fromCalculator ? <button data-action="neutral" type="button" className="header-back-icon" aria-label="Kembali ke kalkulator" title="Kembali ke kalkulator" onClick={()=>navigate('/kalkulator')}><ArrowLeft size={18}/></button>:<button data-action="neutral" type="button" className="header-back-icon" aria-label="Kembali ke pengaturan" title="Kembali ke pengaturan" onClick={()=>chooseCategory(null)}><ArrowLeft size={18}/></button>}</>}{!selected&&<PageBackButton/>}</header>
     <div className="settings-workspace">
       <nav className="settings-navigation" aria-label="Kategori pengaturan">{settingGroups.map(group => <section className="settings-nav-group" key={group.title}><h2>{group.title}</h2>{group.categories.map(category => { const Icon = category.icon; return <button data-action="neutral" type="button" key={category.id} className={`settings-nav-item ${selectedCategory === category.id ? 'selected' : ''}`} aria-current={selectedCategory === category.id ? 'page' : undefined} onClick={() => chooseCategory(category.id)}><span className="settings-nav-icon"><Icon size={18}/></span><span className="settings-nav-copy"><strong>{category.label}</strong><small>{category.description}</small></span></button> })}</section>)}</nav>
       <section className="settings-content-panel" aria-live="polite">
         {selected ? (() => { const SelectedIcon = selected.icon; return <>
-          <header className={fromCalculator ? 'settings-content-heading !flex-col !items-start !gap-2' : 'settings-content-heading'}>{fromCalculator ? <button data-action="neutral" type="button" className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer" onClick={() => navigate('/kalkulator')}><ArrowLeft size={16}/>Kembali ke kalkulator</button> : <button data-action="neutral" type="button" className="settings-mobile-back" onClick={() => chooseCategory(null)}><ArrowLeft size={16}/>Kembali ke pengaturan</button>}<div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 grid place-items-center shrink-0"><SelectedIcon size={20} aria-hidden="true"/></span><div><h2>{selected.label}</h2><p>{selected.description}</p></div></div></header>
+          <header className="settings-content-heading"><div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 grid place-items-center shrink-0"><SelectedIcon size={20} aria-hidden="true"/></span><div><h2>{selected.label}</h2><p>{selected.description}</p></div></div></header>
           <div className="settings-content-body">{content(selected.id)}</div>
         </> })() : <div className="settings-empty-prompt"><span className="settings-empty-icon"><Info size={21}/></span><h2>Pilih pengaturan</h2><p>Pilih kategori di sebelah kiri untuk melihat atau mengubah isinya.</p></div>}
       </section>

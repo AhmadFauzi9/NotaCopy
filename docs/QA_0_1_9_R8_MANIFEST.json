@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2027-01-01T22:42:01.492Z",
+  "version": "0.1.9",
+  "revision": "r8-stage-a",
+  "androidVersionCode": 1015,
+  "baseCommit": "0be81fda5b72f16ce264638c2ef501e4ec172b68",
+  "workingTree": "modified; existing user changes retained; not committed or pushed",
+  "identifiers": {
+    "windows": "id.notacopy.driveqa",
+    "android": "id.notacopy.app.goal04qa"
+  },
+  "androidSigningSha1": "D2:2F:29:F0:40:B5:72:EC:AD:95:51:83:36:5E:81:A6:F1:25:31:8A",
+  "artifacts": [
+    {
+      "file": "NotaCopy-QA-0.1.9-Windows-x64-r8-setup.exe",
+      "bytes": 5416224,
+      "sha256": "80D92D8232C83199806A6CFFBCF3F4C95A57881642BE4476E4AACB1C356E71D1"
+    },
+    {
+      "file": "notacopy-qa019-r8.exe",
+      "bytes": 15431168,
+      "sha256": "67970D1D2B93B631DD62060AC38967BE1390BD6DC43AD4A1DC1FF7B7791B40DB"
+    },
+    {
+      "file": "NotaCopy-QA-0.1.9-Android-ARM64-code1015-r8.apk",
+      "bytes": 17939916,
+      "sha256": "8EBC42B4A2C9F945231C9675D55460244F4859DE3EB96EB461CD4893C1D88EED"
+    }
+  ],
+  "installedWindows": {
+    "at": "2027-01-01T22:26:01.260Z",
+    "status": "PASS_AUTO",
+    "installerExitCode": 0,
+    "installedSha256": "2c10ce397049a73d78cf45b5f2891789fc61bc232e84d82f5efafb7cd06102d6",
+    "rawSha256": "67970d1d2b93b631dd62060ac38967be1390bd6dc43ad4a1dc1ff7b7791b40db",
+    "onlyDifference": "Tauri bundle marker UNK -> NSS",
+    "offset": 12222900,
+    "otherBytesIdentical": true
+  },
+  "source": {
+    "snapshot": "src-tauri/target/qa019-stage-a-r8/source",
+    "files": 425,
+    "inputManifestSha256": "242D2B40DAF2C2C93F148A87537A90D6967AC9C27C14549297338F85C255F19C",
+    "frontendManifestSha256": "203243FF3E93E14A28D9AA331E89F305283E60FE80BE6BFC1E61415442F8FEFA",
+    "frontendAssets": [
+      "index-BQcErOma.js",
+      "index-D3h7Q3go.css"
+    ],
+    "driftAfterFreeze": [
+      "src/styles/actions.css",
+      "src/styles/responsive-fit.css"
+    ],
+    "driftScope": "Later calculator-tab CSS edits retained in workspace; not included in r8 or covered by its results"
+  },
+  "status": {
+    "windowsUpgrade": "PASS_NATIVE_WINDOWS",
+    "windowsScheduler": "PASS_SCHEDULER_RUNTIME; one natural closed-UI cycle with verified new Drive file",
+    "androidPackaging": "PASS_AUTO",
+    "androidRuntime": "PASS_PERANGKAT_ANDROID limited: update/payment/orders/catalog/Piutang/local backup and five restores; Smart Input quick reply/checkout incomplete",
+    "stageA": "IN PROGRESS; device and remaining native/hardware coverage not closed",
+    "androidScheduler": "PASS_SCHEDULER_RUNTIME one natural closed-UI cycle with independently verified new Drive file"
+  },
+  "diagnostics": "src-tauri/target/qa019-stage-a-r8",
+  "androidFollowup": "docs/TINDAK_LANJUT_ANDROID_CODE1015_TAHAP_A.md",
+  "androidRuntimeEvidence": "src-tauri/target/qa019-stage-a-r8/android/natural-scheduler-runtime.json"
+}

@@ -1,0 +1,5 @@
+export {createElement} from 'react'
+export {createRoot} from 'react-dom/client'
+export {DemoProvider} from '../src/state/DemoProvider'
+export {MockTransactionRepository} from '../src/repositories/mock/MockTransactionRepository'
+export {BackupPage} from '../src/features/settings/BackupPage'

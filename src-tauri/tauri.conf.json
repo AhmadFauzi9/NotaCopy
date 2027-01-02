@@ -16,6 +16,6 @@
       "devCsp": "default-src 'self'; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost http://127.0.0.1:5175 ws://127.0.0.1:5175"
     }
   },
-  "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.ico"], "windows": { "allowDowngrades": false, "nsis": { "template": "nsis/installer.nsi" } } },
+  "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.png", "icons/icon.ico"], "windows": { "allowDowngrades": false, "nsis": { "template": "nsis/installer.nsi" } } },
   "plugins": { "sql": { "preload": ["sqlite:notacopy.db"] } }
 }

@@ -4,7 +4,7 @@ import {useBackLayer} from './useBackLayer'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type AriaAttributes, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
-import { Check, ChevronDown, X } from 'lucide-react'
+import { Check, ChevronDown, Info, X } from 'lucide-react'
 export interface ChoiceOption {value:string;label:string;description?:string;disabled?:boolean}
 
 /** Dimensi kertas menjadi informasi sekunder, dengan nama dan nilai pilihan tetap. */
@@ -39,7 +39,7 @@ function handleListboxKeyDown(event: KeyboardEvent<HTMLDivElement>) {
 }
 
 /** Pilihan aplikasi: modal di ponsel, dropdown inline di tablet/desktop. */
-export function ChoiceSelect({label,value,options,onValueChange,disabled=false,triggerId,triggerClassName,triggerStyle,describedBy,invalid,required}:{label:string;value:string;options:ChoiceOption[];onValueChange:(value:string)=>void;disabled?:boolean;triggerId?:string;triggerClassName?:string;triggerStyle?:CSSProperties;describedBy?:string;invalid?:AriaAttributes['aria-invalid'];required?:boolean}) {
+export function ChoiceSelect({label,description,value,options,onValueChange,disabled=false,triggerId,triggerClassName,triggerStyle,describedBy,invalid,required}:{label:string;description?:string;value:string;options:ChoiceOption[];onValueChange:(value:string)=>void;disabled?:boolean;triggerId?:string;triggerClassName?:string;triggerStyle?:CSSProperties;describedBy?:string;invalid?:AriaAttributes['aria-invalid'];required?:boolean}) {
  const surfaces=useActionSurfaces()
  const [open,setOpen]=useState(false),id=useId(),isMobile=useIsMobile()
  const triggerRef=useRef<HTMLButtonElement>(null),menuRef=useRef<HTMLDivElement>(null)
@@ -144,7 +144,9 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
    <AlertDialog.Trigger asChild>{triggerButton}</AlertDialog.Trigger>
    <AlertDialog.Portal><DialogBackdrop className="dialog-overlay choice-select-overlay" onDismiss={()=>setOpen(false)}/><AlertDialog.Content className={`dialog-content choice-select-dialog ${surfaces?'action-surfaces':''}`} onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false)}}} onOpenAutoFocus={event=>{event.preventDefault();const list=document.getElementById(id);(list?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]:not(:disabled)')??list?.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)')??list?.closest('[role="alertdialog"]')?.querySelector<HTMLButtonElement>('[aria-label="Tutup pilihan"]'))?.focus()}}>
     <div className="choice-select-heading"><AlertDialog.Title>{label}</AlertDialog.Title><AlertDialog.Cancel asChild><button data-action="neutral" type="button" className="icon-button" aria-label="Tutup pilihan"><X size={18}/></button></AlertDialog.Cancel></div>
-    <AlertDialog.Description className="sr-only">Pilih salah satu pilihan berikut.</AlertDialog.Description>
+    {description
+      ? <AlertDialog.Description className="field-feedback field-feedback-info choice-select-description"><Info size={15} aria-hidden="true"/><span>{description}</span></AlertDialog.Description>
+      : <AlertDialog.Description className="sr-only">Pilih salah satu pilihan berikut.</AlertDialog.Description>}
     <div id={id} role="listbox" aria-label={label} className="choice-select-options" onKeyDown={handleListboxKeyDown}>{optionItems}</div>
    </AlertDialog.Content></AlertDialog.Portal>
   </AlertDialog.Root>
@@ -159,6 +161,7 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
      id={id}
      role="listbox"
      aria-label={label}
+     aria-describedby={description?`${id}-description`:undefined}
      className={`choice-select-options choice-select-popover ${surfaces?'action-surfaces':''}`}
      style={{
       position: 'fixed',
@@ -180,6 +183,7 @@ export function ChoiceSelect({label,value,options,onValueChange,disabled=false,t
      }}
      onKeyDown={handleListboxKeyDown}
     >
+     {description&&<p id={`${id}-description`} className="field-feedback field-feedback-info choice-select-description"><Info size={15} aria-hidden="true"/><span>{description}</span></p>}
      {optionItems}
     </div>,
     document.body,

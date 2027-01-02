@@ -1,3 +1,80 @@
+# Acuan aktif — laporan roadmap, 2 Januari 2027
+
+**Hasil perangkat susulan:** Android code1015 kini lulus pembayaran/Pesanan/katalog/Piutang/backup-lokal/restore dan satu WorkManager alami tertutup terverifikasiDrive. Windowsr8 juga lulus satu jadwal alami. [Bukti dan batas](TINDAK_LANJUT_ANDROID_CODE1015_TAHAP_A.md). A belumditutup: SmartInputquickreply/checkoutAndroid, dialogOS/hardware dan matriks schedulerlanjut masih terbuka. Tidak mengaktifkanD atauIlisensi.
+
+**Bukti terbaru A:** [r8 Windows dan Android](LAPORAN_TAHAP_A_QA_0_1_9_R8_2027_01_02.md). Windows update/native/restore/ketahanan dan satu jadwal alami tertutup lulus. Android code1015 terpasang; data32nota/27pembayaran dan schema awal tetap, tetapi UI/scheduler belum lengkap karena layar0×0 lalu ADBputus. A tetap AKTIF/BELUM DITUTUP. Dua CSS Kalkulator sesudahfreeze belum masuk r8 dan tidak dirollback. D dan tahap lain menunggu instruksi; I lisensi ditunda. Status “belum ada installer/APK B/C” di bawah adalah riwayat sebelum r8.
+
+**Pembaruan instruksi: A kini AKTIF**, atas perintah “lanjutkan tahap A”. Android code1015 disetujui; versi tetap0.1.9. Lanjutkan snapshot, regresi dan paket/native QA terbaru dengan artefak terpisah. B/C tetap hasil source/web yang perlu dibuktikan pada paket ini; D dan seterusnya tidak otomatis aktif. Paragraf berikut adalah status sebelum aktivasi A.
+
+[Laporan roadmap terbaru](LAPORAN_ROADMAP_TERBARU_2027_01_02.md) menjadi ringkasan status saat ini: **B dan C tersedia di source/web untuk tinjauan; A/native source terbaru belum ditutup; D/E AI, F/G VN/model belum dimulai; I lisensi tetap ditunda.** Bukti terakhir 1 Januari: 687 Vitest, Rust host91 lulus/1 ignored, browser8kombinasi Tahap C. Belum ada installer/APK baru untuk perubahan B/C.
+
+Rekomendasi: tinjauan B/C → QA native setelah izin paket → eksperimen D setelah instruksi. Tahap lain tidak otomatis aktif. Paragraf bertanggal lama berikut dipertahankan sebagai riwayat; angka584/578/536 bukan hasil terbaru.
+
+## Acuan konsolidasi 1 Januari 2027 — riwayat pelaksanaan
+
+**Instruksi terbaru:** pemilik mengaktifkan kelanjutan **C — Penyempurnaan Smart Input** sesudah tinjauan UI. Cakupan: corpus typo/ambigu/multi-item/ATK dan koreksi konteks, tanpa redesign, model AI/VN atau build distribusi. A/native dan milestone D–L tidak otomatis aktif. Status B/web sebelumnya dipertahankan; penerimaan native tidak diasumsikan.
+
+**Hasil kelanjutan C:** [laporan dan panduan](PENYEMPURNAAN_SMART_INPUT_TAHAP_C_2027_01_01.md). Source/web siap ditinjau; 687 Vitest (86 baru), Rust host91/1 ignored, browser8kombinasi, UI/CSS tetap. Rekomendasi berikutnya tinjauan C dan QA native source terbaru setelah persetujuan paket; eksperimen D belum dimulai. Batas bahasa/parser tetap dicatat, bukan klaim memahami semua kalimat.
+
+**Pembaruan Tahap B:** katalog Barang ATK/Jasa tersimpan selesai source/web; [laporan](KATALOG_BARANG_JASA_QA_0_1_9.md), 584 tes. Menunggu tinjauan pemilik. A QA native source terbaru tetap menunggu izin paket; sisa C, D/E AI, F/G VN/model, H stabilisasi, I lisensi ditunda, J beta, K peluncuran, L pemeliharaan tidak otomatis diaktifkan.
+
+**Tahap aktif terbaru — B Custom Item/ATK:** pemilik mengonfirmasi dikerjakan lebih dahulu. [Source dan web siap ditinjau](TAHAP_B_CUSTOM_ITEM_DAN_ATK_QA_0_1_9.md):578Vitest/69file, Rust91PASS/1ignored, browser utama8kombinasi dan rekapSmart8kombinasi. Belum diterima pemilik atau diuji sebagai paket native. A tetap tertunda sampai instruksi build/native; berikutnya dapat meninjau hasilB dan mengaktifkan sisaC sesuai keputusan pemilik. Tidak ada aktivasi otomatis AI/VN/lisensi.
+
+**Kelanjutan aktual:** sesudah konsolidasi, pemilik mengaktifkan perbaikan terarah TahapC untuk angka salah/klarifikasi Smart Chat. [Perbaikan web selesai](PERBAIKAN_ANGKA_DAN_KLARIFIKASI_SMART_CHAT_2027_01_01.md),536Vitest/68filePASS dan8kombinasi browserPASS; bukan penutupan seluruh enhancementC/QA native. TahapA dan sisaB–L tetap backlog sesuai urutan di bawah; perubahan prioritas khusus ini tidak mengaktifkan build/downloadmodel/lisensi. Laporan selesai berikutnya wajib mencantumkan posisi dan roadmap lanjut.
+
+Bagian ini mengungguli status aktif bertanggal lama di bawah. **Bagian setelah pemisah riwayat dipertahankan sebagai sejarah, bukan instruksi/gate terkini.** Jangan mengulang pekerjaan selesai karena membaca catatan bahwa Android/Drive/scheduler belum ada.
+
+Pemilik memerintahkan menjalankan master prompt revisi. Sesuai Bagian0/66/69, yang diaktifkan sekarang hanya konsolidasi dokumentasi dan laporan. Setelah selesai, tunggu arahan milestone. Goal/Phase existing tidak dinomori ulang; A–L di bawah adalah urutan tahap pada master prompt, bukan Goal baru. Lihat [konteks](MASTER_CONTEXT.md), [laporan aktual](LAPORAN_KONSOLIDASI_MASTER_ROADMAP_2027_01_01.md), [rancangan AI/VN](AI_OFFLINE_AND_VOICE_ROADMAP.md).
+
+## Fondasi yang dipertahankan
+
+| Goal/Phase existing | Kondisi terbaru | Batas penerimaan |
+|---|---|---|
+| Phase00–02 | Fondasi/prototype/workflow tersedia | Tidak mulai ulang; keputusan desain terbaru menggantikan prototipe lama |
+| Phase03; Goal03 Phase04/05 | SQLite, Windows native, dokumen/PDF/print tersedia | Bukti per printer/paket; jangan menyamakan browser dengan cetak fisik |
+| Goal04 Phase06/07 | Backup/restore merge dan Android tersedia | Ikon dan guard satu backup lokal/jadwal terbaru belum dikemas dalam r7 |
+| Goal05 Phase08 | Drive/OAuth dan scheduler native Windows/Android terimplementasi | Tertutup alami PASS historis Windowsr4/r6 dan Android1013; matriks S04–S08 belum penuh |
+| GoalSI SI.01–SI.06 | Smart Input/Chat/Dynamic Form/domain terimplementasi | Corpus grammar terbatas; bukan LLM |
+| GoalSI SI.07/SI.08 | Recorder parsial / STT belum implementasi | Tidak dipanggil UI aktif; belum benchmark suara |
+| GoalSI SI.09/SI.10 | Chat mempunyai bukti tes/native historis | AI/VN belum diterima |
+| Phase09–11 | Licensing/distribusi final, beta dan launch belum selesai | UI lisensi masih simulasi; ProAI/VN wajib sebelum jual |
+
+## Milestone lanjutan, dependency dan hasil yang harus dibuktikan
+
+Selain perbaikan terarahC serta source/webB yang disebut di atas, tahap implementasi berikut **PLANNED, belum diaktifkan**. Persetujuan arah fitur tidak sama dengan instruksi mulai coding. Tujuan dan scope berada di kolom pekerjaan; hasil/gate berada di kolom acceptance. Risiko, blocker dan keputusan tercatat terpisah setelah tabel.
+
+| ID tahap / pemetaan existing | Prioritas dan dependency | Pekerjaan / deliverable | Acceptance / bukti penutupan |
+|---|---|---|---|
+| A — QA0.1.9; Goal04/05 | Pertama; instruksi milestone QA/build | Paket source terbaru, ikon terpasang, update/backup lokal/retensi/restore, regresi Drive/scheduler, PDF/keyboard/Back/font/rotasi | Hash/snapshot paket, tes host/browser/native terpisah, data QA aman, tanpa P0/P1 terbuka dalam cakupan rilis; PASS lama tidak disalin |
+| B — Custom Item & ATK; perluasan workflow existing | Setelah A sesuai urutan master; milestone B aktif | Reuse `unit`/`customService`; kebutuhan Barang/Jasa, nama/jumlah/satuan/harga/simpan master; draft/edit/duplikat/PDF/laporan/backup | Nominal/snapshot konsisten, master tidak mengubah histori, pembayaran/merge tetap; schema bila perlu diajukan dahulu |
+| C — Smart Input; SI.01–SI.06 | Setelah B; milestone C aktif | Perluas corpus, typo/angka/multi-item/ATK dan konteks; pertahankan parser/form/engine | Corpus regresi terukur, ambigu diklarifikasi, tidak ada transaksi tersimpan tanpa konfirmasi; tanpa model |
+| D — eksperimen AI; mendukung SI.09/SI.10 | C dan instruksi eksperimen | Model/runtime terisolasi, verifikasi lisensi/revision/format, dataset dan benchmark | Laporan kelayakan Windows/ARM64, ukuran aktual/checksum, intent/field/JSON/konteks/koreksi, peakRAM/latensi; model ditolak jika tak layak |
+| E — integrasi Smart Chat AI; SI.09/SI.10 | D layak, K05/K06 relevan ditetapkan, milestone E | Adapter hybrid, structured output, validasi semantik dan fallback | Satu domain/engine/repository, cancel/offline, tidak mengarang harga/commit, Manual/Standar tetap bekerja |
+| F — Voice Note; SI.07/SI.08/SI.09/SI.10 | Instruksi eksperimen/integrasi F; reuse konteks C/E sesuai mode | whisper.cpp kandidat, recorder/izin/lifecycle, koreksi teks, transkripsi lokal | Windows/Android fisik sesuai cakupan, akurasi angka/ukuran, audio bersih/bising, offline/cancel, audio tidak masuk backup |
+| G — Smart AI Model Manager | D/F layak dan instruksi G | Kategori Smart AI memakai pola settings; model chat/VN independen, download/cancel/retry/checksum/delete | Rusak/kurang ruang/putus koneksi aman, model terpisah SQLite/backup; UI tambahan lokal sesuai baseline |
+| H — finalisasi stabilitas/UX | E/F/G dan cakupan fitur diterima | Regresi domain/native/offline/resource/backup/restore/visual | Tidak ada regresi data atau redesign, empat lebar dua tema dan state area baru; daftar risiko tertutup/diterima |
+| I — Phase09 lisensi/distribusi | Pembahasan ditunda pemilik; instruksi baru dan K02–K04 teknis | Hak fitur versioned, aktivasi3perangkat, recovery, paket production/identity/signing/update | Hak pembelian lama aman, offline sesuai rancangan, perpindahan data QA aman; tidak mengubah akun/signing sebelum keputusan |
+| J — Phase10 beta | H/I dan paket beta disetujui | Target awal5–10 usaha, variasi perangkat/printer/workflow, feedback terkelompok | Bukti per paket/perangkat, bug ditangani; feedback bukan izin semua fitur |
+| K — Phase11 product launch | J; AI/VNPro diterima; dokumentasi/harga/OAuth/dukungan siap | Installer/APK production, panduan/privasi/FAQ/distribusi; keputusan launch | Persetujuan pemilik, tidak ada P0/P1 diketahui dalam scope, AI/VN bukan placeholder; branding tidak diklaim selesai tanpa bukti |
+| L — maintenance | Setelah launch; evaluasi pemilik | Bug/keamanan/kompatibilitas/data dan dukungan untuk versi yang dirawat | Perbaikan tersedia gratis selama didukung; tidak janji update terus-menerus, tidak mematikan lisensi otomatis ketika dukungan berakhir |
+
+## Risiko, blocker dan keputusan per tahap
+
+- A: perangkat/profilQA/akun/driver harus tersedia dan terisolasi; izin build native baru diperlukan pada tahapnya. Matriks scheduler S04–S08 dan source setelah r7 belum terbukti native. Jangan meminta ulang tes persis yang sudah lulus pada paket/lingkungan sama.
+- B: sudah ada jalur unit/once/master, tetapi belum ada pembeda Barang/Jasa dalam `ServiceKind`. Audit delta sebelum perubahan; schema/backup jika diperlukan butuh rancangan non-destruktif, bukan migrasi otomatis sekarang. Stok/barcode/modal/supplier/ERP di luar scope.
+- C: perlu corpus aktual; jangan memperluas grammar dengan menebak angka/harga atau mengubah transaksi keuangan.
+- D/E: Gemma270M Indonesia dan llama.cpp adalah kandidat, belum terbukti. K05 model final, K06 latensi/RAM/perangkat final dan K07 model>0.6B adalah dependency saat relevan; tanpa training/cloudAI. Gagal model tidak menghapus kewajiban AIPro saat launch.
+- F: source recorder bukan bukti mic/STT; WhisperTiny multilingualQ5_1 kandidat, alternatif sesuai master. Izin mic hanya atas tindakan pengguna; VN dapat bekerja tanpa LLM bila rancangan layak.
+- G/H: ruang penyimpanan/RAM/CPU/thermal, lifecycle, download corrupt dan perubahan komponen global. Tidak menambah server/dependency besar tanpa alasan/persetujuan sesuai batas prompt.
+- I: Basic69rb/Pro99rb sekali bayar, AI/VNPro, tiga perangkat gabungan dan hak pembelian lama sudah disetujui; aktivasi/reinstall/pindah, alat pemilik, durasi dukungan/distribusi update dan productionidentity belum final. Implementasi lisensi ditunda, bukan keputusan bisnisnya dibatalkan.
+- J/K/L: risiko perangkat/printer di luar cakupan, branding belum selesai menurut laporan, harga/fitur pemasaran tidak boleh mendahului bukti. Tidak menjamin layanan eksternal tersedia selamanya.
+
+Setiap milestone mengumpulkan commit/working tree, file diff, hasil tes, bukti package/platform dan screenshot sebelum/sesudah bila UI terdampak. Tidak mengganti warna/layout existing; hanya penambahan fitur lokal yang disetujui. PWA iOS masa depan, sinkronisasi, printer thermal langsung, pembatalan pengerjaan terpisah dan sistem stok tetap di luar tahap aktif. Tidak build/install native, unduh model atau push dalam konsolidasi ini.
+
+---
+
+## Riwayat roadmap — status bertanggal lama, SUPERSEDED bila bertentangan dengan acuan aktif
+
 > **Keputusan warna terbaru (30 Desember 2026):** atas permintaan pemilik produk, pewarnaan ulang V3 dibatalkan. Warna kembali mengikuti tema Antigravity sebelum V3. Pilihan tindakan, ikon, layout, target sentuh dan dialog pembayaran bersama tetap dipertahankan. Ketentuan palet `--act-*`, larangan transparan global dan hasil audit palet V3 di bawah merupakan riwayat, bukan syarat warna aktif. Lihat [pengembalian warna](PENGEMBALIAN_WARNA_QA_0_1_9.md).
 
 # Status aktif ? QA 0.1.9 Action System V3, tahap web

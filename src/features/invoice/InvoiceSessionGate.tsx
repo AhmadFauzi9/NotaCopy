@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDemo } from '../../state/demo-context'
 import { invoiceSessionStore } from '../../repositories/InvoiceSessionRepository'
+import { WorkspaceLoading } from '../../components/layout/WorkspaceLoading'
 
 export function InvoiceSessionGate({ children }: { children: ReactNode }) {
   const { loading, transactions, reportError, error } = useDemo()
@@ -25,5 +26,5 @@ export function InvoiceSessionGate({ children }: { children: ReactNode }) {
     }).finally(() => { if (active) setReady(true) })
     return () => { active = false }
   }, [loading, ready, transactions, reportError, navigate, location.pathname, error])
-  return ready || error ? children : <p className="page-content" role="status">Memuat ruang kerja…</p>
+  return ready || error ? children : <WorkspaceLoading />
 }

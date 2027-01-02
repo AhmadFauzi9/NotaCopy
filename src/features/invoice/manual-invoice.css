@@ -1,0 +1,36 @@
+/* Hanya input manual; warna, kontrol dan perhitungan memakai komponen existing. */
+.invoice-input-stack:not(.smart-workspace) .invoice-composer{padding:12px}
+.manual-service-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.manual-service-selectors .field{margin:0;min-width:0}
+.manual-service-selectors .choice-select-trigger{min-width:0;width:100%}
+.choice-select-description{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+.choice-select-dialog .choice-select-description{margin:2px 0 0}
+.choice-select-dialog .choice-select-description+.choice-select-options{margin-top:10px}
+.choice-select-popover .choice-select-description{margin:4px 4px 6px}
+.manual-item-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:2px;min-width:0}
+.manual-item-heading .manual-item-name{display:contents;margin:0}
+.manual-item-heading .invoice-item-actions{grid-column:2;grid-row:2;display:flex;gap:12px;align-self:center}
+.manual-item-heading .manual-item-name>span{display:block;grid-column:1;grid-row:1;margin:0;padding-top:8px}
+.manual-item-heading .manual-item-name input{grid-column:1;grid-row:2;width:100%;min-width:0;align-self:center}
+.invoice-input-stack:not(.smart-workspace) .invoice-item-editor{padding:10px 0 0;margin-top:0;border:0;background:transparent}
+.manual-item-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;min-width:0}
+.manual-item-fields>*{min-width:0;margin:0}
+.manual-item-fields .field{margin:0}
+.manual-item-fields .side-choice-field{margin:0;min-width:0}
+.manual-item-fields .side-choice{min-width:0;gap:6px;padding:4px 6px}
+.manual-pages-help{grid-column:1/-1;font-size:11px;color:var(--nc-text-muted)}
+.invoice-input-stack:not(.smart-workspace) .manual-unit-quantity{width:calc(100% - 96px);max-width:none;min-width:0;margin:0;gap:4px}
+.invoice-input-stack:not(.smart-workspace) .manual-unit-quantity>span{margin:0;padding:0}
+.invoice-input-stack:not(.smart-workspace) .invoice-item-editor>.text-action{padding-left:0}
+.invoice-input-stack:not(.smart-workspace) .item-discount>summary{padding-left:0}
+.manual-item-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0}
+.manual-item-summary .invoice-item-copy{margin-left:12px}
+.manual-item-summary .invoice-item-price{grid-column:2;grid-row:1}
+.invoice-items-list>.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.invoice-items-list>.panel-heading>div:first-child{min-width:0;flex:1}
+@layer nc-actions{
+ .invoice-items-list .custom-item-trigger{position:relative;height:36px!important;min-height:36px!important;min-width:0!important;padding:0 12px!important;gap:5px!important;border-radius:9px!important;font-size:12.5px!important;font-weight:600!important;line-height:1!important;white-space:nowrap;flex-shrink:0}
+}
+@media(max-width:1023px),(pointer:coarse){
+ .invoice-items-list .custom-item-trigger::after{content:"";position:absolute;inset-inline:0;top:50%;height:44px;transform:translateY(-50%)}
+}

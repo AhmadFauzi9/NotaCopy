@@ -1,3 +1,4 @@
+import {PageBackButton} from '../../components/ui/page-back-button'
 import {invoiceNumberExample,invoiceResetOptions,type InvoiceResetMethod} from '../../domain/invoiceNumbering'
 import { usePaperLabel } from '../../components/ui/use-paper-label'
 import { standardPaperSizes } from '../../domain/paperSizes'
@@ -68,11 +69,11 @@ export function ProfileSettingsPage({ onDirtyChange, embedded = false }: { onDir
     reader.readAsDataURL(file)
   }
   const pickLogo=()=>{if(native)void chooseLogo();else logoInput.current?.click()}
-  return <div className={`settings-form-stack business-profile-page${embedded ? '' : ' page-content'}`}>{!embedded && <div className="page-heading"><div><div className="eyebrow">USAHA</div><h1>Profil usaha</h1><p>Foto, logo dan identitas usaha.</p></div></div>}
+  return <div className={`settings-form-stack business-profile-page${embedded ? '' : ' page-content'}`}>{!embedded && <div className="page-heading"><div><div className="eyebrow">USAHA</div><h1>Profil usaha</h1><p>Foto, logo dan identitas usaha.</p></div><PageBackButton fallback="/pengaturan"/></div>}
     <div className="business-profile-grid">
     <section className="settings-form-section business-profile-photo" aria-label="Foto dan logo usaha">
       <button data-action="edit" type="button" className="business-profile-photo-picker" onClick={pickLogo} disabled={logoBusy} aria-label="Ubah foto atau logo usaha">
-        {draft.businessProfile.logoDataUrl?<><img src={draft.businessProfile.logoDataUrl} alt="Pratinjau logo usaha"/><span className="business-profile-camera"><Camera size={13}/></span></>:<Camera size={25}/>}
+        {draft.businessProfile.logoDataUrl?<img src={draft.businessProfile.logoDataUrl} alt="Pratinjau logo usaha"/>:<Camera size={25}/>}
       </button>
       <div className="business-profile-photo-copy"><h3>Foto / Logo Usaha</h3><p>Unggah logo usaha Anda (maks. 2 MB).</p><div className="business-profile-photo-actions"><button data-action="neutral" type="button" disabled={logoBusy} onClick={pickLogo}><Upload size={13}/>{logoBusy?'Memuat logo…':native?'Pilih logo dari file':draft.businessProfile.logoDataUrl?'Ganti logo':'Unggah logo'}</button>{draft.businessProfile.logoDataUrl&&<button data-action="destructive" type="button" disabled={logoBusy} onClick={()=>{change({logoDataUrl:undefined});setError('')}}><Trash2 size={13}/>Hapus logo</button>}</div></div>
       {!native&&<input ref={logoInput} className="sr-only" type="file" accept="image/*" aria-label="Logo usaha (maksimal 2 MB)" disabled={logoBusy} onChange={event=>{uploadLogo(event.target.files?.[0]);event.target.value=''}}/>}
@@ -195,7 +196,7 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
   }
   const previewSettings = useMemo(() => ({ ...settings, receiptTemplate: template }), [settings, template])
   const receipt = createReceiptDocument({...previewTransaction,id:invoiceNumberExample(draft.preferences.invoicePrefix,resetMethod,numberingDate)}, previewSettings)
-  return <div className={`receipt-designer-page${embedded ? '' : ' page-content'}`}>{!embedded && <div className="page-heading"><div><div className="eyebrow">PREFERENSI</div><h1>Desain nota</h1><p>Atur bentuk nota yang terlihat oleh pelanggan.</p></div></div>}<div className="receipt-designer-workspace">
+  return <div className={`receipt-designer-page${embedded ? '' : ' page-content'}`}>{!embedded && <div className="page-heading"><div><div className="eyebrow">PREFERENSI</div><h1>Desain nota</h1><p>Atur bentuk nota yang terlihat oleh pelanggan.</p></div><PageBackButton fallback="/pengaturan"/></div>}<div className="receipt-designer-workspace">
     <div className="receipt-designer-editor">
       <section className="settings-form-section receipt-numbering">
         <div className="settings-section-title"><span className="settings-section-icon">NC</span><div><h3>Penomoran Nota</h3><p>Nomor yang sudah terbit tetap tidak berubah.</p></div></div>
@@ -203,8 +204,8 @@ export function ReceiptTemplatePage({ onDirtyChange, embedded = false }: { onDir
           <label className="field"><span>Awalan nomor nota</span><input aria-label="Prefix nomor nota" maxLength={10} value={draft.preferences.invoicePrefix} onChange={event => changePrefix(event.target.value)}/></label>
           <div className="field">
             <span>Contoh nomor</span>
-            <div className="min-h-[42px] rounded-[7px] bg-slate-50 border border-slate-200/80 px-3 py-2 flex items-center justify-end sm:justify-start">
-              <strong className="min-w-0 break-all font-mono text-sm text-slate-800">{invoiceNumberExample(draft.preferences.invoicePrefix,resetMethod,numberingDate)}</strong>
+            <div className="receipt-numbering-example min-h-[32px] rounded-[7px] bg-slate-50 border border-slate-200/80 px-[11px] py-1 flex items-center justify-end sm:justify-start">
+              <strong className="min-w-0 break-all font-mono text-sm leading-tight text-slate-800">{invoiceNumberExample(draft.preferences.invoicePrefix,resetMethod,numberingDate)}</strong>
             </div>
           </div>
         </div>
